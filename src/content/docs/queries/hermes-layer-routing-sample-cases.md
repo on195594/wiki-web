@@ -1,7 +1,7 @@
 ---
 title: AI Agent Layer Routing Sample Cases
 created: 2026-04-17
-updated: 2026-11-26
+updated: 2026-11-29
 type: query
 tags:
   - agent
@@ -22,6 +22,8 @@ description: 提供 AI Agent layer routing 的典型样例，用于校准 wiki�
 aliases:
   - layer-routing-samples
   - agent-layer-routing-sample-cases
+  - Agent层间路由典型样例
+  - 五层职责归类校准示例
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02

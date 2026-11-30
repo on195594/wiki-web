@@ -1,7 +1,7 @@
 ---
 title: Agent 事故响应接入：职责与安全边界
 created: 2026-04-16
-updated: 2026-11-27
+updated: 2026-11-29
 type: comparison
 tags:
   - agent
@@ -42,10 +42,12 @@ status: stable
 volatility: medium
 review_by: 2027-03-02
 description: 结合 2025–2026 有状态 SRE 实证基准断崖、基础设施 MCP
-  真实漏洞（I_log）、事务性不退化回退（R_undo）与持续浸泡门禁（G_soak），评估任意 Agent 接入生产事故响应的职责与安全边界。
+  日志污点隔离与真实漏洞、事务性不退化回退及持续流量浸泡门禁，评估任意 Agent 接入生产事故响应的职责与安全边界。
 aliases:
   - agent-incident-response-adoption
   - sre-agent-benchmarks-and-safety
+  - SRE智能体安全边界
+  - 事故响应准入评估
 verified_at: 2026-11-02
 ---
 

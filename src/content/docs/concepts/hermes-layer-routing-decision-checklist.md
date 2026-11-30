@@ -1,7 +1,7 @@
 ---
 title: AI Agent Layer Routing Decision Checklist
 created: 2026-04-17
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -19,11 +19,12 @@ sources:
   - docs:https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
   - docs:https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
 status: stable
-description: 以内容归属、执行方法、触发方式、外部能力和运行状态五个正交职责维度及晋升门禁（B_act / P_skill / G_promo）判断
-  AI Agent 层间路由。
+description: 以内容归属、执行方法、触发方式、外部能力和运行状态五个正交职责维度，结合跨会话激活频率、技能执行增益与晋升净效用门禁判断 AI Agent 层间路由。
 aliases:
   - layer-routing-checklist
   - agent-layer-routing-decision-checklist
+  - Agent五维层间路由清单
+  - 知识记忆技能与工具分层判据
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02
@@ -32,7 +33,7 @@ verified_at: 2026-11-02
 # AI Agent Layer Routing Decision Checklist
 
 ## Summary
-这页把 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)（及 [openai-codex-best-practices-2026-04-17](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/openai-codex-best-practices-2026-04-17.md)）再往前推进一层，变成可执行的路由判定清单。它不是要求在 `wiki`、`memory`、`skill`、`cron` 与 `MCP` 中五选一，而是把需求拆成五个可组合维度：内容归属、执行方法、触发方式、外部能力和运行状态。具体能力以目标客户端的官方文档和实际工具列表为准；`wiki` 是独立知识层，不要求 Agent 原生内置。
+这页把 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)（及 [openai-codex-best-practices-2026-04-17](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/openai-codex-best-practices-2026-04-17.md)）再往前推进一层，变成可执行的路由判定清单。它不是要求在 `wiki`、`memory`、`skill`、`cron` 与 `MCP` 中五选一，而是把需求拆成五个可组合维度：内容归属、执行方法、触发方式、外部能力和运行状态。具体能力以目标客户端的官方文档和实际工具列表为准；`wiki` 是独立知识层，不要求 Agent 原生内置。
 
 ## Capability mapping before routing
 

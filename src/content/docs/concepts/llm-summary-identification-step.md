@@ -1,7 +1,7 @@
 ---
 title: LLM Summary Identification Step
 created: 2026-05-16
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - llm
@@ -19,6 +19,8 @@ description: 结合 Manski 部分识别边界、Geifman & El-Yaniv
   选择性预测风险—覆盖权衡与保守审查约束，说明摘要任务前识别文档证据边界与诚实留白的必要步骤。
 aliases:
   - summary-identification
+  - 摘要前置证据识别步骤
+  - 部分识别边界与诚实留白
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02
@@ -29,7 +31,7 @@ verified_at: 2026-11-02
 ## Summary
 LLM 摘要的核心风险不是“写得不够好”，而是把来源中没有被识别和支撑的内容包装成确定结论。可靠摘要应先判断原始材料能支持哪些 claim，再生成结构化输出；审查阶段应只能削弱、删除或标记证据不足，不能补写更顺滑的新内容。
 
-这页编译自 [towardsdatascience-llm-summarizers-identification-step-2026-05-10](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/towardsdatascience-llm-summarizers-identification-step-2026-05-10.md)，并与 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)、[agent-self-validation-loops](/concepts/agent-self-validation-loops) 和 [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles) 衔接。
+这页编译自 [towardsdatascience-llm-summarizers-identification-step-2026-05-10](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/towardsdatascience-llm-summarizers-identification-step-2026-05-10.md)，并与 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)、[agent-self-validation-loops](/concepts/agent-self-validation-loops) 和 [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles) 衔接。
 
 ## Core principle
 不要先生成完整摘要，再事后找证据。

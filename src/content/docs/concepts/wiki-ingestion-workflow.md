@@ -1,7 +1,7 @@
 ---
 title: Wiki Ingestion Workflow
 created: 2026-04-16
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - knowledge-base
@@ -13,13 +13,15 @@ sources:
   - concepts/hermes-wiki-page-writing-standards.md
   - raw/articles/towardsdatascience-persistent-knowledge-layer-2026-08-16.md
   - docs:https://www.cs.cornell.edu/~shmat/courses/cs6434/fellegi-sunter.pdf
-  - docs:https://en.wikipedia.org/wiki/Record_linkage
-  - docs:https://en.wikipedia.org/wiki/Belief_revision
+  - docs:https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/on-the-logic-of-theory-change-partial-meet-contraction-and-revision-functions/7ED837BAD5FB6D9A7C77906D73527F9C
+  - docs:https://www.semanticscholar.org/paper/Propositional-Knowledge-Base-Revision-and-Minimal-Katsuno-Mendelzon/779753587493e4574e29994a0c605bd467ae6732
 status: stable
 description: 定义外部材料入库流程：审查公开边界与再发布依据，再按许可归档或只保存来源链接，提炼正式页面并验证。
 aliases:
   - wiki-ingestion
   - knowledge-ingestion
+  - Wiki外部材料入库流程
+  - 公开准入审查与编译归档
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02
@@ -59,9 +61,9 @@ verified_at: 2026-11-02
 
 ## 来源变化、候选发现与实体消歧（Fellegi–Sunter 记录链接模型）
 
-摄取新材料时，最大的结构性风险是在未加载现有知识库目录的情况下盲目新建页面——[towardsdatascience-persistent-knowledge-layer-2026-08-16](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/towardsdatascience-persistent-knowledge-layer-2026-08-16.md) 的实测表明，若抽取模型看不见现有 Wiki 概念与 `aliases`，仅靠字面名称处理 21 份文档就会产生 `149` 个概念节点（相比 19 个规范概念出现 `~7.8x` 碎片化膨胀）。
+摄取新材料时，最大的结构性风险是在未加载现有知识库目录的情况下盲目新建页面——[towardsdatascience-persistent-knowledge-layer-2026-08-16](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/towardsdatascience-persistent-knowledge-layer-2026-08-16.md) 的实测表明，若抽取模型看不见现有 Wiki 概念与 `aliases`，仅靠字面名称处理 21 份文档就会产生 `149` 个概念节点（相比 19 个规范概念出现 `~7.8x` 碎片化膨胀）。
 
-可借 Ivan P. Fellegi 与 Alan B. Sunter（1969，*Journal of the American Statistical Association* 64(328): 1183–1210，[*A Theory for Record Linkage*](https://www.cs.cornell.edu/~shmat/courses/cs6434/fellegi-sunter.pdf)，[Record linkage](https://en.wikipedia.org/wiki/Record_linkage)）提出的**三区段概率记录链接准则（Three-Zone Record Linkage）**理解“匹配 / 待复核 / 非匹配”的区别。其理论使用似然比 $W(\gamma) = \log_2 \frac{P(\gamma \mid \text{Match})}{P(\gamma \mid \text{Unmatched})}$ 与阈值划区；**本仓库没有估计这些概率或校准阈值**，下面只是 `[推论]` 确定性依赖发现与启发式候选复核，不能把名称命中直接宣称为高概率实体匹配：
+可借 Ivan P. Fellegi 与 Alan B. Sunter（1969，*Journal of the American Statistical Association* 64(328): 1183–1210，[*A Theory for Record Linkage* PDF](https://www.cs.cornell.edu/~shmat/courses/cs6434/fellegi-sunter.pdf)）提出的**三区段概率记录链接准则（Three-Zone Record Linkage）**理解“匹配 / 待复核 / 非匹配”的区别。其理论使用似然比 $W(\gamma) = \log_2 \frac{P(\gamma \mid \text{Match})}{P(\gamma \mid \text{Unmatched})}$ 与阈值划区；**本仓库没有估计这些概率或校准阈值**，下面只是 `[推论]` 确定性依赖发现与启发式候选复核，不能把名称命中直接宣称为高概率实体匹配：
 1. **精确依赖与名称命中发现**：已被引用来源需重审时，在仓库根运行 `python3 _meta/scripts/wiki_reverse_lookup.py --root "$WIKI_ROOT" --source <精确来源字符串>` 列出全部直接依赖正式页；或新概念精确命中现有页面的 `slug / title / aliases`，先定位为候选 owner，再核对实体身份、claim、范围与时间；同名或别名命中不自动授权合并。只有精确 `sources` 边证明直接来源依赖。`WIKI_ROOT` 是调用者选择的仓库根；raw 快照不可覆盖，新快照保留新路径，旧来源路径只用于反查依赖。
 2. **启发式候选与人工/Agent 语义复核（`heuristic candidate`）**：新来源尚未被引用时，精确反查可以返回 `[]`；继续按产品/实体/aliases/窄主题词搜索正式页 title、aliases、正文，并对受影响页运行 `python3 _meta/scripts/wiki_reverse_lookup.py --root "$WIKI_ROOT" --page <页面相对路径>` 读取关系出入边，结合正文中声明的适用范围（Scope）与生效时间裁决并入现有页还是拆分子页。记录每页命中字段、具体词、对应 claim 和需复查原因；反查失败必须报告，不当成没有依赖。
 3. **不相关候选排除**：仅有 `agent`、`AI`、`workflow` 等高频宽泛词重合的干扰页明确排除并解释；候选不是确定性依赖，更不等于失效。
@@ -70,7 +72,7 @@ verified_at: 2026-11-02
 
 ## 五种分类与最小补丁（AGM 信念修正与次协调冲突保留）
 
-`[推论]` 以下五类是本地编辑分类，可借 Carlos E. Alchourrón、Peter Gärdenfors 与 David Makinson（1985，*Journal of Symbolic Logic*，[*AGM Belief Revision*](https://en.wikipedia.org/wiki/Belief_revision)）及 Katsuno & Mendelzon（1991）的 revision/update 区分理解，但不实现这些逻辑算子。经典 AGM 在其前提下要求修正结果接纳新命题，并在新命题一致时保持一致性；Levi 恒等式 $K * P = (K \div \neg P) + P$ 本身不决定应删除哪条来源记录。本 Wiki 不是演绎闭合的信念集，保留冲突记录也不等于实现了次协调逻辑推理。**当两个同样处于有效期内的权威来源发生真实矛盾（`CONFLICT`）时，系统必须拒绝自动消解（Fail-Closed）**，绝不靠“新文档优先”静默覆盖旧结论：
+`[推论]` 以下五类是本地编辑分类，可借 Carlos E. Alchourrón、Peter Gärdenfors 与 David Makinson（1985，*Journal of Symbolic Logic* 50(2): 510–530，[*On the Logic of Theory Change*，Cambridge Core 摘要](https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/on-the-logic-of-theory-change-partial-meet-contraction-and-revision-functions/7ED837BAD5FB6D9A7C77906D73527F9C)）及 Hirofumi Katsuno & Alberto O. Mendelzon（1991，*Artificial Intelligence* 52(3): 263–294，[*Propositional Knowledge Base Revision and Minimal Change*](https://www.semanticscholar.org/paper/Propositional-Knowledge-Base-Revision-and-Minimal-Katsuno-Mendelzon/779753587493e4574e29994a0c605bd467ae6732)，两篇原刊全文受付费墙限制，按公开摘要核对）的 revision/update 区分理解，但不实现这些逻辑算子。经典 AGM 在其前提下要求修正结果接纳新命题，并在新命题一致时保持一致性；Levi 恒等式 $K * P = (K \div \neg P) + P$ 本身不决定应删除哪条来源记录。本 Wiki 不是演绎闭合的信念集，保留冲突记录也不等于实现了次协调逻辑推理。**当两个同样处于有效期内的权威来源发生真实矛盾（`CONFLICT`）时，系统必须拒绝自动消解（Fail-Closed）**，绝不靠“新文档优先”静默覆盖旧结论：
 
 | 分类 | 概念类比（非形式算子） | 判据 | 最小补丁操作 |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 ---
 title: 盈利质量与现金转化
 created: 2026-11-14
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - investment
@@ -30,6 +30,8 @@ aliases:
   - 利润现金转化
   - 应计质量
   - 盈利现金含量
+  - accrual-earnings-quality
+  - profit-cash-conversion
 volatility: low
 review_by: 2027-11-15
 verified_at: 2026-11-15

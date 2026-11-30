@@ -1,7 +1,7 @@
 ---
 title: Wiki Lint and Health Check Standards
 created: 2026-04-16
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -23,6 +23,8 @@ aliases:
   - wiki-health-check
   - wiki-lint-standards
   - agent-wiki-lint-and-health-check-standards
+  - Wiki健康检查与Lint规范
+  - 知识库自动门禁与人工审查标准
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02

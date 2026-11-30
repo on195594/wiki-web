@@ -1,7 +1,7 @@
 ---
 title: LLM Context Engineering Layer
 created: 2026-04-16
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - llm
@@ -15,7 +15,7 @@ sources:
   - raw/articles/nature-ontology-grounded-rag-semantic-drift-2026-10-16.md
   - https://arxiv.org/abs/2307.03172
   - https://aclanthology.org/2024.tacl-1.9/
-  - https://en.wikipedia.org/wiki/Information_bottleneck_method
+  - https://arxiv.org/abs/physics/0004057
   - docs:https://www.anthropic.com/research/contextual-retrieval
   - https://arxiv.org/html/2409.04701v3
   - https://arxiv.org/html/2504.19754v1
@@ -31,6 +31,8 @@ description: 定义检索与 prompt 之间的上下文工程层，结合上下�
   RAG 的证据信任与语义漂移边界。
 aliases:
   - context-engineering-layer
+  - LLM上下文工程层
+  - 上下文化分块重排与保真裁剪
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02
@@ -39,7 +41,7 @@ verified_at: 2026-11-02
 # LLM Context Engineering Layer
 
 ## Summary
-[tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md) 提出的关键结论是：RAG 只能解决“检索到什么”，但生产级 LLM 系统还必须有一层独立的 context engineering，来决定什么内容真正进入上下文窗口、以什么顺序进入、被压缩成什么形式，以及 token 预算如何分配。
+[tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md) 提出的关键结论是：RAG 只能解决“检索到什么”，但生产级 LLM 系统还必须有一层独立的 context engineering，来决定什么内容真正进入上下文窗口、以什么顺序进入、被压缩成什么形式，以及 token 预算如何分配。
 
 ## Core distinction
 可以把三层职责分开理解：
@@ -85,7 +87,7 @@ Re-ranker 会结合领域标签、相关性与去重后信息增益，再次决�
 
 ### 4. Context compression
 当候选上下文超出预算时，不应只做硬截断。
-更好的做法是按信息瓶颈原理（[Information bottleneck method](https://en.wikipedia.org/wiki/Information_bottleneck_method)，在压缩输入表示复杂度 $I(X; T)$ 的同时最大化对目标回答的互信息 $I(T; Y)$）先压缩冗余内容，尽量保留关键事实、约束和结构。
+更好的做法是按信息瓶颈原理（[Tishby, Pereira & Bialek, 1999, arXiv:physics/0004057](https://arxiv.org/abs/physics/0004057)，在压缩输入表示复杂度 $I(X; T)$ 的同时最大化对目标回答的互信息 $I(T; Y)$）先压缩冗余内容，尽量保留关键事实、约束和结构。
 
 **Token 级丢弃失真风险 vs. 句子级统一裁剪（`[推论]` `P_prune` 句法保真边界）**：
 - **Token 级困惑度压缩的精确符号禁区**：Huiqiang Jiang 等（ACL 2024，[*LongLLMLingua*，arXiv:2310.06839v2](https://arxiv.org/html/2310.06839v2)）利用问题条件对比困惑度重排文档并丢弃低信息 Token，在 NaturalQuestions（20 篇文档约 `4×` 压缩）与 LongBench（`6×` 压缩）上优于未压缩长提示；但原文附录 F 明确记录，子词/Token 级丢弃会直接截断年份数字（如 `"to air in 2019"` 变为 `"air in 209"`）、专有名词及代码常量与语法（如 `24 * 60 * 60 * 1000;` 变为 `24 * 00 *0;`），而后处理子序列恢复仅能修补原文直接复述片段，无法修复推理中间步骤的数值损坏，且压缩开销较高、无法跨查询缓存。
@@ -124,7 +126,7 @@ Re-ranker 会结合领域标签、相关性与去重后信息增益，再次决�
 
 ## Agentic RAG trust boundary
 
-Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、组合检索方式、重排、拒绝候选并循环搜索。[thenewstack-building-trust-agentic-rag-2026-09-05](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/thenewstack-building-trust-agentic-rag-2026-09-05.md) 据此主张：可信度需要覆盖这些中间决策，而不能只看最终答案和 Top-k 切片。
+Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、组合检索方式、重排、拒绝候选并循环搜索。[thenewstack-building-trust-agentic-rag-2026-09-05](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/thenewstack-building-trust-agentic-rag-2026-09-05.md) 据此主张：可信度需要覆盖这些中间决策，而不能只看最终答案和 Top-k 切片。
 
 可复用的设计原则（以下为基于来源的 **[推论]**）：
 - **保留可重放的检索证据链**：记录原始请求、查询改写、实际过滤条件、检索方式、候选来源、排名数据、时间戳、接受或拒绝原因、工具分支和未核实项。工程师仅凭请求与 trace 应能回答“为什么选它、当时为何有效、替代项为何被拒绝”。
@@ -142,7 +144,7 @@ Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、�
 
 ## 语义漂移与未知候选处理
 
-Valdez 等在 npj Digital Public Health 的[概念性观点文章](https://doi.org/10.1038/s44482-026-00048-0)中讨论另一类检索边界：词义可能随时间、社群和语境变化，甚至被刻意改写以逃避检测；已有词表和领域知识不一定覆盖当前表达。其贡献不是验证一种新的上下文压缩方法，而是提出以动态领域知识辅助消歧的研究路线。原文证据见 [nature-ontology-grounded-rag-semantic-drift-2026-10-16](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/nature-ontology-grounded-rag-semantic-drift-2026-10-16.md)。
+Valdez 等在 npj Digital Public Health 的[概念性观点文章](https://doi.org/10.1038/s44482-026-00048-0)中讨论另一类检索边界：词义可能随时间、社群和语境变化，甚至被刻意改写以逃避检测；已有词表和领域知识不一定覆盖当前表达。其贡献不是验证一种新的上下文压缩方法，而是提出以动态领域知识辅助消歧的研究路线。原文证据见 [nature-ontology-grounded-rag-semantic-drift-2026-10-16](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/nature-ontology-grounded-rag-semantic-drift-2026-10-16.md)。
 
 作者提出将静态领域目录转为概念与关系的本体，以知识图谱组织三元组，在推理时检索（ontology-grounded RAG，oRAG），并采用三阶段流程：
 

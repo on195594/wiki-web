@@ -1,7 +1,7 @@
 ---
 title: AI Agent LifeOS Layer Boundary Contract
 created: 2026-05-18
-updated: 2026-11-15
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -24,6 +24,8 @@ description: 结合 Lampson 保护域与访问控制矩阵（Access Control Matr
 aliases:
   - lifeos-layer-boundary
   - agent-lifeos-layer-boundary-contract
+  - LifeOS七层边界契约
+  - 保护域与层间升降级规则
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02

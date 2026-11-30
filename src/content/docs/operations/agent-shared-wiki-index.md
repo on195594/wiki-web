@@ -1,7 +1,7 @@
 ---
 title: Agent Shared Wiki Index
 created: 2026-08-04
-updated: 2026-11-25
+updated: 2026-11-29
 type: operation
 tags:
   - agent
@@ -18,6 +18,8 @@ description: 多种 coding/agent 客户端共用 Markdown 知识库时的可移�
 aliases:
   - shared-agent-context
   - cross-agent-wiki-index
+  - Agent共享Wiki检索入口
+  - 跨客户端知识库只读路由
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02

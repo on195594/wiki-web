@@ -1,7 +1,7 @@
 ---
 title: Agent 工具与跨边界互操作范式对照
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-11-29
 type: comparison
 tags:
   - agent
@@ -51,6 +51,8 @@ description: 横向比较 CLI/Bash、Agent Skills、扁平与分层网关无状�
 aliases:
   - cli-skills-mcp-a2a-comparison
   - agent-interoperability-paradigms
+  - 工具互操作范式对照
+  - Agent工具与协议选型
 ---
 
 # Agent 工具与跨边界互操作范式对照

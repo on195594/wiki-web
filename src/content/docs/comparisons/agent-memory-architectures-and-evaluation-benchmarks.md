@@ -1,7 +1,7 @@
 ---
 title: Agent 记忆写入范式与长期评测基准对照
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-11-29
 type: comparison
 tags:
   - agent
@@ -28,6 +28,8 @@ description: 比较五类 Agent 记忆写入与状态演化范式（CRUD、原�
 aliases:
   - agent-memory-architectures-comparison
   - agent-memory-evaluation-benchmarks
+  - Agent记忆架构对照
+  - 记忆评测基准对照
 volatility: medium
 verified_at: 2026-11-20
 review_by: 2027-03-20

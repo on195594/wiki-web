@@ -1,7 +1,7 @@
 ---
 title: ACA 源码：有效参数与评估预算
 created: 2026-11-04
-updated: 2026-11-05
+updated: 2026-11-29
 type: concept
 tags:
   - optimization
@@ -16,6 +16,8 @@ description: 依据固定 GitHub 提交解析 ACA 的参数校验、移动算子
 aliases:
   - aca-optimizer-case
   - andean-condor-algorithm
+  - ACA优化器评估预算解析
+  - 固定预算种群参数核对
 volatility: low
 verified_at: 2026-11-04
 ---

@@ -1,7 +1,7 @@
 ---
 title: Combining Two Investment Frameworks
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: query
 tags:
   - investment
@@ -15,12 +15,12 @@ sources:
   - comparisons/leontraveller-vs-ordinary-investor-investment-system.md
   - queries/tactical-trading-execution-decision-map.md
   - docs:https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/behavioral-portfolio-theory/87E1D1AE8C8A8365B38CEA952EC28DF6
-  - docs:https://en.wikipedia.org/wiki/Behavioral_portfolio_theory
 status: stable
-description: 回答如何基于行为投资组合理论（BPT-MA）与参数化风控门禁（L / δ vs 1R / G_max / R_cluster /
-  R_open / D_max）同时使用长期配置与主动交易框架而不混仓混规则。
+description: 回答如何基于多账户行为投资组合理论（BPT-MA）及流动性安全垫、重平衡带宽与单笔风险单位、名义敞口、同驱动簇、在途总风险及回撤熔断门禁，同时使用长期配置与主动交易框架而不混仓混规则。
 aliases:
   - how-i-should-use-these-two-investment-frameworks
+  - 长期配置与主动交易双框架协同
+  - 核心仓与进攻仓分层分工
 volatility: low
 ---
 
@@ -177,7 +177,7 @@ Leontraveller 主要防我：
 
 ### 心理账户防火墙与参数化路由判据
 
-结合 Shefrin & Statman 的 [多账户行为投资组合理论（BPT-MA, 2000）](https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/behavioral-portfolio-theory/87E1D1AE8C8A8365B38CEA952EC28DF6)（参见 [Wikipedia: Behavioral portfolio theory](https://en.wikipedia.org/wiki/Behavioral_portfolio_theory)），BPT-MA 描述了投资者将安全目标与进取目标分层处理的心理账户行为，并不证明这种分层能自动减少失控或隔离亏损。**[推论]** 本页据此设计“心理账户防火墙”：预先分配进攻层预算并禁止亏损后挪用核心层资金。这是需由资金、权限与风控门禁实际落实的工程规则，不是 BPT 的收益或尾部损失保证；跨层相关性、跳空与杠杆仍须合并审查。
+结合 Shefrin & Statman 的 [多账户行为投资组合理论（BPT-MA, 2000）](https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/behavioral-portfolio-theory/87E1D1AE8C8A8365B38CEA952EC28DF6)，BPT-MA 描述了投资者将安全目标与进取目标分层处理的心理账户行为，并不证明这种分层能自动减少失控或隔离亏损。**[推论]** 本页据此设计“心理账户防火墙”：预先分配进攻层预算并禁止亏损后挪用核心层资金。这是需由资金、权限与风控门禁实际落实的工程规则，不是 BPT 的收益或尾部损失保证；跨层相关性、跳空与杠杆仍须合并审查。
 
 **[推论]** 在日常执行中，可将三大高频场景转化为结合 [household-fund-layering-model](/concepts/household-fund-layering-model)（`T / H / L / D`）与 [investment-risk-control-framework](/concepts/investment-risk-control-framework)（`r / G_max / R_cluster / R_open / D_max / δ`）的可核验门禁（见 [pre-trade-risk-checklist](/queries/pre-trade-risk-checklist) 与 [tactical-trading-execution-decision-map](/queries/tactical-trading-execution-decision-map)；以下以日历+阈值混合再平衡为例，不替换采用者已预定的其他合法方案）：
 - **场景 1（核心仓配置/再平衡）**：必须先确认家庭流动性储备 `L` 与近期刚性支出桶未受侵蚀，且资产权重偏离已触及预设重平衡带宽 `δ` 或属于既定周期的新增现金流定投；不得用进攻仓的短线技术指标去推迟或篡改制度化配置动作。

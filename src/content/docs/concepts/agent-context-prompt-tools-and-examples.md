@@ -1,7 +1,7 @@
 ---
 title: Agent Context — System Prompt, Tools and Examples
 created: 2026-10-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -18,13 +18,15 @@ sources:
   - concepts/ai-agent-tool-selection-architecture.md
   - concepts/hermes-context-engineering-design-priorities.md
 status: stable
-description: 说明 Agent 静态上下文面的设计：system prompt 作为操作简报（受静态配额 B_sys
-  约束）、窄工具面与四阶工具选择概率漏斗、可见不等于可用的级联，以及以行为为主的示例。
+description: 说明 Agent 静态上下文面的设计：system prompt
+  作为受静态预算配额约束的操作简报、窄工具面与四阶工具选择概率漏斗、可见不等于可用的级联，以及以行为为主的示例。
 volatility: medium
 review_by: 2027-03-02
 aliases:
   - static-agent-context
   - prompt-tools-and-examples
+  - Agent静态上下文
+  - 系统提示词与工具示例
 verified_at: 2026-11-02
 ---
 
@@ -32,7 +34,7 @@ verified_at: 2026-11-02
 
 ## Summary
 
-本页是 [agent-context-engineering](/concepts/agent-context-engineering) 的子主题（综合 [machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 与 [machinelearningmastery-tool-selection-ai-agents-2026-07-06](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/machinelearningmastery-tool-selection-ai-agents-2026-07-06.md)），处理每次运行都要装配的静态上下文面：system prompt、tools 与 examples。核心结论是：system prompt 是保持“恰当高度”的操作简报而非穷举脚本；工具面越窄、边界越清晰越好，且工具“可见”不等于“可用”；示例应展示澄清、停止、失败处理与验证行为。随执行增长的历史与状态见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)。
+本页是 [agent-context-engineering](/concepts/agent-context-engineering) 的子主题（综合 [machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 与 [machinelearningmastery-tool-selection-ai-agents-2026-07-06](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/machinelearningmastery-tool-selection-ai-agents-2026-07-06.md)），处理每次运行都要装配的静态上下文面：system prompt、tools 与 examples。核心结论是：system prompt 是保持“恰当高度”的操作简报而非穷举脚本；工具面越窄、边界越清晰越好，且工具“可见”不等于“可用”；示例应展示澄清、停止、失败处理与验证行为。随执行增长的历史与状态见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)。
 
 ## System prompt: operating brief, not exhaustive script
 
@@ -47,7 +49,7 @@ AI Agent 映射：
 
 ### Project mode declaration as high-density context
 
-[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 给出一个数据科学场景：与其在项目入口穷举实现规则，不如先声明工作区当前属于 EDA、研究还是生产交付，让 Agent 据此选择 Notebook / 脚本、探索速度和工程严谨度。可迁移机制是**短模式声明 + 不可省略边界**，不是要求模型猜测生产约束。
+[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 给出一个数据科学场景：与其在项目入口穷举实现规则，不如先声明工作区当前属于 EDA、研究还是生产交付，让 Agent 据此选择 Notebook / 脚本、探索速度和工程严谨度。可迁移机制是**短模式声明 + 不可省略边界**，不是要求模型猜测生产约束。
 
 AI Agent 映射：
 - 已有 `AGENTS.md`、`CLAUDE.md`、README 或 project context owner 时，在原 owner 中声明当前模式，不新建平行文件。
@@ -83,7 +85,7 @@ AI Agent 映射：
 
 ### AX 级联补充：可见不等于可用
 
-Microsoft Developer 的 AX 文章（[microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)）补充了一个容易误判的点：工具安装或注册成功，只说明它可能进入 harness 的候选面，不说明模型一定能看到、理解、选择并正确使用它。工具可用性至少经过一条级联链：
+Microsoft Developer 的 AX 文章（[microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)）补充了一个容易误判的点：工具安装或注册成功，只说明它可能进入 harness 的候选面，不说明模型一定能看到、理解、选择并正确使用它。工具可用性至少经过一条级联链：
 
 1. harness 是否把工具描述装进上下文；
 2. 模型是否把用户意图语义匹配到该工具；
@@ -105,7 +107,7 @@ $$P_{\text{succ}}(q) = P_{\text{avail}}(t^* \in \mathcal{T}_{\text{avail}}) \cdo
 
 ### Paid Media Agent：按需工具与确定性计算案例
 
-LangChain 的 [langchain-paid-media-agent-2026-09-13](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/langchain-paid-media-agent-2026-09-13.md) 是上述原则的生产案例，而不是新的默认架构。其早期周报把原始广告和 pipeline 数据全部交给模型计算；作者报告单次约 390 万输入 Token、1,112 秒。改由 Python 对齐时间窗、计算指标并应用固定规则后，模型只解释原因和提出建议，运行时间降至 85 秒，成本约降 40 倍。这些数字只适用于该冻结测试集，但支持“模型负责判断，代码负责可复现计算”的边界。
+LangChain 的 [langchain-paid-media-agent-2026-09-13](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/langchain-paid-media-agent-2026-09-13.md) 是上述原则的生产案例，而不是新的默认架构。其早期周报把原始广告和 pipeline 数据全部交给模型计算；作者报告单次约 390 万输入 Token、1,112 秒。改由 Python 对齐时间窗、计算指标并应用固定规则后，模型只解释原因和提出建议，运行时间降至 85 秒，成本约降 40 倍。这些数字只适用于该冻结测试集，但支持“模型负责判断，代码负责可复现计算”的边界。
 
 同一案例把 200 多个广告接口隐藏在 Search → Read schema → Run 三步之后，仅披露当前问题需要的定义；作者报告首轮工具上下文由约 38,000 Token 降至 12,000 Token。可迁移规则仍是渐进披露并以任务完成率和答案质量共同验收，不是照搬 Top-K、Token 阈值或 LangChain 产品栈。
 

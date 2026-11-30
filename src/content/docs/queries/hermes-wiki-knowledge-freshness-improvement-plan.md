@@ -1,7 +1,7 @@
 ---
 title: Wiki 知识新鲜度改造：通用原则与历史决策
 created: 2026-08-26
-updated: 2026-11-12
+updated: 2026-11-29
 type: query
 tags:
   - governance
@@ -21,6 +21,8 @@ aliases:
   - wiki-freshness-migration-principles
   - wiki-freshness-plan
   - claim-evidence-workflow
+  - 知识新鲜度改造历史方案
+  - 证据绑定与局部复查演进记录
 volatility: low
 ---
 
@@ -49,7 +51,7 @@ volatility: low
 
 > 以下至“目标”均记录 2026-08-26 的历史约定，不能作为当前通用限制或执行规则。
 
-当时决定把 OpenWiki（[langchain-self-correcting-memory-openwiki-2026-08-26](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md)）中有价值的内核吸收到本 Wiki 的日常写作和维护中，但只复用现有 Wiki 机制，不引入新的状态机、正文微语法或验证项目。
+当时决定把 OpenWiki（[langchain-self-correcting-memory-openwiki-2026-08-26](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md)）中有价值的内核吸收到本 Wiki 的日常写作和维护中，但只复用现有 Wiki 机制，不引入新的状态机、正文微语法或验证项目。
 
 具体采用：
 

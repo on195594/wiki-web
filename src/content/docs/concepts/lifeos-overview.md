@@ -1,7 +1,7 @@
 ---
 title: LifeOS Overview
 created: 2026-04-21
-updated: 2026-11-15
+updated: 2026-11-29
 type: concept
 tags:
   - lifeos
@@ -22,6 +22,8 @@ description: 概述可配置 LifeOS 的核心层次、可选领域、跨域参�
 aliases:
   - life-operating-system
   - lifeos-framework
+  - LifeOS个人操作系统总览
+  - 跨域参数耦合与治理模板
 volatility: low
 ---
 

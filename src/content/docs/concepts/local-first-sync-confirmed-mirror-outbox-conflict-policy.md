@@ -1,7 +1,7 @@
 ---
 title: Local-First 同步中的确认镜像、Outbox 与冲突政策
 created: 2026-09-06
-updated: 2026-11-16
+updated: 2026-11-29
 type: concept
 tags:
   - architecture
@@ -19,6 +19,8 @@ description: 结合 Xerox PARC Bayou 的 Committed/Tentative 双前缀状态投�
   半格边界，用确认镜像、持久化待提交事务（Outbox）、乐观内存视图和单调游标组织可恢复客户端同步。
 aliases:
   - local-first-sync-recoverable-transactions
+  - 本地优先确认镜像同步
+  - Outbox待提交事务与冲突策略
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02
@@ -32,7 +34,7 @@ verified_at: 2026-11-02
 
 ## 来源事实：Linear 个案
 
-以下只描述 wzhudev 对 Linear 前端的独立逆向研究（[reverse-linear-sync-engine-2026-09-06](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/reverse-linear-sync-engine-2026-09-06.md)），不是 Linear 官方接口或稳定实现合同：
+以下只描述 wzhudev 对 Linear 前端的独立逆向研究（[reverse-linear-sync-engine-2026-09-06](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/reverse-linear-sync-engine-2026-09-06.md)），不是 Linear 官方接口或稳定实现合同：
 
 - 客户端使用服务端分配的单调递增同步 ID 判断是否遗漏增量，并通过同步组限制可见数据范围。
 - 本地持久层区分已确认模型数据与未确认事务；内存模型先做乐观更新，事务随后排队、批量发送。

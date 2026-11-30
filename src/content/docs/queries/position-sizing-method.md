@@ -1,7 +1,7 @@
 ---
 title: Position Sizing by Risk Budget
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: query
 tags:
   - investment
@@ -24,6 +24,8 @@ status: stable
 description: 回答如何根据风险预算、1R 单位风险、固定比例公式、Thorp (2006) 连续分数凯利定律与回撤约束模型决定单笔仓位大小。
 aliases:
   - how-i-should-size-a-position
+  - 基于风险预算的单笔仓位核算
+  - 固定比例风险与分数凯利定仓
 volatility: low
 ---
 

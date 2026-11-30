@@ -1,7 +1,7 @@
 ---
 title: Building a Post-Trade Review Loop
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: query
 tags:
   - investment
@@ -21,6 +21,8 @@ status: stable
 description: 回答如何建立交易后复盘闭环，结合过程合规性、R 倍数期望值分布与单步规则修正提升系统执行力。
 aliases:
   - how-i-should-build-a-post-trade-review-loop
+  - 盘后交易复盘闭环构建
+  - 过程合规与R倍数分布复盘
 volatility: low
 ---
 

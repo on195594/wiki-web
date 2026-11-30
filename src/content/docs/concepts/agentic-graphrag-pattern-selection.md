@@ -1,7 +1,7 @@
 ---
 title: Agentic GraphRAG：架构选型与适用边界
 created: 2026-11-19
-updated: 2026-11-24
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -36,6 +36,8 @@ aliases:
   - agentic-graphrag
   - hierarchical-graphrag
   - multi-hop-graph-retrieval
+  - 图增强检索选型
+  - 多跳GraphRAG边界
 volatility: medium
 verified_at: 2026-11-24
 review_by: 2027-03-24

@@ -1,7 +1,7 @@
 ---
 title: AI Agent Layer Routing Edge Cases
 created: 2026-04-17
-updated: 2026-11-26
+updated: 2026-11-29
 type: query
 tags:
   - agent
@@ -18,11 +18,13 @@ sources:
   - docs:https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
   - docs:https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
 status: stable
-description: 沉淀 AI Agent layer routing 中容易混淆的 10 类边界案例，并结合正交职责分量与晋升门禁（B_act /
-  P_skill / G_promo）给出裁决规则。
+description: 沉淀 AI Agent layer routing 中容易混淆的 10
+  类边界案例，并结合五个正交职责分量与跨会话激活频率、技能执行增益及晋升净效用门禁给出裁决规则。
 aliases:
   - layer-routing-edge-cases
   - agent-layer-routing-edge-cases
+  - Agent层间路由十大边界案例
+  - 跨层易混场景职责裁决
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02

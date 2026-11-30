@@ -1,7 +1,7 @@
 ---
 title: Chat to Agent Session Routing
 created: 2026-10-08
-updated: 2026-11-16
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -13,12 +13,15 @@ sources:
   - concepts/hermes-memory-skills-wiki-boundaries.md
   - concepts/subagent-orchestration-patterns.md
   - docs:https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
-  - docs:https://en.wikipedia.org/wiki/Enterprise_Integration_Patterns
+  - docs:https://www.enterpriseintegrationpatterns.com/patterns/messaging/ReturnAddress.html
+  - docs:https://www.enterpriseintegrationpatterns.com/patterns/messaging/CorrelationIdentifier.html
 status: stable
 description: 聊天平台到有状态 AI Agent 运行时的会话路由、容器键隔离与幂等接收器（Idempotent Receiver）设计原则。
 aliases:
   - chat-agent-session-routing
   - chat-to-agent-routing
+  - 聊天到Agent会话路由
+  - 消息通道容器键隔离
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02
@@ -76,7 +79,7 @@ verified_at: 2026-11-02
 
 ## 分布式消息模式锚定：会话键映射、目标闭包与幂等接收器（Idempotent Receiver）
 
-上述网关桥接原则在分布式企业集成架构中直接对应 Gregor Hohpe 与 Bobby Woolf 在 *Enterprise Integration Patterns*（Addison-Wesley, 2003；参见 [Idempotent Receiver Pattern](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html) 与 [Wikipedia: Enterprise Integration Patterns](https://en.wikipedia.org/wiki/Enterprise_Integration_Patterns)）中定义的通道关联与**幂等接收器（Idempotent Receiver）**机制，并与 [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries) 及 [local-first-sync-confirmed-mirror-outbox-conflict-policy](/concepts/local-first-sync-confirmed-mirror-outbox-conflict-policy) 的恢复边界一致：
+上述网关桥接原则在分布式企业集成架构中直接对应 Gregor Hohpe 与 Bobby Woolf 在 *Enterprise Integration Patterns*（Addison-Wesley, 2003；参见官方模式目录 [Return Address](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ReturnAddress.html)、[Correlation Identifier](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CorrelationIdentifier.html) 与 [Idempotent Receiver](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html)）中定义的通道关联与**幂等接收器（Idempotent Receiver）**机制，并与 [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries) 及 [local-first-sync-confirmed-mirror-outbox-conflict-policy](/concepts/local-first-sync-confirmed-mirror-outbox-conflict-policy) 的恢复边界一致：
 
 1. **确定性会话键映射与不可变回复闭包（Return Address Closure）**：
    - 设入站事件为 $e = (\text{chat\_id}, \text{thread\_id}, u_{\text{id}}, \text{payload})$。在固定的平台/账号命名空间内，路由函数将平台容器键确定性映射为隔离会话标识：$s_{\text{id}} = \phi(\text{chat\_id}, \text{thread\_id})$（无原生子话题时取 $\text{thread\_id} = \bot$）。

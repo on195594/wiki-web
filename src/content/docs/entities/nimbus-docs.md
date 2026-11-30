@@ -1,7 +1,7 @@
 ---
 title: Nimbus 文档站点框架
 created: 2026-09-29
-updated: 2026-11-10
+updated: 2026-11-29
 type: entity
 tags:
   - product
@@ -18,6 +18,8 @@ description: Nimbus 基于 Astro 的文档站点方案：可编辑文件、Agent
 aliases:
   - nimbus-framework
   - cloudflare-nimbus
+  - Nimbus文档框架
+  - Agent可读文档站点方案
 volatility: high
 verified_at: 2026-11-06
 review_by: 2027-01-30

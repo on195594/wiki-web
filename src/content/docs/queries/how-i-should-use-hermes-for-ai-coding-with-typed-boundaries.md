@@ -1,10 +1,12 @@
 ---
 title: Using AI Agent for AI Coding with Typed Boundaries
 created: 2026-05-01
-updated: 2026-11-26
+updated: 2026-11-29
 type: query
 aliases:
   - how-i-should-use-agent-for-ai-coding-with-typed-boundaries
+  - 类型化边界反熵AI编程实践
+  - 受控沙箱与单意图清理工作流
 status: stable
 description: 回答如何用 AI Agent 以类型化边界、仓库复杂度分流、首次编辑经济性、受控沙箱程序化编排（防 JSON
   搬运工）、只读测试与冲突显式上报门禁及有界单意图清理执行反熵 AI 编程任务。

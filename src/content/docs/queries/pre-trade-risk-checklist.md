@@ -1,7 +1,7 @@
 ---
 title: Investment Pre-Trade Risk Checklist
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: query
 tags:
   - investment
@@ -17,11 +17,12 @@ sources:
   - docs:https://www.newtraderu.com/2026/10/23/5-high-income-skills-worth-learning-according-to-charlie-munger/
   - docs:https://vantharpinstitute.com/tools/position-sizing-calculator/
 status: stable
-description: 提供下单前快速检查清单与参数化风险门禁（1R / G_max / R_cluster / R_open / D_max /
-  δ），用于拦截情绪单、越权单和无退出计划交易。
+description: 提供下单前快速检查清单与单笔风险单位、总名义敞口、同驱动簇风险、在途总风险、最大回撤熔断及核心仓重平衡带宽门禁，用于拦截情绪单、越权单和无退出计划交易。
 aliases:
   - pre-trade-checklist
   - my-investment-pre-trade-checklist
+  - 下单前风险快速检查清单
+  - 交易前参数化风控拦截表
 volatility: low
 ---
 

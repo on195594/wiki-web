@@ -1,7 +1,7 @@
 ---
 title: Reviewing a Losing Position
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: query
 tags:
   - investment
@@ -25,6 +25,8 @@ description: 回答亏损仓位出现后如何结合 Shefrin & Statman (1985) �
   处置效应一手实证、前景理论损失区风险寻求及回本效应区分正常波动与结构失效。
 aliases:
   - how-i-should-review-a-losing-position
+  - 亏损仓位复盘与处置效应鉴别
+  - 正常波动与结构失效区分方法
 volatility: low
 ---
 

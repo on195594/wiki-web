@@ -1,7 +1,7 @@
 ---
 title: OKF Concepts for AI Agent Wiki Governance Assessment
 created: 2026-06-18
-updated: 2026-11-26
+updated: 2026-11-29
 type: query
 tags:
   - agent
@@ -27,6 +27,8 @@ aliases:
   - knowledge-object
   - llm-wiki
   - okf-for-agent-wiki-governance-assessment
+  - OKF开放知识格式治理评估
+  - 机器可读知识库增强边界
 volatility: low
 ---
 
@@ -75,7 +77,7 @@ OKF 对 AI Agent wiki 有用，但只应作为机器可读治理增强参考，�
 
 ### Field mapping instead of look-alike fields
 
-本地字段与 OKF（v0.2 / v0.3）的对照只在 [SCHEMA](/schema) 的 "Local fields vs OKF (v0.2 / v0.3)" 表中唯一维护。此前 SCHEMA 定义过一个自称参考 OKF 的 `attestation{generated_by, verified_by}`，但其形状与 OKF 原生 `generated{by, at}` / `verified[]{by, at}` 不同，且没有页面或脚本使用，已于 2026-10-17 删除。需要区分生成与核验职责时直接采用 OKF 原生字段；字段本身不证明事实正确，也不能用结构门禁通过代替事实核验。
+本地字段与 OKF（v0.2 / v0.3）的对照只在 [SCHEMA.md](/schema) 的 "Local fields vs OKF (v0.2 / v0.3)" 表中唯一维护。此前 SCHEMA 定义过一个自称参考 OKF 的 `attestation{generated_by, verified_by}`，但其形状与 OKF 原生 `generated{by, at}` / `verified[]{by, at}` 不同，且没有页面或脚本使用，已于 2026-10-17 删除。需要区分生成与核验职责时直接采用 OKF 原生字段；字段本身不证明事实正确，也不能用结构门禁通过代替事实核验。
 
 ### OKF v0.3 演进与本地治理吸收（2026-11）
 
@@ -98,7 +100,7 @@ OKF 对 AI Agent wiki 有用，但只应作为机器可读治理增强参考，�
 
 ## 企业规模化实现证据：Google Cloud Knowledge Catalog
 
-Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-26](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 表明，OKF bundle 可以在不改变其 Markdown/YAML 交付形态的前提下映射到企业 Catalog，但这是供应商特定的规模化方案，不改变 AI Agent 当前的本地架构裁决。
+Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-26](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 表明，OKF bundle 可以在不改变其 Markdown/YAML 交付形态的前提下映射到企业 Catalog，但这是供应商特定的规模化方案，不改变 AI Agent 当前的本地架构裁决。
 
 ### 来源中的实现事实
 
@@ -134,7 +136,7 @@ Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-2
 
 ### Export only for an actual consumer
 
-只有出现明确的外部消费者时才评估窄范围导出：转换 wikilinks、来源与日期字段，并按语义处理生命周期。`closed` 可能表示决策已完成，也可能表示结论被替代，不能一律映射为 OKF `deprecated`；具体对照仍由 [SCHEMA](/schema) 唯一维护。当前未实现导出器，不为潜在兼容需求修改整库正文。
+只有出现明确的外部消费者时才评估窄范围导出：转换 wikilinks、来源与日期字段，并按语义处理生命周期。`closed` 可能表示决策已完成，也可能表示结论被替代，不能一律映射为 OKF `deprecated`；具体对照仍由 [SCHEMA.md](/schema) 唯一维护。当前未实现导出器，不为潜在兼容需求修改整库正文。
 
 ### Reject default external graph/runtime dependencies
 默认不引入图数据库、外部向量库或专有 catalog。Google Cloud 的实现说明证明了企业 Catalog 是可行的规模化选项，但没有证明当前 AI Agent 存在该规模问题；只有真实的跨团队发现、权限隔离或数据共置需求出现后，才按项目级方案另行比较和授权。

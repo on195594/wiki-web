@@ -1,7 +1,7 @@
 ---
 title: Human-Machine Scientific Discovery and Verification Scarcity
 created: 2026-08-18
-updated: 2026-11-12
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -16,13 +16,16 @@ sources:
   - https://lawrencecpaulson.github.io/2022/01/05/LCF.html
   - https://arxiv.org/abs/1501.02155
   - https://pages.ucsd.edu/~cmckenzie/Rosenthal1979PsychBulletin.pdf
+  - https://www.nature.com/articles/s42256-026-01321-w
 status: stable
-description: 区分 de Bruijn 准则与 LCF 架构，结合 Flyspeck 形式化规约边界与 Rosenthal 抽屉问题（File
-  Drawer Problem），以分层验证、范围化负面结果和人类评审约束机器候选丰沛时代的知识准入。
+description: 区分 de Bruijn 准则与 LCF 架构，结合 Flyspeck 形式化规约边界、Rosenthal 抽屉问题和 EVA
+  的计算指标与功能实测案例，以分层验证、范围化负面结果和人类评审约束科学知识准入。
 aliases:
   - verification-scarcity
   - abundant-experiments-scarce-review
   - human-machine-mathematical-discovery
+  - 人机科学发现与验证稀缺
+  - 候选丰沛时代的分层验证准入
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02
@@ -36,7 +39,7 @@ verified_at: 2026-11-02
 
 这不是“AI 已经自动化科学发现”的结论，而是一条更窄的工作原则：**实验产量增加不会自动增加可信知识；验证器、形式化工具和同行评审各自只覆盖不同的证明义务。**
 
-原有数学案例来自 Sean Moran 的个人实验 [towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15](https://github.com/on195594/wiki/blob/57b90fba42decefc9755486e5a4fc0427cf84cf5/raw/articles/towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15.md)：原文不是同行评审研究，其 Hadamard 搜索范围和四平衡点 Maxwell 候选均保留为作者自述，不能升级为数学事实。下文另以 ScientistTwo 预印本提供机器学习研究闭环的实证案例，同样区分作者报告与独立验证。
+原有数学案例来自 Sean Moran 的个人实验 [towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15.md)：原文不是同行评审研究，其 Hadamard 搜索范围和四平衡点 Maxwell 候选均保留为作者自述，不能升级为数学事实。下文另以 ScientistTwo 预印本提供机器学习研究闭环的实证案例，同样区分作者报告与独立验证。
 
 ## Core distinction: abundance is not acceptance
 
@@ -198,6 +201,16 @@ Jaehyun Nam 等人的 [ScientistTwo 预印本](https://arxiv.org/pdf/2609.19644)
 **作者报告的范围内结果**：在选取的 107 个机器学习研究问题中，86 个相对原有人类方法取得改进（80.4%），平均相对提升 25.2%。论文用 ScholarPeer 和开发时未使用的 Stanford Agentic Reviewer 评估生成论文，分别报告 91.9% 和 72.1% 的模拟接受率；这不是实际会议录用率，前者还参与了论文迭代。另有 9 名人类评审者评价 33 篇生成论文：整体成熟度单独评分为 3.7/5，与人类论文比较的整体偏好为 3.0/5（持平），不能概括为“超越人类评审”。同一批 NeurIPS 来源问题的成本分析报告平均每项约 2.5 天、3,765 美元（模型调用及虚拟机），说明多轮实验和评审反馈并非低成本默认流程。
 
 **证据边界**：上述数字是作者在自选任务、模型和评审器下的报告；本页未重跑代码、核查全部 71 页附录，亦未获得真实会议录用结果。2026-11-02 在线复核了 `raw/` 快照及 arXiv:2609.19644v1 摘要与第 3 节方法描述，实验比例与成本数值沿用入库时对 PDF 正文至结论的核读记录（图表及嵌入的样例论文页存在文本提取局限）；早先自动摘要误称正文没有成本分析和人类评审，不能将该摘要当作原始证据。可迁移的是“子集筛选后再扩大实验、把消融和反驳落成可执行验证、区分模拟评分与专家/共同体认可”的判断框架，不是其成功率、评审阈值或整套昂贵多智能体流程。
+
+## EVA：基准、结构相似度与功能验证
+
+[Huang 等，Nature Machine Intelligence（2026-11-27）](https://www.nature.com/articles/s42256-026-01321-w) 对长上下文 RNA 模型 EVA 报告了三类结果，各自支持不同的主张：
+
+- **基准表现**：在 9 项既有基准中有 7 项达到作者报告的当时最佳水平。结论限于论文比较的任务、指标和基线。
+- **结构相似度**：生成序列的二级结构特征分布与天然 RNA 的 KL 散度，不到此前开源生成器的十分之一。它衡量分布差异，不直接衡量分子功能。
+- **功能实测**：表现最好的设计适配体，其荧光强度和结合亲和力约为阳性对照的两倍。这是最佳个例，不代表所有候选的平均增益、成功率或其他 RNA 任务的表现。
+
+**可复用的审查问题**：这个结果测的是目标本身，还是代理指标？报告的是最佳个例，还是有明确分母的总体表现？要外推，先核对候选分母、对照、结果分布与独立复现。2026-11-29 核对范围仅为期刊公开摘要和数据可用性说明，未复核订阅正文或原始数据；上述数字均为作者报告。
 
 ## Evidence boundary
 

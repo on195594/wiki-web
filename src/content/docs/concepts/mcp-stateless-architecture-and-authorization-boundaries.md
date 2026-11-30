@@ -1,7 +1,7 @@
 ---
 title: MCP 无状态架构与授权安全边界
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -41,6 +41,8 @@ aliases:
   - mcp-stateless-architecture
   - mcp-authorization-boundaries
   - model-context-protocol-2026
+  - 无状态MCP架构与授权边界
+  - MCP令牌隔离与安全规范
 ---
 
 # MCP 无状态架构与授权安全边界

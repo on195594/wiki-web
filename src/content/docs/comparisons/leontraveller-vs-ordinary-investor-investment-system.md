@@ -1,7 +1,7 @@
 ---
 title: Leontraveller vs Ordinary Investor Investment System
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: comparison
 tags:
   - investment
@@ -12,13 +12,14 @@ sources:
   - concepts/leontraveller-trading-and-investment-system.md
   - concepts/ordinary-investor-investment-system.md
   - docs:https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/behavioral-portfolio-theory/87E1D1AE8C8A8365B38CEA952EC28DF6
-  - docs:https://en.wikipedia.org/wiki/Behavioral_portfolio_theory
   - https://web.stanford.edu/class/msande348/papers/PeroldSharpe.pdf
   - https://people.duke.edu/~charvey/Research/Published_Papers/P145_Strategic_rebalancing.pdf
 status: stable
 description: 结合行为投资组合理论（BPT-MA）与 Perold-Sharpe 恒定混合凹性/趋势凸性对偶，比较两套投资系统的心理账户分工、参数矩阵和冲突边界。
 aliases:
   - leontraveller-vs-ordinary-investor
+  - 趋势交易与长期配置对比
+  - 双投资体系对照
 volatility: low
 ---
 
@@ -120,7 +121,7 @@ Leontraveller 更适合：
 
 ### 行为投资组合理论（BPT-MA）与双层参数化分工矩阵
 
-Hersh Shefrin 与 Meir Statman 在 [《Behavioral Portfolio Theory》（JFQA, 2000）](https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/behavioral-portfolio-theory/87E1D1AE8C8A8365B38CEA952EC28DF6) 及 [行为投资组合理论综述](https://en.wikipedia.org/wiki/Behavioral_portfolio_theory) 中提出的多心理账户模型（BPT-MA，源于 Lola Lopes 1987 的 SP/A 安全—潜力/抱负理论与 Roy 安全第一准则）为两套系统的分层组合提供了理论解释：真实投资者并非在单一均值—方差账户上做全局协方差优化，而是将财富划分为**底层安全保障账户**（防范财务灾难、保障底线目标）与**上层潜力进取账户**（在受控预算内博取正偏态超额回报）。
+Hersh Shefrin 与 Meir Statman 在 [《Behavioral Portfolio Theory》（JFQA, 2000）](https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/behavioral-portfolio-theory/87E1D1AE8C8A8365B38CEA952EC28DF6) 中提出的多心理账户模型（BPT-MA，源于 Lola Lopes 1987 的 SP/A 安全—潜力/抱负理论与 Roy 安全第一准则）为两套系统的分层组合提供了理论解释：真实投资者并非在单一均值—方差账户上做全局协方差优化，而是将财富划分为**底层安全保障账户**（防范财务灾难、保障底线目标）与**上层潜力进取账户**（在受控预算内博取正偏态超额回报）。
 
 **[推论]** 对照 [household-fund-layering-model](/concepts/household-fund-layering-model) 与 [investment-risk-control-framework](/concepts/investment-risk-control-framework)，可将两套框架映射为互不越界的参数化双层结构（参数无仓库默认值，由采用者在私有载体中维护）：
 

@@ -1,7 +1,7 @@
 ---
 title: System Governance Operating Model
 created: 2026-04-21
-updated: 2026-11-12
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -20,6 +20,8 @@ review_by: 2027-03-02
 aliases:
   - system-governance-model
   - lifeos-governance-model
+  - 系统治理运行模型
+  - 分层边界与长期维护治理
 verified_at: 2026-11-02
 ---
 

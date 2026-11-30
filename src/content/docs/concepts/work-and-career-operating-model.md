@@ -1,7 +1,7 @@
 ---
 title: Work and Career Operating Model
 created: 2026-04-21
-updated: 2026-11-25
+updated: 2026-11-29
 type: concept
 tags:
   - lifeos
@@ -16,14 +16,15 @@ sources:
   - docs:https://docs.iza.org/dp8129.pdf
   - docs:https://www.aeaweb.org/articles?id=10.1257/0002828041301579
   - docs:https://pubsonline.informs.org/doi/10.1287/orsc.2.1.71
-  - docs:https://en.wikipedia.org/wiki/Human_capital
-  - docs:https://en.wikipedia.org/wiki/Organizational_learning
+  - docs:https://www.nber.org/books-and-chapters/human-capital-theoretical-and-empirical-analysis-special-reference-education-first-edition
 status: stable
 description: 定义工作与职业在 LifeOS 中的目标、人力资本分层（通用/任务特定/企业特定）、探索—利用平衡与家庭约束协调模型。
 volatility: low
 aliases:
   - work-career-model
   - career-operating-model
+  - 工作与职业运行模型
+  - 人力资本分层与探索利用平衡
 ---
 
 # Work and Career Operating Model
@@ -67,10 +68,10 @@ aliases:
 长期透支换短期产出，不是真正可持续的职业策略。按劳动经济学家 John Pencavel（2014/2015，*The Economic Journal* 125(589): 2052–2076，[OUP 论文摘要](https://academic.oup.com/ej/article-abstract/125/589/2052/5078088)、[IZA DP No. 8129 全文 PDF](https://docs.iza.org/dp8129.pdf)）对历史军需工人样本的实证研究，周工时与产出呈非线性关系：部分估计在约 $48\text{–}50$ 小时之后出现边际产出递减。该样本与产出指标不能确定当代知识工作者的通用工时阈值，也不能据此声称错误率或健康损耗在该点急剧上升。[推论] 应根据岗位、恢复情况与家庭约束设定可持续投入上限 `E`，并根据实际表现复盘，不把历史样本的拐点用作仓库默认上限。
 
 ### 4. Capability compounding over task accumulation
-优先积累可迁移、可复利的能力，而不是只堆任务量和忙碌感。按 Gary Becker（1964，《Human Capital》）与 Robert Gibbons & Michael Waldman（2004，*American Economic Review* 94(2): 203–207，[*Task-Specific Human Capital*](https://www.aeaweb.org/articles?id=10.1257/0002828041301579)、[Human capital](https://en.wikipedia.org/wiki/Human_capital)）的人力资本分类，职业技能可分为三层：**通用人力资本（General Human Capital）**（跨行业、跨雇主普遍增值的底层能力）、**任务特定人力资本（Task-Specific Human Capital）**（在同类岗位或专业任务上可跨组织迁移的技艺）与**企业特定人力资本（Firm-Specific Human Capital）**（仅在单一雇主内部流程、审批关系或私有工具上生效的经验）。过度堆砌企业特定资本会放大组织变动或行业下行时的不可迁移风险（“金手铐”与锁定效应）；同时，教育与履历回报也受劳动力市场分割与信号效应（Spence / Stiglitz）约束，不能将人力资本投入简化为线性薪资保证。
+优先积累可迁移、可复利的能力，而不是只堆任务量和忙碌感。按 Gary S. Becker（1964，[*Human Capital*，NBER 第一版专著记录](https://www.nber.org/books-and-chapters/human-capital-theoretical-and-empirical-analysis-special-reference-education-first-edition)）与 Robert Gibbons & Michael Waldman（2004，*American Economic Review* 94(2): 203–207，[*Task-Specific Human Capital*](https://www.aeaweb.org/articles?id=10.1257/0002828041301579)）的人力资本分类，职业技能可分为三层：**通用人力资本（General Human Capital）**（跨行业、跨雇主普遍增值的底层能力）、**任务特定人力资本（Task-Specific Human Capital）**（在同类岗位或专业任务上可跨组织迁移的技艺）与**企业特定人力资本（Firm-Specific Human Capital）**（仅在单一雇主内部流程、审批关系或私有工具上生效的经验）。过度堆砌企业特定资本会放大组织变动或行业下行时的不可迁移风险（“金手铐”与锁定效应）；同时，教育与履历回报也受劳动力市场分割与信号效应（Spence / Stiglitz）约束，不能将人力资本投入简化为线性薪资保证。
 
 ### 5. Balance exploitation and exploration across career stages
-借鉴 James G. March（1991，*Organization Science* 2(1): 71–87，[*Exploration and Exploitation in Organizational Learning*](https://pubsonline.informs.org/doi/10.1287/orsc.2.1.71)、[Organizational learning](https://en.wikipedia.org/wiki/Organizational_learning)）的**探索与利用权衡（Exploration vs. Exploitation）**，职业配置需同时避免两种退化：一是**利用陷阱（Exploitation Trap）**——因短期可预测回报而把全部时间投入既有存量技能的重复变现，导致能力栈随技术范式转移而折旧；二是**失败陷阱（Failure Trap）**——在缺乏验证闭环与代表作沉淀的情况下频繁切换方向，无法形成复利累积。
+借鉴 James G. March（1991，*Organization Science* 2(1): 71–87，[*Exploration and Exploitation in Organizational Learning*](https://pubsonline.informs.org/doi/10.1287/orsc.2.1.71)）的**探索与利用权衡（Exploration vs. Exploitation）**，职业配置需同时避免两种退化：一是**利用陷阱（Exploitation Trap）**——因短期可预测回报而把全部时间投入既有存量技能的重复变现，导致能力栈随技术范式转移而折旧；二是**失败陷阱（Failure Trap）**——在缺乏验证闭环与代表作沉淀的情况下频繁切换方向，无法形成复利累积。
 
 ## Parameterized decision variables
 [推论] 以下是基于本页原则的可选职业决策参数，不是来源验证过的评分模型。参数无仓库默认值，由使用者在私有环境填写；定量比较前须明确单位、周期与分母：

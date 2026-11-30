@@ -1,7 +1,7 @@
 ---
 title: Wiki Page Writing Standards
 created: 2026-04-16
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -18,6 +18,8 @@ aliases:
   - page-writing-standards
   - wiki-writing-standards
   - agent-wiki-page-writing-standards
+  - Wiki正式页写作规范
+  - 知识页结构与关系声明标准
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02

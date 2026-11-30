@@ -1,7 +1,7 @@
 ---
 title: AI Agent LifeOS Executable Architecture
 created: 2026-04-21
-updated: 2026-11-26
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -24,6 +24,8 @@ description: 结合 Simon 近可分解系统（快慢时间尺度解耦与稳定
 aliases:
   - lifeos-executable-architecture
   - agent-lifeos-executable-architecture
+  - LifeOS可执行参考架构
+  - 快慢时间尺度解耦架构
 volatility: medium
 review_by: 2027-03-02
 verified_at: 2026-11-02

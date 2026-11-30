@@ -1,7 +1,7 @@
 ---
 title: Agent Execution Sandboxing and Browser Isolation
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-29
 type: concept
 tags:
   - agent
@@ -31,6 +31,8 @@ aliases:
   - agent-execution-sandboxing
   - browser-agent-isolation
   - agent-sandbox-isolation
+  - 执行沙箱与浏览器隔离
+  - Agent沙箱安全边界
 ---
 
 # Agent Execution Sandboxing and Browser Isolation

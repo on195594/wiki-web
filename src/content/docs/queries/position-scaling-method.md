@@ -1,7 +1,7 @@
 ---
 title: Scaling Into and Out of a Position
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: query
 tags:
   - investment
@@ -24,6 +24,8 @@ status: stable
 description: 回答什么时候分批进出是风险管理，什么时候只是包装犹豫或摊平，并结合赌场钱效应（House-Money Effect）防御与顺势分层加仓给出合并风险约束。
 aliases:
   - how-i-should-scale-into-and-out-of-a-position
+  - 顺势分批进出仓与风险合并
+  - 加减仓与情绪摊平鉴别
 volatility: low
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Converting Trading Lessons into Hard Rules
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: query
 tags:
   - investment
@@ -17,12 +17,14 @@ sources:
   - concepts/investment-risk-control-framework.md
   - concepts/hermes-active-surface-lifecycle-governance.md
   - concepts/agent-closed-loop-learning-from-corrections-to-rules.md
-  - docs:https://en.wikipedia.org/wiki/Implementation_intention
+  - docs:https://www.socmot.uni-konstanz.de/publications/implementation-intentions-strong-effects-simple-plans
   - docs:https://sparq.stanford.edu/sites/g/files/sbiybj19021/files/media/file/gollwitzer_brandstatter_1997_-_implementation_intentions_effective_goal_pursuit.pdf
 status: stable
 description: 回答哪些交易教训应升级成硬规则，并结合执行意图（Implementation Intentions）的 If-Then 结构与活跃面治理保持规则可执行。
 aliases:
   - how-i-should-convert-trading-lessons-into-hard-rules
+  - 交易教训升级硬规则判据
+  - 执行意图结构与规则修剪
 volatility: low
 ---
 
@@ -109,7 +111,7 @@ First-person wording in checklists and questions is a reusable self-check script
 
 ### 执行意图（Implementation Intentions）与 `IF-THEN` 规则编译范式
 
-心理学家 Peter M. Gollwitzer 提出的 [执行意图理论（Implementation Intentions, 1993/1999）](https://en.wikipedia.org/wiki/Implementation_intention) 及 [Gollwitzer & Brandstätter (1997) 实验研究](https://sparq.stanford.edu/sites/g/files/sbiybj19021/files/media/file/gollwitzer_brandstatter_1997_-_implementation_intentions_effective_goal_pursuit.pdf) 严格区分了两种心理结构：
+心理学家 Peter M. Gollwitzer 提出的 [执行意图理论（*Implementation Intentions: Strong Effects of Simple Plans*, *American Psychologist* 54(7): 493–503, 1999）](https://www.socmot.uni-konstanz.de/publications/implementation-intentions-strong-effects-simple-plans) 及 [Gollwitzer & Brandstätter (1997) 实验研究](https://sparq.stanford.edu/sites/g/files/sbiybj19021/files/media/file/gollwitzer_brandstatter_1997_-_implementation_intentions_effective_goal_pursuit.pdf) 严格区分了两种心理结构：
 - **目标意图（Goal Intention）**：形式为“我打算达到结果 Z”（如“我要保持冷静”、“我要控制回撤”）。在高市场波动、时间压力或情绪激活状态下，抽象目标意图高度依赖临场工作记忆与意志力，极易被当下冲动覆盖。
 - **执行意图（Implementation Intention）**：形式为 **`IF 遇到特定情境线索 X，THEN 我将执行具体目标导向动作 Y`**。通过预先将“可观测环境/状态线索 X”与“确定性动作 Y”在记忆中建立强联结，行为控制权从耗竭的临场自控转移给情境触发器，显著提高复杂或抗拒性任务的目标达成率。
 

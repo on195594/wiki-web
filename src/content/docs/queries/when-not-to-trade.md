@@ -1,7 +1,7 @@
 ---
 title: When Not to Trade
 created: 2026-04-17
-updated: 2026-11-25
+updated: 2026-11-29
 type: query
 tags:
   - investment
@@ -16,10 +16,11 @@ sources:
   - concepts/leontraveller-trading-and-investment-system.md
   - docs:https://faculty.haas.berkeley.edu/odean/papers/returns/individual_investor_performance_final.pdf
 status: stable
-description: 回答哪些情境下默认不交易、不加仓或先暂停决策，结合个人投资者过度交易损耗实证与参数化熔断红线（D_max / R_open /
-  R_cluster / G_max / δ / 1R）。
+description: 回答哪些情境下默认不交易、不加仓或先暂停决策，结合个人投资者过度交易损耗实证与回撤熔断、在途总风险、同驱动簇、总名义敞口、重平衡带宽及最小批量风险预算红线。
 aliases:
   - when-i-should-not-trade
+  - 默认停手与禁止交易情境
+  - 过度交易损耗与熔断停手红线
 volatility: low
 ---
 
