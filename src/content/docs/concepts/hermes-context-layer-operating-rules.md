@@ -42,7 +42,7 @@ verified_at: 2026-11-02
 # AI Agent Context Layer Operating Rules
 
 ## Summary
-这页将 [machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md) 与 [agent-context-engineering](/concepts/agent-context-engineering)（静态面见 [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples)，动态面见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)）收敛为一套执行前上下文装配规则：在资产归属已经确定后，决定本轮加载什么、裁剪什么、如何维护长程任务状态与何时干净重开会话。内容应进入 memory、skill、wiki 还是 session 由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护；跨职责组合路由由 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist) 主维护。
+这页将 [machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md) 与 [agent-context-engineering](/concepts/agent-context-engineering)（静态面见 [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples)，动态面见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)）收敛为一套执行前上下文装配规则：在资产归属已经确定后，决定本轮加载什么、裁剪什么、如何维护长程任务状态与何时干净重开会话。内容应进入 memory、skill、wiki 还是 session 由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护；跨职责组合路由由 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist) 主维护。
 
 核心前提是：上下文窗口不是资料档案馆，而是每轮推理的高速工作内存；wiki、文件、日志与外部项目状态承担长期持久化角色，当前 session 只承载本步决策所需的最小高信噪比工作集。
 
@@ -69,7 +69,7 @@ verified_at: 2026-11-02
 不能只看单轮回复是否流畅。压缩、服务端 Compaction 和状态更新后，必须用确定性探针检查目标、硬禁令、输出格式、附加工具、已改对象和下一步是否完整保留。
 
 ### 6. Long-horizon execution state is a validated projection, not a rolling recap
-[arxiv-2608-26263-skill-state](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/papers/arxiv-2608-26263-skill-state.md) 为长程程序性任务确立了强约束：下一步默认只消费不可变契约、经校验当前状态和最新观察；模型只提议增量状态 patch，确定性宿主拥有 Schema、merge、删除、版本与回滚语义，完整历史留作外部审计与恢复证据。在动态未知 Schema、延迟相关线索、审计溯源型任务、并发写状态或低可靠结构化输出模型上，跳过纯状态替换并采用混合检索模式。
+[arxiv-2608-26263-skill-state](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/papers/arxiv-2608-26263-skill-state.md) 为长程程序性任务确立了强约束：下一步默认只消费不可变契约、经校验当前状态和最新观察；模型只提议增量状态 patch，确定性宿主拥有 Schema、merge、删除、版本与回滚语义，完整历史留作外部审计与恢复证据。在动态未知 Schema、延迟相关线索、审计溯源型任务、并发写状态或低可靠结构化输出模型上，跳过纯状态替换并采用混合检索模式。
 
 ## Context assembly by source
 
@@ -98,7 +98,7 @@ verified_at: 2026-11-02
 
 ## Retrieval and history budget
 
-基于 [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 的装配约束（长期归属见 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）：session 是即时工作内存而非档案；历史事件仅在当前步骤相关时按预算检索入窗；稳定事实只暴露当前有效版本（除非显式查询演进史）；程序性资产仅在任务匹配时按需挂载。
+基于 [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 的装配约束（长期归属见 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）：session 是即时工作内存而非档案；历史事件仅在当前步骤相关时按预算检索入窗；稳定事实只暴露当前有效版本（除非显式查询演进史）；程序性资产仅在任务匹配时按需挂载。
 
 ## One-screen assembly checklist
 
@@ -123,7 +123,7 @@ verified_at: 2026-11-02
 
 ### Keep the injected layer small
 
-Anthropic 的 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 补强了注入预算原则：持久保存不等于每轮默认加载，错误笔记一旦默认常驻将污染后续所有会话。`[推论]` 顶层应保持小型索引并将细节下沉至按需检索链接（文中产品截断额度仅作实例，离线巩固闭环见 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)）。
+Anthropic 的 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 补强了注入预算原则：持久保存不等于每轮默认加载，错误笔记一旦默认常驻将污染后续所有会话。`[推论]` 顶层应保持小型索引并将细节下沉至按需检索链接（文中产品截断额度仅作实例，离线巩固闭环见 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)）。
 
 ## Drift signals
 出现这些信号时，说明上下文治理需要介入：

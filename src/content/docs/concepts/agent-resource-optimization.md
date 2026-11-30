@@ -45,7 +45,7 @@ aliases:
 
 ## 1. 四类运筹规划视角与整数线性规划 / 路由形式化
 
-基于 [towardsdatascience-agent-planning-operations-research-2026-05-20](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/towardsdatascience-agent-planning-operations-research-2026-05-20.md)（原文 Python + `gurobipy`/Gurobi 合成算例中的 `$20k`、`$4,000`、`215M Token`、`40.6%`、`33%` 仅作数量级示意，不充当默认阈值或技术栈绑定），先将系统问题映射为四类决策模型：
+基于 [towardsdatascience-agent-planning-operations-research-2026-05-20](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/towardsdatascience-agent-planning-operations-research-2026-05-20.md)（原文 Python + `gurobipy`/Gurobi 合成算例中的 `$20k`、`$4,000`、`215M Token`、`40.6%`、`33%` 仅作数量级示意，不充当默认阈值或技术栈绑定），先将系统问题映射为四类决策模型：
 - **集合覆盖（Set Covering）**：用最少 Agent/Skill 覆盖必需能力，识别重叠合并点；
 - **指派问题（Assignment）**：按研究、审查、验证专长匹配 Worker，父 Agent 保综合与终验权；
 - **背包选择（Knapsack）**：在含 API 账单、上下文窗口、人类注意力与失败恢复的总预算内评估哪些自动化或子代理编排值得采用与保留；
@@ -63,7 +63,7 @@ aliases:
 
 ## 任务上下文驱动的模型分层：Open SWE 案例
 
-LangChain 在 [langchain-model-router-in-harness-2026-10-01](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/langchain-model-router-in-harness-2026-10-01.md)（2026-10-01 工程博客自报结果）在首条用户消息按任务上下文选模并沿用整轮会话（`[推论]` 核心在于由握有任务、提示词与工具上下文的层决策，物理上在 Harness 或网关并非本质）：
+LangChain 在 [langchain-model-router-in-harness-2026-10-01](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/langchain-model-router-in-harness-2026-10-01.md)（2026-10-01 工程博客自报结果）在首条用户消息按任务上下文选模并沿用整轮会话（`[推论]` 核心在于由握有任务、提示词与工具上下文的层决策，物理上在 Harness 或网关并非本质）：
 - **线上 A/B 证据与反例**：`973` 个会话 50/50 A/B 对照全量最强模型，路由组会话 LLM 成本中位数降 **`64%`**（均值降 `42%`、P90 降 `37%`），已合并 PR 率 `29.2%` vs 对照组 `27.3%`（`p = 0.49`，未显差异不证明质量等价或免除返工审查负担）；另一轮对照全量快速模型的 50/50 试验因拖累工程师效率在一天内提前终止，警示须避免无差别低价替代或把多 Agent 数量误当成质量。
 - **采用边界**：先核简单静态分流是否够用再考虑分类器；首轮静态选模不响应中途意图变更，跨模切换易损前缀缓存（案例内 TTL、三档模型与流量占比不作通用默认推荐）。
 
