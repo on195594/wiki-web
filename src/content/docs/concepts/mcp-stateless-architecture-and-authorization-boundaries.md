@@ -1,7 +1,7 @@
 ---
 title: MCP 无状态架构与授权安全边界
 created: 2026-11-25
-updated: 2026-11-29
+updated: 2026-11-30
 type: concept
 tags:
   - agent
@@ -69,7 +69,7 @@ aliases:
 | **客户端原语与异步任务** | 核心规范内置 `Sampling`、`Roots`、`Logging` 与实验性 `Tasks` | [SEP-2577](https://modelcontextprotocol.io/seps/2577-deprecate-roots-sampling-and-logging) 正式弃用 `Sampling / Roots / Logging`；异步任务迁入扩展 [io.modelcontextprotocol/tasks](https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks) 且移除枚举端点 `tasks/list` | 缩小核心客户端攻击面；移除 `tasks/list` 防止多租户环境下跨调用方枚举未授权任务标识 |
 | **工具列表缓存元数据** | 无标准缓存过期与凭据隔离声明 | [Tools 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) 为 `tools/list` 新增 [`ttlMs` 与 `cacheScope`](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching)（`public` 或 `private`） | 按用户权限动态裁剪工具集的服务端必须声明 `cacheScope: "private"`，缓存仅可在同一授权上下文内复用 |
 
-在治理演进节奏上，[SEP-3398](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/3398-release-cycle-updates.md) 确立了每年 3 月与 9 月的固定半年发布周期（下一目标版本窗口为 2027 年 3 月底）；[Official MCP Registry](https://modelcontextprotocol.io/registry/about) 采用反向 DNS 命名空间（如 `io.github.<owner>/<server>`）作为公开元数据目录，仅存储指向外部软件包与服务端点的元数据指针而不直接托管可执行包；服务端暴露渐进式技能资产的扩展（[Skills WG Discussion #3502](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3502)）于 2026-10-27 进入 Beta 阶段，核心规范仍保持工具、资源与提示三原语不变。
+在治理演进节奏上，[SEP-3398](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/3398-release-cycle-updates.md) 确立了每年 3 月与 9 月的固定半年发布周期（下一目标版本窗口为 2027 年 3 月底）；[Official MCP Registry](https://modelcontextprotocol.io/registry/about) 采用反向 DNS 命名空间（如 `io.github.<owner>/<server>`）作为公开元数据目录，仅存储指向外部软件包与服务端点的元数据指针而不直接托管可执行包；服务端暴露渐进式技能资产的扩展（[Skills WG Discussion 3502](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3502)）于 2026-10-27 进入 Beta 阶段，核心规范仍保持工具、资源与提示三原语不变。
 
 ## 2. 反向交互、敏感输入隔离与不可信工具注解边界
 
@@ -129,7 +129,7 @@ aliases:
 ## 证据边界与不推广事项
 
 - **核验范围与日期**：本页涉及的 MCP `2026-07-28` 传输、工具、鉴权、Elicitation、安全最佳实践及 `SEP-2577` / `SEP-2663` / `SEP-3398` 条款均于 `2026-11-25` 直接核对自 `modelcontextprotocol.io` 官方规范文档与 GitHub 规范仓库。
-- **演进窗口边界**：`SEP-3398` 规划的 2027 年 3 月底下一发布窗口及 Skills WG（`Discussion #3502`）Beta 扩展仍处于演进中，后续版本合入情况需在 `review_by` 窗口复核，不能将 Beta 讨论稿等同于核心冻结规范。
+- **演进窗口边界**：`SEP-3398` 规划的 2027 年 3 月底下一发布窗口及 Skills WG（`Discussion 3502`）Beta 扩展仍处于演进中，后续版本合入情况需在 `review_by` 窗口复核，不能将 Beta 讨论稿等同于核心冻结规范。
 - **非执行授权声明**：本页沉淀跨项目通用的协议架构与安全准入准则，不表示特定宿主环境已完成上述全部网关改造，也不构成修改线上认证服务、防火墙或外部 MCP 配置的执行授权。横向选型（何时用 CLI、Skills、Code Mode 或 A2A 替代直连 MCP）见 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)。
 
 ## Relations

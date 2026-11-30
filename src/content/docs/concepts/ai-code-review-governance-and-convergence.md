@@ -63,7 +63,7 @@ verified_at: 2026-11-02
 
 ## 1. 自动验证不替代共享理解：保留决策、讨论与责任
 
-Ankit Jain 在 [thenewstack-kill-code-review-theater-2026-09-30](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/thenewstack-kill-code-review-theater-2026-09-30.md)（2026-09-30）指出，“Agent 编写 → AI 评论 → Agent 修改 → 人类略看合并”的 review theater 既漏检“是否在解正确问题”，也切断团队知识传递（其提出的 `Argue / Capture / Codify / Debate / Own` 五层仅界定各环节负责什么，不把五层设为所有工作流程的必经重流程）：
+Ankit Jain 在 [thenewstack-kill-code-review-theater-2026-09-30](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/thenewstack-kill-code-review-theater-2026-09-30.md)（2026-09-30）指出，“Agent 编写 → AI 评论 → Agent 修改 → 人类略看合并”的 review theater 既漏检“是否在解正确问题”，也切断团队知识传递（其提出的 `Argue / Capture / Codify / Debate / Own` 五层仅界定各环节负责什么，不把五层设为所有工作流程的必经重流程）：
 
 1. **分开验实现与判目标**：测试与类型仅覆盖已编码条件（与 [agent-self-validation-loops](/concepts/agent-self-validation-loops) 一致）；未决业务目标与取舍须交回责任人裁决，不以多模型共识替代（执行前反迎合挑战见 [ai-assumption-challenger-before-execution](/concepts/ai-assumption-challenger-before-execution)）。
 2. **保留决策理由而不堆积对话**：跨会话、多人或高反悔成本决策在既有 spec / ADR / PR 中记录选型依据、被拒备选与未决分歧；局部可逆小修不额外造文档。
@@ -94,7 +94,7 @@ Markus Eisele 在 [Code Review After Code Gets Cheap](https://www.oreilly.com/ra
 
 ## 3. 分层防线、风险分级审批与审查收敛：以回滚率约束人类注意力
 
-Osmani、Lunt & Wang 在 [claude-dev-solving-code-review-at-anthropic-2026-10-15](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/claude-dev-solving-code-review-at-anthropic-2026-10-15.md)（[原文正文](https://claude.dev/blog/solving-code-review-at-anthropic/)，收敛比例与均轮次沿用 2026-10-18 采集记录、未重核图表像素；2026-10-19 局部复核确认敏感路径与 CI 至少一人审，纠偏早期 raw 摘要表误并的两人审）给出约 `90%` 代码由 Agent 生成时的七层防线（内部复盘指标：monorepo 日均变更由 5 月约 `2,500` 增至 9 月逾 `30,000`；Claude Code 仓 6–9 月合并 PR 翻倍、回滚率降逾 `40%`；实质评论占比 `16% → 54%`；收敛改造后一轮通过率 `65% → 78%`、五轮以上 `8.9% → 1.5%`、均轮次 `2.08 → 1.32`）：
+Osmani、Lunt & Wang 在 [claude-dev-solving-code-review-at-anthropic-2026-10-15](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/claude-dev-solving-code-review-at-anthropic-2026-10-15.md)（[原文正文](https://claude.dev/blog/solving-code-review-at-anthropic/)，收敛比例与均轮次沿用 2026-10-18 采集记录、未重核图表像素；2026-10-19 局部复核确认敏感路径与 CI 至少一人审，纠偏早期 raw 摘要表误并的两人审）给出约 `90%` 代码由 Agent 生成时的七层防线（内部复盘指标：monorepo 日均变更由 5 月约 `2,500` 增至 9 月逾 `30,000`；Claude Code 仓 6–9 月合并 PR 翻倍、回滚率降逾 `40%`；实质评论占比 `16% → 54%`；收敛改造后一轮通过率 `65% → 78%`、五轮以上 `8.9% → 1.5%`、均轮次 `2.08 → 1.32`）：
 
 1. **前置自验证与源头规则**：开 PR 前作者 Agent 必跑测试/构建/Lint/UI 比对并经独立 subagent 审 diff（见 [agent-self-validation-loops](/concepts/agent-self-validation-loops)、[subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)）；高频问题下沉为 Lint、Skill、`CLAUDE.md` 或模块所有者的 `REVIEW.md`（限 Nit 数、标跳过路径、强制文件行号证据）。
 2. **多 Agent 共识降噪与阻断结案**：按 `Quick / Standard / Deep` 并行寻错与独立投票过滤，仅发共识问题并标 `Important / Nit / Pre-existing`；未结案缺陷或安全发现阻断合并。
@@ -112,7 +112,7 @@ Addy Osmani 记录了 Claude Code 团队如何为审查配置独立规则、观�
 
 ## 4. 先读证据，并让生成吞吐服从可承担责任的处理能力
 
-[addyosmani-critical-thinking-when-agents-do-the-work-2026-11-03](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/addyosmani-critical-thinking-when-agents-do-the-work-2026-11-03.md) 强调：（1）收到完成通知先读实际执行命令与输出再读摘要；（2）显式审查 Agent 替人作出的默认值、排除范围与冲突取舍；（3）警惕生成产量超出人类敢署名担责产量的**编排税（orchestration tax）**——积压超限时应先强化自动验证或主动降并发/缩批次，而非降低证据标准（人类理解与认知替代诊断见 [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)）。
+[addyosmani-critical-thinking-when-agents-do-the-work-2026-11-03](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/addyosmani-critical-thinking-when-agents-do-the-work-2026-11-03.md) 强调：（1）收到完成通知先读实际执行命令与输出再读摘要；（2）显式审查 Agent 替人作出的默认值、排除范围与冲突取舍；（3）警惕生成产量超出人类敢署名担责产量的**编排税（orchestration tax）**——积压超限时应先强化自动验证或主动降并发/缩批次，而非降低证据标准（人类理解与认知替代诊断见 [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)）。
 
 ### 排队论形式化：Little 定律、Kingman 拥塞公式与审查容量边界
 

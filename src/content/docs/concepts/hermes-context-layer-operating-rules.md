@@ -1,7 +1,7 @@
 ---
 title: AI Agent Context Layer Operating Rules
 created: 2026-04-29
-updated: 2026-11-29
+updated: 2026-11-30
 type: concept
 tags:
   - agent
@@ -15,15 +15,20 @@ sources:
   - raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md
   - raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md
   - raw/papers/arxiv-2608-26263-skill-state.md
+  - concepts/agent-context-engineering.md
   - concepts/hermes-context-engineering-design-priorities.md
   - concepts/hermes-layer-routing-decision-checklist.md
   - concepts/hermes-memory-skills-wiki-boundaries.md
   - docs:https://hermes-agent.nousresearch.com/docs
   - raw/articles/anthropic-components-of-agent-memory-2026-11-07.md
   - https://arxiv.org/abs/2310.08560
+  - https://arxiv.org/html/2505.06120v1
+  - https://arxiv.org/html/2607.19257v1
+  - https://arxiv.org/html/2508.21433v3
+  - https://arxiv.org/html/2611.34147v1
 status: stable
-description: 定义 AI Agent context layer 在检索、压缩、路由和执行前装配中的操作规则，结合 MemGPT
-  虚拟上下文分层与分层预算配额、片段边际价值密度及关键事实保留探针契约。
+description: 定义 AI Agent
+  上下文层在检索、压缩、路由与执行前装配中的操作规则，结合虚拟上下文分页、五项反熵运行时门禁与关键事实保留探针治理会话工作集、长程状态投影与子代理有界交接。
 aliases:
   - context-layer-rules
   - agent-context-layer-operating-rules
@@ -37,64 +42,54 @@ verified_at: 2026-11-02
 # AI Agent Context Layer Operating Rules
 
 ## Summary
-这页把 context engineering 文章对当前 AI Agent 的启发压成一套上下文装配规则：在资产归属已经确定后，决定本轮加载什么、压缩什么、如何保持长任务状态。内容应进入 memory、skill、wiki 还是 session 由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 维护；组合路由由 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist) 维护。
+这页将 [machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md) 与 [agent-context-engineering](/concepts/agent-context-engineering)（静态面见 [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples)，动态面见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)）收敛为一套执行前上下文装配规则：在资产归属已经确定后，决定本轮加载什么、裁剪什么、如何维护长程任务状态与何时干净重开会话。内容应进入 memory、skill、wiki 还是 session 由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护；跨职责组合路由由 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist) 主维护。
 
-Machine Learning Mastery 这篇文章提供的底层原则是：上下文窗口不是资料仓库，而是每轮推理的工作内存。AI Agent 的 wiki、文件、日志和项目状态应承担外部长期资产角色；当前 session 只承担即时工作内存角色。
+核心前提是：上下文窗口不是资料档案馆，而是每轮推理的高速工作内存；wiki、文件、日志与外部项目状态承担长期持久化角色，当前 session 只承载本步决策所需的最小高信噪比工作集。
 
 ## Goal
 让 AI Agent 在长期使用中避免三类退化：
-- 上下文污染：临时状态、旧结论、长摘要、过期工具输出和早期错误推理进入默认上下文
-- 层间串味：公共 Wiki 混入私有执行状态或宿主专属执行契约、skill 写成百科、memory 变成 changelog
-- 长任务漂移：任务推进依赖聊天历史，越聊越偏离原始目标
+- 上下文污染：临时状态、同键旧值、有损长摘要、过期工具输出和早期错误推理驻留窗口并稀释注意力
+- 层间串味：公共 Wiki 混入私有执行状态或宿主专属执行契约、skill 写成百科、memory 变成任务流水账
+- 长任务漂移：任务推进依赖多轮渐进聊天回放，触发早期错误锁定与意图偏航
 
 ## Core principles
 ### 1. Context window is RAM, not archive
-上下文窗口快、贵、有限，只放当前步骤需要的高信号内容；wiki、文件、数据库和 raw source 更像 disk，需要时再显式取回。这一原则与 Charles Packer 等在 [《MemGPT: Towards LLMs as Operating Systems》（arXiv:2310.08560）](https://arxiv.org/abs/2310.08560) 中提出的**虚拟上下文管理（Virtual Context Management）**架构一致：将受限的上下文窗口作为主存（`Main Context`：存放系统指令、当前工作状态与近期观察），将历史会话队列（`Recall Storage`）与结构化知识库（`Archival Storage`）作为外存，通过显式检索/转储原语按需换入（Page-in）与换出（Page-out），而非把外存全量镜像到主存中。
+上下文窗口快、贵且有效遵循容量远小于标称上限，只放当前步骤需要的高信号内容；wiki、文件、数据库和 raw source 作为外存按需显式取回。这与 Charles Packer 等在 [《MemGPT: Towards LLMs as Operating Systems》（arXiv:2310.08560）](https://arxiv.org/abs/2310.08560) 中提出的**虚拟上下文管理**一致：以主存（`Main Context`）承载系统契约、当前状态与最新观察，以外存（`Recall / Archival Storage`）承载完整历史与知识库并显式换入/换出。
 
 ### 2. Static and dynamic context must be separated
-系统规则、工具 schema、固定边界属于静态层；用户当前目标、最近工具结果、检索片段和当前状态属于动态层。静态层应尽量稳定，动态层应尽量小而准。
+系统规则、窄工具 Schema、固定边界属于静态前缀层（尽量稳定紧凑以保护前缀缓存并减少同时遵循多条规则的负担）；当前目标、经校验状态、检索切片与最新观察属于动态尾部层（尽量小而准，淘汰同键旧值）。
 
 ### 3. History requires compression and decay
-历史不是越全越好。旧错误、过期工具输出、已解决分支和冗余检索结果会造成 context poisoning，应压成状态卡、移出当前窗口，或写回合适的长期载体。
+历史不是越全越好。旧错误、冗长工具输出与已关闭分支会造成上下文污染，应按任务负载采用入窗前瘦身、观察掩码、状态卡投影或写回外部长期载体。
 
 ### 4. Retrieval is a budget decision
-检索命中不等于应该注入 prompt。每个候选片段都要按相关性、密度、可信度、去重后价值和 token 成本裁决。
+检索命中不等于应该注入 prompt。每个候选片段都要按相关性、可信度、相对已选集合的去重新颖度和 token 成本裁决。
 
 ### 5. Context quality must be testable
-不能只看最终回答是否“看起来不错”。压缩、检索和状态更新后，应能用 probe 检查关键事实是否仍被保留，例如当前目标、已做决策、已处理文件、下一步。
+不能只看单轮回复是否流畅。压缩、服务端 Compaction 和状态更新后，必须用确定性探针检查目标、硬禁令、输出格式、附加工具、已改对象和下一步是否完整保留。
 
 ### 6. Long-horizon execution state is a validated projection, not a rolling recap
-[arxiv-2608-26263-skill-state](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/papers/arxiv-2608-26263-skill-state.md) 为长程程序性任务增加了更强约束：下一步默认只消费不可变执行契约、经校验的当前状态和最新观察。模型只提议状态 patch；确定性层拥有 Schema、merge、删除、版本和回滚语义。完整历史是外部审计与恢复证据，不是每轮 Prompt 的默认运行时真相源。
-
-启用条件：任务确实长程且状态密集、存在有界领域 Schema、patch 可确定性校验、历史轨迹不是任务输出。跳过或采用混合模式：动态 Schema、延迟相关观察、审计/解释型任务、并发写状态、无界状态或低可靠结构化输出。不得把论文中的 Token/准确率结果直接设为 AI Agent 阈值。
+[arxiv-2608-26263-skill-state](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/papers/arxiv-2608-26263-skill-state.md) 为长程程序性任务确立了强约束：下一步默认只消费不可变契约、经校验当前状态和最新观察；模型只提议增量状态 patch，确定性宿主拥有 Schema、merge、删除、版本与回滚语义，完整历史留作外部审计与恢复证据。在动态未知 Schema、延迟相关线索、审计溯源型任务、并发写状态或低可靠结构化输出模型上，跳过纯状态替换并采用混合检索模式。
 
 ## Context assembly by source
 
 ### 1. Current session
-只保留当前目标、必要假设、最新工具观察和尚未收敛的工作集。已解决分支、重复说明和过期结果应移出，而不是靠完整对话维持状态。
+只保留当前目标、必要假设、最新工具观察和尚未收敛的工作集；已解决分支、同键旧状态与过期工具输出及时移出。
 
 ### 2. Memory
-只注入与当前任务相关的短小稳定约束；memory 的内容资格由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 裁决。默认可见不等于全部相关，也不允许用 memory 中的旧环境事实替代实时检查。
+只注入与当前任务相关的短小稳定约束（资格由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 裁决）；默认可见不等于全部相关，不以旧环境记忆替代实时核验。
 
 ### 3. Skill
-只加载与当前操作匹配的程序性资产，并保留其触发条件、边界和验证步骤。skill 是否应存在属于内容与执行方法路由；本页只决定它是否需要进入本轮上下文。
+只按需加载匹配当前操作的程序性资产及其触发、边界与验证步骤，不把整个 skill 库常驻在静态前缀中。
 
 ### 4. Wiki and raw
-按问题范围检索少量正式页面或段落，先执行 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 的 Freshness Gate。只有需要原始措辞、证据范围或 Wiki 缺口时才补 raw；命中不等于全部注入。
+按问题范围检索少量正式页面或段落，先执行 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 的 Freshness Gate；仅在需核对原始措辞、证据范围或缺口时才回读 raw。
 
 ### 5. Project state
-长任务的当前状态应成为聊天历史之外的经校验投影。建议只保留：
-
-- 当前目标和不可变契约 / Skill / Spec 版本
-- 已确认决策与已验证事实的证据指针
-- 未决问题、已完成步骤和下一步
-- 风险、约束、状态版本、最近 patch 与回滚点
-- 相关文件、skill 与 Wiki 页面
-
-下一步默认消费这份状态、最新观察和不可变契约；完整历史留作审计与恢复证据，不作为每轮运行时真相源。
+长任务的当前状态是聊天历史之外的经校验投影，保留：当前目标与不可变契约版本、已确认决策与已验证事实的证据指针、未决问题与下一步、状态版本与最近回滚点，以及相关文件、skill 与 Wiki 指针。
 
 ### 6. Cron and logs
-若目标版本和部署支持周期触发，每次运行以自包含输入装配稳定方法、必要状态和输入；logs 只在与当前判断相关时裁剪进入上下文。调度资格与组合方式由 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist) 维护。
+周期触发任务每次以自包含输入装配稳定方法、必要状态与本轮输入；运行日志仅在与当前诊断直接相关时裁剪入窗（路由见 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist)）。
 
 ### 7. Subagent
 子任务适合独立完成且能返回有界结果时，用 subagent 隔离细节。主 agent 保留目标、约束、决策权和验证责任；subagent 返回结论、证据指针、风险和未决点，而不是完整过程。
@@ -103,82 +98,54 @@ Machine Learning Mastery 这篇文章提供的底层原则是：上下文窗口�
 
 ## Retrieval and history budget
 
-[machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 的本地内容映射由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 维护；本页只保留装配约束：
-
-- session 是当前工作内存，不是档案；
-- 历史事件只有在当前步骤相关时才检索进入 context，不默认注入；
-- 稳定事实优先读取当前有效版本，旧版本仅在查询历史时暴露；
-- 检索规模由 context budget 约束，大历史库不能因为“命中”就全量注入；
-- 程序性资产只在任务匹配时按需加载，不把整个 skill 库塞入上下文。
+基于 [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 的装配约束（长期归属见 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）：session 是即时工作内存而非档案；历史事件仅在当前步骤相关时按预算检索入窗；稳定事实只暴露当前有效版本（除非显式查询演进史）；程序性资产仅在任务匹配时按需挂载。
 
 ## One-screen assembly checklist
 
 1. 固定当前目标、不可变约束和验收标准。
 2. 长任务先读取并校验 project state；短任务只保留必要 session 工作集。
-3. 注入与任务相关的短小 memory 约束，不加载无关 profile 历史。
-4. 检索少量相关 Wiki 段落并执行 Freshness Gate；只在需要时补 raw 或 live evidence。
-5. 操作任务加载匹配的 skill；复杂独立子任务才隔离给 subagent。
-6. 加入最新工具观察，移除过期输出、已解决分支和重复背景。
-7. 用 probe 检查目标、关键决策、已处理对象和下一步是否仍完整。
+3. 注入与任务相关的短小 memory 约束，不加载无关历史。
+4. 检索少量相关 Wiki 段落并执行 Freshness Gate；只在需要时补 raw 或实时证据。
+5. 操作任务按需加载匹配的 skill；复杂独立子任务隔离给 subagent。
+6. 加入最新工具观察，驱逐同键旧状态、过期工具输出与已解决分支。
+7. 用探针检查目标、硬约束、工具/格式配置、已处理对象和下一步是否完整。
 
-**[推论] 装配清单与参数化治理指标对齐**：执行上述 7 步装配时，可对照 [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities) 的四参数模型进行定量核查：
-- 第 1–2 步对应锁定静态指令配额 $B_{\text{sys}}$ 与经校验状态配额 $B_{\text{state}}$，确保总占用 $B_{\text{ctx}} \le W_{\text{eff}}$ 并预留充足生成余量 $B_{\text{res}}$；
-- 第 3–5 步对应按候选片段边际价值密度 $u_i(S) = \frac{\text{Rel}_i \cdot \text{Trust}_i \cdot \nu_i(S)}{c_i}$（`U_blk`）对 memory、Wiki 段落与按需 skill 排序准入，剔除高重复低新颖度（$\nu_i(S) \to 0$）的背景块；
-- 第 6–7 步对应控制单步观察配额 $B_{\text{obs}}$ 并执行关键事实保留率探针（`R_probe`：$R_{\text{probe}} = 1$），若压缩或状态更新后丢失必保约束，则阻断高风险写操作并从外部证据层回填。
-
-若问题是“内容长期放哪”或“是否组合 cron/MCP”，分别回到 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 与 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist)，不在本页另维护一套晋升规则。
+**[推论] 五项反熵运行时门禁速查**：执行上述 7 步装配时，联合对照 [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities) 的 `B_ctx / U_blk / C_total / R_probe` 主模型与动静态子页的一手边界：
+- **竞争折算有效窗口（`W_eff`）**：按非字面推理与同键冲突折算后的 $W_{\text{eff}}$ 划拨 `B_ctx`，同键旧状态更新后立即移出窗口（见 [agent-context-engineering](/concepts/agent-context-engineering)）。
+- **静态规则遵从（`C_static`）**：在目标任务上检查关键规则能否同时满足；若频繁漏项，将可确定判定的不变量下沉至 Schema 或 Hook，将仅特定任务需要的说明移入按需 Skill（见 [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples)）。
+- **追加优先与观察掩码（`M_mask`）**：工具观察占比高的循环优先做入窗前裁剪与批量观察掩码（[The Complexity Trap, arXiv:2508.21433v3](https://arxiv.org/html/2508.21433v3)），避免逐轮改写击穿前缀缓存或高频摘要拉长轨迹（见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)）。
+- **高水位压缩与配置重挂载（`H_compact`）**：自主折叠如出现早压，按目标模型标定提示水位（[NOOA](https://arxiv.org/html/2611.34147v1)）；服务端压缩遵循所用端点契约。续接前检查硬约束、输出格式与所需工具，只恢复未结转的配置。
+- **规格收敛重开（`R_reset`）**：多轮非可分解任务遭遇需求摇摆与早期错误锚定时（[Lost in Conversation, arXiv:2505.06120v1](https://arxiv.org/html/2505.06120v1)），提炼已确认规格与已验证事实投入干净新会话，不用外部记忆修补污染轨迹。
 
 ## Promotion is separate from assembly
 
-内容被加载、压缩或写入 project state，不自动获得进入 memory、skill 或公共 Wiki 的资格。阶段收敛后只提炼可复用结论；完整过程日志仍留在原有项目或审计载体。
+内容被加载、压缩或写入 project state，不自动获得进入 memory、skill 或公共 Wiki 的资格；阶段收敛后仅按对应门禁提炼可复用结论。
 
 ### Keep the injected layer small
 
-Anthropic 的 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md)（“Dreaming can promote notes up the memory hierarchy”）补强了注入预算原则：持久保存不等于每轮加载；加载不保证遵循；错误笔记一旦默认注入，就可能影响每个后续会话。其做法是让顶层保持小型索引，将细节下沉并留下检索链接，而不是把全部记忆前置。
-
-**[推论] 晋升默认上下文时应同时权衡跨任务价值、错误传播与 token 成本；能按需取回的细节不应仅因重要就常驻。** 该文中的 Claude Code 截断额度只是产品实例，不作为其他宿主的通用阈值。本次只核对这一文章段落，不刷新本页其他来源的核验日期；离线整理机制见 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)。
+Anthropic 的 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/de8c7ba23c7ad4471d1994b00164250246eca4ab/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 补强了注入预算原则：持久保存不等于每轮默认加载，错误笔记一旦默认常驻将污染后续所有会话。`[推论]` 顶层应保持小型索引并将细节下沉至按需检索链接（文中产品截断额度仅作实例，离线巩固闭环见 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)）。
 
 ## Drift signals
 出现这些信号时，说明上下文治理需要介入：
-- AI Agent 重复询问已经稳定的偏好
-- memory 里出现任务进度或一次性结论
-- skill 变成长篇概念说明
-- Wiki 混入私有聊天记录或当前任务台账；公开 runbook 不属于这种混放
-- 长任务靠翻聊天历史才能继续
-- subagent 返回大量过程而非结论和证据
-- cron 任务依赖当前线程上下文
-- AI Agent 重复读取已处理文件或重述旧决策
+- 重复询问已稳定偏好，或重复读取已处理文件、重述旧决策
+- memory 混入任务进度、skill 变成长篇概念说明、公共 Wiki 混入私有会话台账
+- 长任务靠翻聊天历史才能继续，或多轮纠偏后回复越来越长却反复回到早期错误假设
+- subagent 返回冗长过程而非结论与证据指针，或 cron 任务依赖当前会话上下文
 
 ## Repair actions
-- 过期工具输出或已解决分支 → 移出当前上下文
-- 检索结果过多 → 按范围、可信度和 token 预算裁剪
-- 长任务依赖聊天回放 → 重建并校验 project state
-- 操作步骤反复解释 → 按需加载已有 skill；是否新建 skill 交给路由规则
-- 上下文过载 → 保留状态与验收后开 fresh session
+- 过期工具输出或同键旧值 → 入窗前瘦身、观察掩码或移出当前窗口
+- 检索切片过多 → 按 `U_blk` 边际价值密度与预算配额去重裁剪
+- 长任务依赖聊天回放 → 重建并校验外部 project state
+- 多轮需求变更引发早期错误自我锚定 → 合并已确认规格后重开干净会话（`R_reset`）
+- 常驻提示词突破约 40 条规则且频繁漏守约束 → 下沉至 Schema/Hook 并拆分按需 skill（`C_static`）
 - 独立复杂子任务串味 → 用有界 handoff 隔离 subagent
-
-需要把发现持久化或增加调度/外部接入时，转到对应规则页，不在修复上下文时顺手晋升。
 
 ## Reference deployment policy
 
-以下 profile、gateway、cron、memory 和 subagent 均为可选能力类别；不存在时跳过，具体名称和隔离语义以宿主为准。
-在目标 AI Agent 版本支持相关能力时，可采用以下保守策略：
-- 没有明确隔离收益时不增加 profile；协调 profile 的名称由部署者决定
-- 消息入口、CLI 或其他 gateway 只是可选接入面，不应成为知识正确性的前提
-- 新 workflow 先用公开或合成 fixture 验证，再决定是否 skill 化或调度
-- 修改 AI Agent 本体前先核对目标版本和升级覆盖风险，必要时走上游 issue/PR
-
-这些是参考规则，不表示任何 profile、gateway、skill 或 cron 已经部署或获得授权。
-
-## Source integration note
-Machine Learning Mastery 文章的处理结果：
-- 原文和 Gemini 摘要保存在 [machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/b70ecd535b07abb6fdff773ee34cf822be67d7cf/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md)，作为可追溯 raw source。
-- 可复用原则已整合进本页 Summary、Goal 和 Core principles，不再作为独立文章摘要重复出现。
-- memory 的内容资格由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 维护；本页只约束相关条目何时进入当前 context。
-- 若未来多次需要执行上下文审计，再提炼为专门 skill；当前不提前创建。
+profile、gateway、cron、memory 和 subagent 均为可选能力类别；不存在时跳过，具体名称和隔离语义以宿主为准：无明确隔离收益不增设 profile；接入通道不作知识正确性前提；新工作流先经公开或合成 fixture 验证再考虑 skill 化或调度；这些是通用参考规则，不代表任何组件已部署或获得执行授权。
 
 ## Relations
 
 - depends_on: [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities), [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist), [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)
-- related: [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path), [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)
+- related: [agent-context-engineering](/concepts/agent-context-engineering), [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples), [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path), [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)
 
