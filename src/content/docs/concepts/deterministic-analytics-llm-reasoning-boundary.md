@@ -1,7 +1,7 @@
 ---
 title: Deterministic Analytics and LLM Reasoning Boundary
 created: 2026-05-25
-updated: 2026-11-29
+updated: 2026-11-30
 type: concept
 tags:
   - agent
@@ -19,8 +19,20 @@ sources:
   - https://www.engineering.upenn.edu/~zives/03f/cis550/codd.pdf
   - https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks
   - https://www.inf.unibz.it/~franconi/teaching/2006/kbdb/Codd72a.pdf
+  - https://arxiv.org/html/2411.07763v2
+  - https://arxiv.org/html/2607.06229v1
+  - https://arxiv.org/html/2408.09174v2
+  - https://www.vldb.org/pvldb/vol18/p4171-patel.pdf
+  - https://vldb.org/cidrdb/papers/2025/p12-liu.pdf
+  - https://pubmed.ncbi.nlm.nih.gov/623091/
+  - https://arxiv.org/html/2301.09633v4
+  - https://arxiv.org/html/2306.04746v3
+  - https://www.researchgate.net/publication/3711076_Summarizability_in_OLAP_and_statistical_data_bases
+  - https://arxiv.org/html/2611.29009v1
+  - https://arxiv.org/pdf/cs/0701155
+  - https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf
 status: stable
-description: 区分概率性语义判断与确定性分析，将有界分类结果复用、复核，不把结构化标签当作已验证事实。
+description: 区分概率性语义判断与确定性数据分析，结合声明式语义算子、分类统计纠偏与 OLAP 可汇总条件约束落表复用与聚合边界，不把结构化标签当作已验证事实。
 aliases:
   - deterministic-llm-boundary
   - 确定性分析与LLM推理边界
@@ -34,219 +46,85 @@ verified_at: 2026-11-02
 
 ## Summary
 
-AI 分析系统应把概率性语义判断和确定性数据分析分开：模型可以理解意图、生成结构化分析规约、进行有界语义分类并解释结果；按明确规则执行的过滤、列选择、聚合、数值计算和按格式抽取由可复现的程序承担。自由文本中的诉求归类不是按格式抽取，仍可能判断错误；落成强类型列不会自动使标签成为已验证事实。
+AI 分析系统应把概率性语义判断和确定性数据分析（确定性计算）分开：模型承担意图理解、生成结构化分析规约、有界语义分类与结果解释；按明确规则执行的列选择、列匹配、行过滤、连接、聚合、均值计算、数值计算、去重、抽样、文件解析和按格式文本抽取交由可复现的确定性代码承担。自由文本中的诉求归类不是按格式抽取，仍可能判断错误；落成强类型列并由 SQL 毫秒级汇总不会自动使标签成为已验证事实，也不能消除错分率不对等带来的统计偏误。
 
-本页编译自 Towards Data Science 文章 [towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22.md)。原文场景是制造业运营成熟度评估，但可迁移的 AI Agent 知识是：**自然语言问题 → 结构化分析规约 → 确定性执行器 → LLM 解释层**。
+本页整合三类互补入口，并于 2026-11-30 增补企业级查询基准、声明式语义算子、分类统计纠偏与 OLAP 可汇总性原典（页面级 `verified_at: 2026-11-02` 不变）：
 
-MotherDuck 的 [motherduck-jev-for-analytics-2026-09-29](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/motherduck-jev-for-analytics-2026-09-29.md) 补充了自由文本入口：**定义候选类别 → 概率性分类与复核 → 保存结果 → 确定性聚合**。两个模式解决不同输入问题，不要求每个分析任务都经过模型分类。
-
-Towards Data Science 的 [towardsdatascience-report-100-clients-one-semantic-model-2026-11-05](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/towardsdatascience-report-100-clients-one-semantic-model-2026-11-05.md)（Val Ye，2026-11-05）进一步将确定性分析扩展到多受众配置驱动语义层：**单一事实表固定粒度 + 指标公式与受众命名解耦 + 聚合后计算比率（防比率陷阱） + 显式声明输入依赖与缺口披露**。
+- **规约驱动确定性执行**（[towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22.md)）：**自然语言问题 → 语义映射与结构化分析规约 → 确定性执行器 → LLM 解释层**。
+- **自由文本有界分类落表**（[motherduck-jev-for-analytics-2026-09-29](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/motherduck-jev-for-analytics-2026-09-29.md)、[motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md)）：**规则初筛与含逃生标签候选集 → 概率性分类与置信度分流复核 → 确定性聚合与人工标注抽样纠偏**。
+- **固定粒度与多受众语义层**（[towardsdatascience-report-100-clients-one-semantic-model-2026-11-05](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/towardsdatascience-report-100-clients-one-semantic-model-2026-11-05.md)）：**单一事实表固定粒度 + 指标公式与受众命名解耦 + 满足可加性与可汇总性前提的比率重聚 + 缺失输入缺口披露**。
 
 ## Core pattern
 
-### 1. LLM plans, but does not directly analyze raw data
+### 1. 高维模式解耦：模型生成规约，不直接裸读宽表
 
-在原文的结构化表格分析模式中，LLM 的职责是把用户问题翻译成受限的结构化规则，例如分析类型、章节、数据类别和行过滤条件。它不直接读取高维 Excel 并自行决定哪些行列相关；这不排除在另一种有界任务中将单条自由文本交给分类模型。
+在 [towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22.md) 的制造业评估案例中，原始表含 800+ 物理列与 160+ 自由文本字段。系统通过版本化映射表（Mapping File）把物理列映射到业务章节与语义类别；模型仅把用户问题编译为可检查的 `Selection_Rule` JSON，模糊输入返回告警或澄清，而不把宽表直接暴露进上下文自由推理。这衔接 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 与 [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles)：强类型 schema 同时充当规划器与执行器之间的可拒绝合同。
 
-AI Agent 迁移原则：
+企业级基准证实了宽表直接推理与单轮代码生成的脆性：
 
-- 不让模型直接在复杂数据集上“自由推理”。
-- 先让模型输出可检查的 JSON / schema / selection rule。
-- 模糊输入应返回 warning 或 error，而不是猜测。
-
-这补充 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)：typed schema 不只是输出格式约束，也可以成为 LLM 与确定性分析层之间的合同。
+- **宽表模式链接与逻辑失配**：[Spider 2.0（Lei 等，ICLR 2025 Oral）](https://arxiv.org/html/2411.07763v2) 的 DAIL-SQL + GPT-4o 在 Spider 1.0 上执行准确率为 `86.6%`，在 Spider 2.0-lite 上为 `5.68%`、Spider 2.0-snow 上为 `2.20%`。另一个任务设置中，Spider-Agent + o1-preview 的工作流成功率为 `21.36%`；成功率与单条 SQL 的执行准确率不能混比。
+- **原生语义函数与脚本执行缺口**：在含云数仓 AI 函数的 [Spider 2.0-AIFunc（Liu 等，2026）](https://arxiv.org/html/2607.06229v1) 上，错误分析在强模型均失败的抽样题中发现谓词/过滤与表列选择错误，两类可同时出现；不能把该错误分布当作所有请求的失败率。 [TableBench](https://arxiv.org/html/2408.09174v2) 显示在其 GPT-4-Turbo 程序生成设置中，脚本可执行率为 `78.67%`。Code Interpreter 不能自动替代语义映射层与预置确定性算子。
 
 ### 2. Deterministic engine owns filtering, aggregation, and extraction
 
-原文的 Analysis Engine 使用预置 Python / Pandas 脚本执行规则：读取评估 Excel、语义映射文件和 Selection Rule，然后做列匹配、行过滤、均值计算或文本抽取。它不改写规则、不推断额外列，也不输出解释性自然语言。
+**执行器按规约计算，不负责补证据。** 原案例的 Python/Pandas 引擎读取评估表、字段映射和选择规则，再做列匹配、过滤、均值计算或文本抽取；不得自行猜列或改写规则。
 
-AI Agent 迁移原则：
+确定性执行器的数学根基来自 Edgar F. Codd（1970，[*CACM* 13(6) PDF](https://www.engineering.upenn.edu/~zives/03f/cis550/codd.pdf)、[IBM Research 记录](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks)；1972，[*Relational Completeness* RJ987 PDF](https://www.inf.unibz.it/~franconi/teaching/2006/kbdb/Codd72a.pdf)）奠定的**关系代数与安全关系演算的表达能力等价（Codd 完备性定理）**。投影（$\pi$）、选择（$\sigma$）、连接（$\bowtie$）与集合运算具备严格闭包与无歧义语义，而 `SUM`、`AVG` 等聚集需要另行指定粒度、空值与分母；能否合并分区结果取决于具体聚集。
 
-- 数值计算、过滤、聚合、去重、抽样和文件解析应优先落到确定性代码。
-- 执行器只消费结构化输入并输出结构化结果。
-- 如果执行器找不到匹配列、规则冲突或数据为空，应显式失败，而不是让 LLM 补全。
-
-从关系代数与形式化数据模型理论看，确定性分析引擎的数学基础源自 Edgar F. Codd（1970，*Communications of the ACM* 13(6): 377–387，[*A Relational Model of Data for Large Shared Data Banks* PDF](https://www.engineering.upenn.edu/~zives/03f/cis550/codd.pdf)、[IBM Research 官方记录](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks)；1972，*Relational Completeness of Data Base Sublanguages*，[IBM Research Report RJ987 PDF](https://www.inf.unibz.it/~franconi/teaching/2006/kbdb/Codd72a.pdf)）所奠定的**关系代数（Relational Algebra）与一阶关系演算（First-Order Relational Calculus）等价性（即 Codd 完备性定理）**。关系代数中的投影（$\pi$）、选择（$\sigma$）、连接（$\bowtie$）与集合运算具备严格闭包性与无歧义语义，而扩展的聚集操作（如加和 $\sum$、计数 $\text{count}$）要求被操作的属性域具备明确的代数加法可结合性与可交换性。把这种形式化语义与大模型推理区分开，正是为了杜绝概率性自回归模型在处理可结合代数计算时固有的算术漂移。
-
-这补充 [constrained-toolbox-evaluator-loop](/concepts/constrained-toolbox-evaluator-loop)：后者强调受限工具箱和 evaluator；本页强调计算结果应由确定性执行器生成，输入质量与语义判断则需另行验证。程序可复现不代表输入标签正确。
-
-### 3. Semantic mapping decouples natural language from physical columns
-
-原文数据集包含 800+ 列和 160+ 自由文本字段。作者没有把全部列名直接交给 LLM，而是维护 Mapping File，把物理列映射到 `data_category`、`chapter_id`、`concept_execution` 等语义属性。
-
-AI Agent 迁移原则：
-
-- 高维表格不应直接暴露给模型作为上下文。
-- 用语义映射层连接用户语言和物理数据结构。
-- 映射文件是生产依赖，必须版本化、校验并随数据 schema 更新。
-
-这补充 [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles)：自然语言是入口，真正的控制面应尽快收敛为可验证结构。
-
-### 4. LLM returns as interpreter, not source of truth
-
-执行器输出真实数据后，Parent Agent 再把结果改写成用户能读的解释、建议或报告。此时 LLM 的价值是解释、沟通和排序，而不是创造底层事实。
-
-AI Agent 迁移原则：
-
-- 报告层可以用 LLM，但要引用确定性结果。
-- 用户可读建议应能追溯到执行器输出。
-- 解释层不得把缺失数据包装成确定结论。
+执行器遇到缺少必需列或规则冲突时须报错；合法查询返回零行时保留空结果，不得将其冒充零金额或系统故障；需要观测值的分析应明确报告证据不足，不能继续给出均值或业务结论。报告层的自然语言解释必须追溯至执行器输出，严禁把缺失数据包装成确定结论。这补充 [constrained-toolbox-evaluator-loop](/concepts/constrained-toolbox-evaluator-loop)、[document-parsing-structural-fidelity](/concepts/document-parsing-structural-fidelity) 与 [ai-agent-document-fidelity-risk](/concepts/ai-agent-document-fidelity-risk)：若上游文档解析未做到结构保真（压平跨列表头、错配单位与脚注），或多轮改写已引入静默文档失真，确定性引擎只会稳定算出错误结果。
 
 ## 自由文本的有界语义分类：概率性加工，确定性聚合
 
-### 适用条件与职责
+### 1. 声明式语义算子与 MotherDuck 案例证据边界
 
-[motherduck-jev-for-analytics-2026-09-29](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/motherduck-jev-for-analytics-2026-09-29.md)（Mehdi Ouazza，MotherDuck，2026-09-29）演示：从 40 条金融投诉样本提出七个诉求类别，再用 Jev 对十万条文本分类，保存 `choice`、`confidence` 与 `probabilities`，后续用 SQL 分析。值得复用的是任务分工，不是厂商默认选型：
+[motherduck-jev-for-analytics-2026-09-29](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/motherduck-jev-for-analytics-2026-09-29.md) 与 [motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md) 演示了自由文本入表分工：可靠规则或格式解析能完成的抽取直接复用确定性代码；开放归纳新类别交由生成式模型；仅当同一语义判断反复发生、候选集可列举且包含**显式逃生标签**（如“未说明”“多云/无主平台”“仅顺带提及”，对应 [llm-summary-identification-step](/concepts/llm-summary-identification-step) 的 `insufficient_evidence`）时，才将文本分类落表（绑定 `choice`、置信度代理 `confidence` 及 `source_id / taxonomy_version / model_version`），后续过滤与聚合不再重复调用模型。
 
-- 明确、可靠的规则或解析器已经能完成任务时，优先复用，不增加语义模型。
-- 需要发现新类别、生成总结或解释时，生成式模型更符合任务形态。
-- 同一种语义判断反复发生、候选答案可列举且定义清楚时，可评估有界分类；不强制将重叠意图塞入不合适的单标签体系。
-- 分类结果落表后复用，过滤与聚合不重复调用模型；类别定义含混或遗漏时，受限模型仍会输出格式正确的错误标签。
+数据库系统已将该分工形式化为**声明式语义关系算子（Semantic Operators）**：
 
-### 质量分流与追溯
+- **代理级联与单算子精度/召回保证**：[LOTUS（Patel 等，PVLDB 2025）](https://www.vldb.org/pvldb/vol18/p4171-patel.pdf) 定义了 `sem_filter`、`sem_map` 与 `sem_agg`，用轻量代理配合重要性抽样及多重检验校正学习双阈值，使单个 `sem_filter` 相对基准大模型神谕以至少 $1-\delta$ 概率满足精度 $\ge \gamma_p$ 与召回 $\ge \gamma_r$（原文 §7 注明尚未覆盖多算子串联的端到端误差复合）。
+- **逻辑规约与物理选型解耦**：[Palimpzest（Liu 等，CIDR 2025）](https://vldb.org/cidrdb/papers/2025/p12-liu.pdf) 将声明式语义查询编译为物理计划并在成本、延迟与质量约束下寻优，避免把单一模型或固定阈值硬编码进业务查询。
 
-原文将 `confidence` 解释为候选分数的集中程度，用 SQL 将低于示例阈值 `0.8` 的记录送人工或更强模型复核；高于阈值仍可能出错，阈值需在目标数据上验证。作者还建议将需要跨查询复用的类别维护在表中并版本化。
+引用 MotherDuck 厂商测试时须区分耗时、报价与标签质量（评估框架见 [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines) 与 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)）：
 
-工程建议（以下为 **[推论]**，不是文章已完成的验证）：
+- **特定负载耗时与报价不可泛化**：十万行投诉分类 `82.2 秒`（一万行 `12.5 秒` 对比 `gpt-5-nano` `6 分 9 秒`，下游 SQL 聚合 `0.9 秒`）及另一短新闻基准每十万行报价（Jev `$0.50`、`gpt-5-nano` `$1.58`、`GPT-5.6 Terra` `$37.58`）属英文特定负载自报，不代表中文表现或含人工复核与重算的端到端成本。
+- **一致率不是人工金标准准确率**：300 条样本上两大模型全量一致率为 `72.7%`（`218/300`）；Jev 在双模型共识子集上为 `90.4%`，再叠加置信度 `confidence >= 0.8` 筛剩 `161/300`（`53.7%`）后才为 `96.9%`。候选分数集中度并非已校准真实概率，低于示例阈值的记录应分流复核，阈值须在目标数据上验证；自动接受桶也须抽查，且 `prompt_jev()` 等外部接口采用前须核查数据合规政策。
 
-- 使用代表性人工标注样本，检查各类别错误、自动接受覆盖率和复核负担，而非只用模型共识代替正确性。
-- 抽查高置信度样本；不把分数集中程度直接解释为已校准的正确概率。
-- 需要重算或追溯时，为落表标签保留源记录标识、类别定义版本、模型版本和处理时间；类别或模型变更后重新评估适用性。
-- 比较端到端成本时纳入分类、复核和重算，而非只比较单次推理报价；复用 [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines) 与 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 的评估边界。
+### 2. 落表标签进入 SQL 聚合的四类误差与统计纠偏
 
-### 案例证据与不能外推的结论
+设文本 $x$ 先经确定性初筛 $R(x) \in \{0,1\}$，命中者由分类器输出预测标签 $\hat{y}(x) \in \mathcal{Y}_{\text{biz}} \cup \{\texttt{escape}\}$ 与置信度分数 $c(x)$，按阈值 $\tau_{\text{conf}}$ 分流落表。下游 SQL 直接消费落表列时受四类误差影响：
 
-- **作者报告的投诉测试**：十万行 Jev 分类为 `82.2 秒`；一万行 Jev 为 `12.5 秒`，gpt-5-nano 为 `6 分 9 秒`；一次下游 SQL 聚合为 `0.9 秒`。这些不保证所有文本、语言或查询具有相同性能。
-- **另一项发布基准**：十万篇短新闻为 `40 秒`；文中引用每十万行 API 成本 Jev `$0.50`、gpt-5-nano `$1.58`、GPT-5.6 Terra `$37.58`。这些不是投诉测试的实测账单；“约 1%”是相对该前沿模型，不是相对 nano。
-- **一致率不是准确率**：300 条样本中，两大模型一致率为 `72.7%`；Jev 在两者先达成共识的 218 条上为 `90.4%`，进一步筛到 Jev 置信度至少 `0.8` 的 161 条才为 `96.9%`。该筛选子集没有证明全量准确率，模型共识也不是人工金标准。
-- **来源与产品边界**：这是厂商发布的实践文章，未独立复现；模型名称按原文保留。“System 1 / System 2”只是解释类比，不是严谨能力分类。快照保留正文、静态表格和代码，未保留交互图的完整呈现。
-- **合规与采用边界**：按发表时的文章，`prompt_jev()` 属于 MotherDuck 付费计划，文本发往 TypeSafe 推理；实际采用前需核实当前接口和数据处理政策。文章不能证明中文任务质量或任一目标项目的适配性，本页不引入产品依赖、默认阈值、Skill 或运行配置。
+1. **初筛漏召回（$\Pr(R(x)=0 \mid y \in \mathcal{Y}_{\text{biz}}) > 0$）**：过严关键词或正则在首阶段丢弃的真实样本无法被后续语义模型找回，造成聚合计数系统性低估。
+2. **封闭候选集强迫归因**：缺少逃生标签时，无关或模糊文本被强制塞入业务枚举，虚增特定类别频数。
+3. **条件一致率幸存者偏差（$\Pr(\hat{y} \ne y \mid R=1 \land c \ge \tau_{\text{conf}})$）**：多模型共识加高置信筛选无法消除同源语料训练模型的共同盲区。
+4. **分类错分引发的流行率与回归渐近偏误**：记二元类别真实比例为 $p$，分类器灵敏度为 $\text{Se}$、特异度为 $\text{Sp}$。直接执行 `AVG(pred_label)` 得到的样本比例估计的是表观比例 $p_{\rm obs}=\text{Se}\,p+(1-\text{Sp})(1-p)$，而非直接估计 $p$；只有假阳性增加的比例与假阴性减少的比例抵消，二者才相等；按 [Rogan & Gladen（1978）](https://pubmed.ncbi.nlm.nih.gov/623091/)，在灵敏度和特异度已知、适用于同一目标总体且 $\text{Se} + \text{Sp} > 1$ 时，可反解真实比例。若两者也来自有限验证样本，代入值不保证无偏，应传播估计不确定性；分类校正也不能补回初筛漏掉的记录：
+   $$\tilde{p}_{\text{RG}} = \frac{\hat{p} + \text{Sp} - 1}{\text{Se} + \text{Sp} - 1}$$
+   [Egami 等（APSR 2023/2024，DSL）](https://arxiv.org/html/2306.04746v3) 给出一个反例：分类准确率达 `90%` 时，直接用预测做回归，名义 `95%` 区间的实际覆盖率仍可低至 `40%`，不是所有任务都固定损失这一比例。估计总体均值时，[Prediction-Powered Inference（Angelopoulos 等，*Science* 2023）](https://arxiv.org/html/2301.09633v4) 可用有代表性的随机人工标注样本估计真实值与预测的平均差，加回大样本预测均值。抽样概率不等时应按设计加权；回归参数不能直接套均值公式。
 
-核心判断：**把语义判断限制在必要环节；确定性聚合可以稳定地计算错误标签，却不能替它们证明真实性。** 类型与语义保证的区别参见 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)。
+## 多模态对齐与多受众语义层的可汇总性契约
 
-### Candidate filtering and explicit escape labels
+### 1. 多模态案例：共同实体对齐不替代输入真实性
 
-[motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md) 补充了“先规则筛候选，再判断语义”的实例：产品提及先用正则召回，再区分同名实体、真正讨论与顺带提及；招聘云平台分类保留“多云、无明确主平台”和“仅顺带提及”类别，远程办公分类保留“未说明”，避免封闭候选集合强迫错误选择。
+[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md) 的砌体宣礼塔概念验证将振动异常与静态巡检照片严重度映射到同一组物理结构区域后按显式算术融合，检索分支（信任边界见 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)）提供修缮规程约束解释而非独立损伤打分。核心边界是：**透明融合公式不能替概率性视觉输入证明真实性**；原文混现固定权重与自适应权重且缺乏独立同步损伤真值，不能据此声称融合算法已获外部验证（评估分层见 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)）。
 
-**[推论]** 候选筛选漏掉的记录不会被后续分类补回，评估应分开看召回与语义误判；不明确、不适用与未成功评分也不能混成普通业务类别。保留必要上下文并在目标数据上验证阈值，不能因为类别固定或结果落表就取消复核。
+### 2. OLAP 可汇总条件、Data Cube 聚集代数与缺口披露
 
-**[推论] 二阶段“规则初筛 + 置信度路由分类”的误差分解边界**：设自由文本记录 $x$ 先经过确定性规则/正则初筛 $R(x) \in \{0, 1\}$，命中者再由有界分类模型给出预测标签 $\hat{y}(x) \in \mathcal{Y}_{\text{biz}} \cup \{\texttt{escape}\}$ 与候选分数集中度 $c(x) \in [0, 1]$，并按阈值 $\tau_{\text{conf}}$ 分流（$c(x) \ge \tau_{\text{conf}}$ 自动落表，$c(x) < \tau_{\text{conf}}$ 送人工或强模型复核）。则下游 SQL 聚合消费的落表标签同时受三类不可相互抵消的误差约束：
-1. **初筛漏召回（Pre-filter False Negatives，$\Pr(R(x)=0 \mid y \in \mathcal{Y}_{\text{biz}})$）**：过于严苛的关键词或正则在第一阶段丢弃的真实样本无法被后续 LLM 找回，直接造成聚合计数系统性低估；
-2. **封闭候选集强迫归因（Closed-World Forced Misattribution）**：若候选空间未设置显式逃生标签 $\texttt{escape}$（如“未说明”“多云/无主平台”“仅顺带提及”或摘要识别中的 `insufficient_evidence`，参见 [llm-summary-identification-step](/concepts/llm-summary-identification-step)），无关或模糊记录会被强制塞入某个业务类别，造成假阳性膨胀；
-3. **条件一致率幸存者偏差与未校准高置信错误（$\Pr(\hat{y}(x) \ne y \mid R(x)=1 \land c(x) \ge \tau_{\text{conf}})$）**：如前文 MotherDuck 案例所示，双大模型在全样本上的一致率仅为 $72.7\%$（$218/300$），而在双模型先达成共识且 $c(x) \ge 0.8$ 的子集（$161/300$，仅占原始样本 $53.7\%$）上测得的 $96.9\%$ 是**多重条件筛选后的局部模型一致率**，既非全量准确率，也未消除两模型共同盲区。因此必须对高置信自动接受桶（$c(x) \ge \tau_{\text{conf}}$）保持分层人工抽检，并为落表列绑定 `(source_id, taxonomy_version, model_version)` 以便类别定义演进时定点重算。
+[towardsdatascience-report-100-clients-one-semantic-model-2026-11-05](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/towardsdatascience-report-100-clients-one-semantic-model-2026-11-05.md)（直连返回 HTTP 403，仅存结构化二手摘要，客户规模属作者自报）展示了单事实表固定粒度、指标公式（`metrics.yaml`）与受众术语（`clients.yaml`）解耦及缺列显式留白（`Not shown`）的实践启发。结合多维数据库原典，确定性语义层须执行三项形式化守卫：
 
-招聘案例的耗时比较未同时给出人工金标准准确率，不能证明模型与规则质量等价；HN 情绪与招聘需求是样本代理，不是总体意见、真实部署或市场份额。Agent 轨迹的计数与语义判断分工详见 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)；厂商性能、置信度与合规边界保留于来源笔记，不升级为产品采用结论。
+- **上卷前检查互斥、覆盖与类型兼容**：按 [Lenz & Shoshani（SSDBM 1997）](https://www.researchgate.net/publication/3711076_Summarizability_in_OLAP_and_statistical_data_bases)，二次上卷无失真须同时满足：（1）**维度划分互斥（Disjointness）**——多对多连接重数 $\mu > 1$ 会静默倍增 `SUM`（[GrainTraps 2026](https://arxiv.org/html/2611.29009v1) 在 BIRD 开发集核出 `4.2%` 的金标答案失真；训练集 `6.2%` 指触发明确扇出标记，不是同一损坏率的上界，连接前须预聚合至公共粒度）；（2）**完备性（Completeness）**——各子组须覆盖待汇总的全部事实；漏归类不能当零。周数据也不能反向还原真实逐日分布；（3）**可加性度量类型兼容**——区分完全可加**流量（Flow）**、禁跨时间求和的半可加**期末存量（Stock）**与非可加**单位率（Value-per-Unit）**。
+- **Data Cube 聚集三分类与避开比率陷阱**：按 [Gray 等（*Data Cube*, 1997）](https://arxiv.org/pdf/cs/0701155)，聚集函数分为三类：（1）**分配型（Distributive）**如 `SUM`、`COUNT`：互斥分区的小计和行数都用 `SUM` 合并，不能再 `COUNT` 分区数；（2）**代数型（Algebraic）**如 `AVG`、CPA、ROAS、CVR 等比率，严禁对子分区明细比率求简单平均（避开比率陷阱：如两日各花费 `$1,000`、转化 `50` 与 `10` 次，日 CPA 简单平均 `$60` 偏离真实汇总 `$2,000 / 60 \approx $33.33`），必须传递组成二元组 `(sum_num, sum_den)` 并按 $\sum \text{num}_i / \text{nullif}(\sum \text{den}_i, 0)$ 求值；（3）**整体型（Holistic）**如 `MEDIAN` 与精确 `COUNT(DISTINCT user_id)` 无定长精确中间摘要——跨日独立访客严禁把日 UV 直接相加，精确值须回退明细或合并完整去重集合；允许近似时，可合并兼容的 [Flajolet 等（2007）HyperLogLog](https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf) 状态（$m$ 寄存器标准误约 $1.04/\sqrt{m}$）。
+- **显式输入依赖与缺口披露**：解析器核对指标原子列依赖与受众提供列；缺失底层列时隐藏指标并在 `Not shown` 留白说明原因，严禁渲染报错或静默填零（对接 [llm-summary-identification-step](/concepts/llm-summary-identification-step)）。
 
-## 多模态案例：先对齐证据，再融合与解释
+## 五维架构裁决矩阵
 
-[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md)（Hacıefendioğlu 等，Scientific Reports，2026-10-15）提供一个历史砌体宣礼塔的单案例概念验证：振动分支把全局及成对传感器异常映射到结构区域；视觉分支把巡检照片的严重度与置信度映射到同一组区域；检索分支提供几何、材料、修缮历史和检查规程，作为解释约束，而非第三个独立损伤分数。Agent B 使用静态巡检照片，不应与项目的视频光流位移管线混为一谈。
+将本页规则接入 Agent 数据分析工作流时（不绑定特定商业平台或托管表格式），逐层核查以下五项工程门禁：
 
-该案例把异常计算、区域映射与数值融合交给明确程序，模型承担图像语义和上下文解释。RAG 不更新自编码器，也不直接重写 Agent A 的数值分数，但会改变视觉判断及其下游融合输入。因此，“计算与解释分开”不意味着模型不能影响最终分数；**透明的融合公式无法替概率性输入证明真实性。** 训练未固定随机种子，亦不能把明确的算术后处理夸大成整个学习系统逐次确定。
-
-**[推论]** 对确需融合多源证据的系统，可先按共同对象、区域或事件标识对齐各分支，保留证据来源、观测范围、置信信息及分歧，再由明确规则计算、由模型解释。结构化对齐不使不同模态的分数天然可比，也不能把缺测或未确认压成零；应按目标任务验证映射与融合，不能照搬本案例的区域体系、权重或“全局异常优先”门控。
-
-来源正文同时出现固定权重与可靠性约束自适应权重的描述，本笔记未核查实现，不能选一种当作已验证算法。研究没有独立同步损伤真实值；分数变化的评估边界由 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 维护，检索上下文的信任边界复用 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)。该案例不构成采用三智能体、默认门控或运行配置变更的依据。
-
-## 多受众配置驱动的语义层契约：定义解耦、聚合纪律与缺口留白
-
-[towardsdatascience-report-100-clients-one-semantic-model-2026-11-05](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/towardsdatascience-report-100-clients-one-semantic-model-2026-11-05.md) 是一份归属于该文章的结构化二手摘要，描述媒体采购机构用单一语义模型、单一指标目录和单报表模板服务 100+ 客户的实践。未保留原文与完整代码，本次直连返回 HTTP 403，不能据此声称已核对全文或实现；客户规模与效率收益属于作者自报。以下将其作为设计启发，具体字段与实现须回到原文或仓库核实，不作为默认系统契约：
-
-### 1. 单一事实表与固定粒度（Fixed Grain）
-
-- 底层只维护单张核心事实表，统一定义在 `client / campaign / channel / date` 粒度，仅存放可加性原始度量（`spend`, `impressions`, `sessions`, `conversions`, `revenue`）。
-- 客户或业务线仅作为查询过滤条件（`where client = ...`），不为不同受众拆分物理表或派生 pipeline。
-
-### 2. 指标公式与展示标签彻底解耦
-
-- 指标的数学计算定义在全局目录（`metrics.yaml`）中唯一定义一次；受众的显示名称、核心转化事件定义（如 `Trial`、`Order`）与周起始日下沉至受众轻量配置（`clients.yaml`）。
-- 目录通过 `{conversion}` 等占位符动态填充受众用词，解决“同式异名”（CPA vs. CPO、Sessions vs. Visits）与“同名异式”（按收入算的 ROI vs. 按毛利算的 ROI）的语义漂移，使报表逻辑完全配置化。
-
-### 3. 避开比率陷阱（The Ratio Trap）与聚合纪律
-
-- **[推论]** 对 CPA、ROAS、CVR 等比率，跨粒度汇总时不能直接平均权重不同的日级比率。例如两天各花费 $1,000、分别产生 50 与 10 次转化，日级 CPA 为 $20 与 $100；简单平均为 $60，汇总 CPA 则为 $2,000 / 60 ≈ $33.33。问题在于错误的汇总语义，而不是比率是否持久化。
-- **[推论] 可加性度量（Additive）与非可加性度量（Non-additive）的区分**：先声明指标粒度、去重规则和可加维度，再选择聚合方法。
-  - **完全可加度量（Fully Additive）**：如固定统计口径下的花费（$\text{spend}$）、展示数（$\text{impressions}$）、转化事件数（$\text{conversions}$），可对互不重叠的明细分区求和。仅当 $A \cap B = \varnothing$ 时，才有 $\sum_{x \in A \cup B} v(x) = \sum_{x \in A} v(x) + \sum_{x \in B} v(x)$；重叠渠道归因或重复快照不能据此直接相加。
-  - **半可加度量（Semi-Additive）**：如账户期末余额、库存水平，可在口径一致且不重复的账户或类别间求和，但不能跨时间维度直接加和；应按指标定义选择期末快照或时间加权平均等方法。
-  - **非可加度量（Non-Additive）**：如独立访客数（Distinct Users / UV）、比率指标（CPA、CTR、转化率），不能直接相加子聚集标量。仅当分子与分母在目标粒度上均可加，且分区互不重叠、统计口径一致时，才使用：
-    $$\text{Ratio}(S) = \frac{\sum_{i \in S} \text{Numerator}_i}{\text{nullif}\left(\sum_{i \in S} \text{Denominator}_i, 0\right)}$$
-    涉及去重人数、存量等非可加组成量时，先按目标粒度重新计算组成量，再求比率。例如，同一访客跨日出现时不能将每日 UV 直接相加作为总转化率的分母；可由明细执行 `count(distinct user_id)`，或合并兼容的 HyperLogLog 状态进行近似去重。允许物化比率，但必须保留组成量、粒度及重聚规则，不能把物化值当成可加度量。
-- 异构粗粒度数据（如仅按周提供的第三方数据）单独建立周事实表向上汇总对齐，**严禁人为将周总量均摊到每日**（杜绝捏造未测量细节）；周起始日不一致时严格阻断构建。
-
-### 4. 显式声明输入依赖（Input Dependencies）与缺口留白
-
-- 每个指标在目录中声明所需的原子列依赖（`num`, `den`），每个受众在配置中声明自身提供的数据列（`sends`）。
-- 解析器（Resolver）比对依赖：支持的指标填入动态报表槽位（KPI 1 ~ KPI N）；缺少输入的指标自动隐藏，并在报表“Not shown”区域明确说明未显示原因（如“需要会话数据，但该客户未提供”）。
-- 此举避免了在报表上渲染报错信息或虚假的零值，将确定性执行器的输入验证变成了透明的业务缺口披露，深度契合知识库“缺失不等于零、保留缺口”的准入原则。
-
-### 5. 配置即版本化生产资产
-
-- 配置文件直接影响计算逻辑与展示口径，应纳入 Git 版本控制与代码审查，并与数据实际字段建立自动化校验，避免存放在未版本化的 CRM 或散落状态中。
-
-## What to preserve from the source
-
-保留：
-
-- LLM 在高维表格分析中会产生“看似合理但错误”的输出。
-- Code Interpreter 不能自动解决所有复杂分析可靠性问题。
-- Planner 只生成结构化规则，不直接分析评估数据。
-- Engine 使用预置 Python / Pandas 确定性执行规则。
-- Mapping File 将自然语言意图与 800+ 物理列解耦。
-- Parent Agent 只在确定性结果之后进行解释和沟通。
-- 单一事实表固定粒度与原子度量存储。
-- 指标数学定义与多受众展示标签解耦。
-- [推论] 比率按组成量的可加性与目标粒度汇总；不直接平均权重不同的比率，不一概禁止物化，非可加组成量按指标定义重算。
-- 声明式输入依赖匹配与缺口显式披露（Not shown），不将缺失数据补为零或报错。
-- 粗粒度数据禁止人为向下拆分摊平。
-- 客户配置文件作为生产资产纳入版本控制与审查。
-
-不保留为 AI Agent 默认：
-
-- Microsoft Copilot Studio 作为默认平台选型。
-- 原文的制造业成熟度评估字段和章节体系。
-- `numeric_mean` / `text_summary` 作为 AI Agent 通用分析类型集合。
-- Mapping File 的具体 SharePoint 托管方式。
-- 特定媒体采买渠道（播客、广播）的私有字段体系与特定 BI 工具的槽位控制语法。
-
-## AI Agent mapping
-
-### Wiki
-
-本页属于概念层，回答“什么时候必须把 LLM 推理与确定性数据分析隔离”。raw source 保留文章细节和平台实现；概念页保留可迁移的架构边界、多受众配置驱动语义层与数据聚合纪律。
-
-### Skill
-
-暂不升级为 skill。只有当 AI Agent 在本地项目中反复实现“自然语言 → 分析规约 → 确定性执行器 → LLM 解释”的数据分析链路，并形成稳定命令、schema、fixture 和失败处理后，才值得沉淀为具体开发 skill 或 reference。
-
-### Memory
-
-不进入 memory。本文没有新的用户偏好或环境事实；它是需要来源、局限和交叉链接的工程概念。
-
-### Runtime / cron / MCP
-
-不推广到 runtime、cron、MCP、wrapper 或 active prompt。任何 active-layer 采用都需要单独方案、项目验证和审批。
-
-## Operating rules for future AI Agent workflows
-
-- 结构化数据分析任务默认先问：哪些步骤必须由确定性代码产生事实？
-- LLM 可以生成分析计划，但计划必须是结构化、可校验、可拒绝的。
-- 执行器必须只执行结构化规则，并输出可追溯结果。
-- 聚合计算比率指标时，执行器必须使用 `sum(num) / nullif(sum(den), 0)` 动态生成，严禁对明细比率求平均。
-- 当数据源缺少计算指标所需的底层输入列时，Agent 解释层应显式说明数据缺失原因（留白与披露），严禁假定为零或臆测补全。
-- 多受众或跨场景分析中，将业务用词与计算规则解耦为轻量配置，不为新受众克隆执行工作流或分析 prompt。
-- 高维表格应通过语义映射层暴露给模型，而不是把全部列名直接塞进上下文。
-- 模糊用户请求应进入澄清或 warning 状态，不应让模型猜测过滤条件。
-- 报告层的自然语言解释必须能追溯到底层执行结果。
-- 外部文章中的平台实现和数值规模只作为来源经验值，不能直接变成 AI Agent 标准。
-
-## Relationship to existing concepts
-
-- [document-parsing-structural-fidelity](/concepts/document-parsing-structural-fidelity) 关注计算之前的文档解析表示是否保住表头层级、单位、脚注与空值关系；若上游解析已将跨列表头压平或错配，确定性引擎只会稳定算出错误结果。
-- [ai-agent-document-fidelity-risk](/concepts/ai-agent-document-fidelity-risk) 关注多轮委托式文档变换中的静默语义改写与整文件重写退化；本页与其共同要求用窄领域函数与确定性执行器替代宽泛自由改写。
-- [llm-summary-identification-step](/concepts/llm-summary-identification-step) 关注摘要与定性分析前的可识别性检验与单调弱化审查；本页在定量语义层同样要求对缺失输入显式留白（`Not shown`），拒绝将未观测状态默认补零。
-- [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 关注 typed schema、typed tools 和依赖注入；本页补充 typed schema 在数据分析链路中可以作为 Planner 与 Engine 的合同。
-- [constrained-toolbox-evaluator-loop](/concepts/constrained-toolbox-evaluator-loop) 关注受限工具箱、候选生成和 evaluator 反馈；本页补充企业分析系统中可计算结果由确定性执行器承担，上游语义判断仍需验证。
-- [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles) 关注自然语言到形式化产物的整体原则；本页提供一个面向结构化数据分析的具体架构模式。
-- [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 关注生产 Agent 的评估层级；本页关注计算结果的可追溯性与上游语义标签的独立质量验证。
+| 门禁维度 | 形式化前置条件与计算不变量 | 典型越界失效模式 | 阻断或降级动作（关联知识页） |
+| :--- | :--- | :--- | :--- |
+| **1. 模式解耦与完备执行** | 宽表经版本化映射表收敛为受限规约 JSON，确定性计算交由满足关系代数闭包的执行器承担 | 模型裸读数百列宽表心算，或单次脚本静默吞掉缺列与类型错误 | 规约越界或意图模糊立即返回澄清告警，缺列显式失败（[typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)、[hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles)、[constrained-toolbox-evaluator-loop](/concepts/constrained-toolbox-evaluator-loop)） |
+| **2. 固定粒度与防扇出** | 事实表锁定原子粒度，连接路径满足互斥映射（$\mu = 1$）且上游表头/单位结构保真 | 多对多连接扇出倍增 `SUM`，周数据人为均摊到日，或消费压平错配的失真解析表 | 连接前预聚合至公共粒度，核验文档结构保真与编辑 diff（[document-parsing-structural-fidelity](/concepts/document-parsing-structural-fidelity)、[ai-agent-document-fidelity-risk](/concepts/ai-agent-document-fidelity-risk)） |
+| **3. 聚集代数与缺口留白** | 区分流量/存量/单位率与分配/代数/整体算子；代数比率传 `(sum_num, sum_den)`，精确去重查明细，近似去重可合并 HLL | 对日级比率求简单平均、跨期累加期末库存、相加日 UV，或把缺列静默补零 | 按组成量目标粒度重聚，缺失输入列转入 `Not shown` 缺口披露（[llm-summary-identification-step](/concepts/llm-summary-identification-step)） |
+| **4. 受限语义算子** | 仅在规则不足且候选集可列举时启用，包含显式逃生标签并记录类别与模型版本 | 封闭枚举强迫无关文本归因，把置信度分数集中度或双模型共识一致率冒充全量准确率 | 低置信样本分流复核，高置信桶保持分层人工标注抽检并核算全周期重算成本（[production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines)） |
+| **5. 统计纠偏与融合溯源** | 落表分类用于总体比例或回归时配对正抽样概率人工金标做 Rogan-Gladen / PPI / DSL 纠偏；多模态按共同实体对齐 | 直接对含错分预测列跑 `AVG` 或回归致置信区间失真，或用透明公式掩盖概率输入误差 | 无金标校准时仅作探索性线索披露误差，拒绝未经纠偏的显著性断言（[production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)、[llm-context-engineering-layer](/concepts/llm-context-engineering-layer)） |
 
 ## Relations
 

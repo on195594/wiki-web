@@ -51,7 +51,7 @@ verified_at: 2026-11-02
 
 可靠 Agent 的核心是“上下文工程”而非“修辞学”：通过即时装配（Just-in-time）系统指令、明确工具边界、精选 Few-shot 示例并动态裁剪消息历史，严格控制模型每一步的可见信息，从而避免上下文腐败（Context Rot）与多步执行偏航。
 
-这页综合 [machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md)、[machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md) 与 [towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 等来源对 AI Agent 的可迁移原则，并整合 2024–2026 年关于非字面匹配有效窗口、同键语义竞争与多轮会话漂移的一手实证。
+这页综合 [machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md)、[machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md) 与 [towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 等来源对 AI Agent 的可迁移原则，并整合 2024–2026 年关于非字面匹配有效窗口、同键语义竞争与多轮会话漂移的一手实证。
 
 它补充 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer) 与 [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities)：前者讲 RAG 与 prompt 之间的上下文层，后者维护预算、排序、压缩优先级与四参数评估模型；本页聚焦 Agent 执行过程中 system prompt、tools、examples、message history/state 的即时选择、裁剪与隔离。
 
@@ -107,23 +107,23 @@ Context rot 不是单纯 token 不够，而是上下文有效信噪比随位置�
 
 ## Context vs. memory engineering boundary
 
-`Context vs. Memory Engineering in Agentic AI Systems`（[machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03.md)）明确了核心分工：**memory 决定可取信息集合，context assembly 决定本轮模型真正看到什么、放在哪里、占多少预算**。`memory`、`skills`、`wiki` 与 `session/project state` 的长期载体归属与晋升门禁由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护，本页只保留装配阶段的三条边界：
+`Context vs. Memory Engineering in Agentic AI Systems`（[machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03.md)）明确了核心分工：**memory 决定可取信息集合，context assembly 决定本轮模型真正看到什么、放在哪里、占多少预算**。`memory`、`skills`、`wiki` 与 `session/project state` 的长期载体归属与晋升门禁由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护，本页只保留装配阶段的三条边界：
 
 1. **预算先于检索**：检索注入规模须先服从当前步骤的上下文预算配额，防止召回扩张越过阅读器有效窗口而触发准确率回落（[Liu et al., 2024](https://arxiv.org/abs/2307.03172)；[NoLiMa, 2025](https://arxiv.org/html/2502.05167v3)）。
 2. **位置与去竞争是质量的一部分**：受 U 型位置曲线（[Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)）与同键竞争定律（[Liu, 2026](https://arxiv.org/html/2611.04169v1)）双重约束，不可违反硬边界置于首部，当前指令与最新观察靠近生成尾部，同键旧版本不再并列驻留。
-3. **检索前先按证据性质分层**：[machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 指出当前状态、稳定事实、历史事件与可复用规程应先分入不同候选池再裁决是否入窗；历史事件不等于当前有效事实，单次成功经验也不自动晋升进常驻提示词或 skill。
+3. **检索前先按证据性质分层**：[machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 指出当前状态、稳定事实、历史事件与可复用规程应先分入不同候选池再裁决是否入窗；历史事件不等于当前有效事实，单次成功经验也不自动晋升进常驻提示词或 skill。
 
 低成本、可逆且能立即验证的局部上下文改进可在既有 owner 内窄幅落地；默认门禁、运行时、权限或无人监管自修改仍需更强证据、明确授权与回滚。
 
 ### Agent-maintained context assets
 
-[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 建议将配置文件、偏好和 JSON / Python / Notebook / HTML 交付物视为可检查、可版本化的外部上下文资产按需读取，而非把模型原生 memory 当唯一长期载体。
+[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 建议将配置文件、偏好和 JSON / Python / Notebook / HTML 交付物视为可检查、可版本化的外部上下文资产按需读取，而非把模型原生 memory 当唯一长期载体。
 
 `[推论]` 用户明确指出低风险、精确且可逆的上下文缺口时，Agent 可生成并应用窄 diff，再用原案例与邻近反例验证；未经授权的宽范围修改、权限/凭据边界与无人监管的运行时自修改仍严格禁止。
 
 ## Provenance debt in generated code
 
-The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/c569a946548d7f117c0e7281464fa649f90197f6/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）指出了 **provenance debt（出处债务）**：AI 生成代码经连续手工补丁后，实现与背后的需求、约束、spec 和验收证据脱节；后续 Agent 只能从代码反推意图，易把临时修补误判为设计不变量。
+The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/e3a4b47c0959306c3a4c0993cf46bfab4dc7fb57/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）指出了 **provenance debt（出处债务）**：AI 生成代码经连续手工补丁后，实现与背后的需求、约束、spec 和验收证据脱节；后续 Agent 只能从代码反推意图，易把临时修补误判为设计不变量。
 
 AI Agent 的对应规则：
 - 优先保留“为什么改”的来源（spec、acceptance criteria、ADR、测试或审查记录）；行为逻辑变更先对齐契约再派生代码 diff。
