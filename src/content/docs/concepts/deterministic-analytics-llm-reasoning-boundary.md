@@ -50,15 +50,15 @@ AI 分析系统应把概率性语义判断和确定性数据分析（确定性�
 
 本页整合三类互补入口，并于 2026-11-30 增补企业级查询基准、声明式语义算子、分类统计纠偏与 OLAP 可汇总性原典（页面级 `verified_at: 2026-11-02` 不变）：
 
-- **规约驱动确定性执行**（[towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22.md)）：**自然语言问题 → 语义映射与结构化分析规约 → 确定性执行器 → LLM 解释层**。
-- **自由文本有界分类落表**（[motherduck-jev-for-analytics-2026-09-29](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/motherduck-jev-for-analytics-2026-09-29.md)、[motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md)）：**规则初筛与含逃生标签候选集 → 概率性分类与置信度分流复核 → 确定性聚合与人工标注抽样纠偏**。
-- **固定粒度与多受众语义层**（[towardsdatascience-report-100-clients-one-semantic-model-2026-11-05](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/towardsdatascience-report-100-clients-one-semantic-model-2026-11-05.md)）：**单一事实表固定粒度 + 指标公式与受众命名解耦 + 满足可加性与可汇总性前提的比率重聚 + 缺失输入缺口披露**。
+- **规约驱动确定性执行**（[towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22.md)）：**自然语言问题 → 语义映射与结构化分析规约 → 确定性执行器 → LLM 解释层**。
+- **自由文本有界分类落表**（[motherduck-jev-for-analytics-2026-09-29](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/motherduck-jev-for-analytics-2026-09-29.md)、[motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md)）：**规则初筛与含逃生标签候选集 → 概率性分类与置信度分流复核 → 确定性聚合与人工标注抽样纠偏**。
+- **固定粒度与多受众语义层**（[towardsdatascience-report-100-clients-one-semantic-model-2026-11-05](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/towardsdatascience-report-100-clients-one-semantic-model-2026-11-05.md)）：**单一事实表固定粒度 + 指标公式与受众命名解耦 + 满足可加性与可汇总性前提的比率重聚 + 缺失输入缺口披露**。
 
 ## Core pattern
 
 ### 1. 高维模式解耦：模型生成规约，不直接裸读宽表
 
-在 [towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22.md) 的制造业评估案例中，原始表含 800+ 物理列与 160+ 自由文本字段。系统通过版本化映射表（Mapping File）把物理列映射到业务章节与语义类别；模型仅把用户问题编译为可检查的 `Selection_Rule` JSON，模糊输入返回告警或澄清，而不把宽表直接暴露进上下文自由推理。这衔接 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 与 [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles)：强类型 schema 同时充当规划器与执行器之间的可拒绝合同。
+在 [towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/towardsdatascience-hybrid-ai-deterministic-analytics-2026-05-22.md) 的制造业评估案例中，原始表含 800+ 物理列与 160+ 自由文本字段。系统通过版本化映射表（Mapping File）把物理列映射到业务章节与语义类别；模型仅把用户问题编译为可检查的 `Selection_Rule` JSON，模糊输入返回告警或澄清，而不把宽表直接暴露进上下文自由推理。这衔接 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 与 [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles)：强类型 schema 同时充当规划器与执行器之间的可拒绝合同。
 
 企业级基准证实了宽表直接推理与单轮代码生成的脆性：
 
@@ -77,7 +77,7 @@ AI 分析系统应把概率性语义判断和确定性数据分析（确定性�
 
 ### 1. 声明式语义算子与 MotherDuck 案例证据边界
 
-[motherduck-jev-for-analytics-2026-09-29](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/motherduck-jev-for-analytics-2026-09-29.md) 与 [motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md) 演示了自由文本入表分工：可靠规则或格式解析能完成的抽取直接复用确定性代码；开放归纳新类别交由生成式模型；仅当同一语义判断反复发生、候选集可列举且包含**显式逃生标签**（如“未说明”“多云/无主平台”“仅顺带提及”，对应 [llm-summary-identification-step](/concepts/llm-summary-identification-step) 的 `insufficient_evidence`）时，才将文本分类落表（绑定 `choice`、置信度代理 `confidence` 及 `source_id / taxonomy_version / model_version`），后续过滤与聚合不再重复调用模型。
+[motherduck-jev-for-analytics-2026-09-29](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/motherduck-jev-for-analytics-2026-09-29.md) 与 [motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md) 演示了自由文本入表分工：可靠规则或格式解析能完成的抽取直接复用确定性代码；开放归纳新类别交由生成式模型；仅当同一语义判断反复发生、候选集可列举且包含**显式逃生标签**（如“未说明”“多云/无主平台”“仅顺带提及”，对应 [llm-summary-identification-step](/concepts/llm-summary-identification-step) 的 `insufficient_evidence`）时，才将文本分类落表（绑定 `choice`、置信度代理 `confidence` 及 `source_id / taxonomy_version / model_version`），后续过滤与聚合不再重复调用模型。
 
 数据库系统已将该分工形式化为**声明式语义关系算子（Semantic Operators）**：
 
@@ -104,11 +104,11 @@ AI 分析系统应把概率性语义判断和确定性数据分析（确定性�
 
 ### 1. 多模态案例：共同实体对齐不替代输入真实性
 
-[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md) 的砌体宣礼塔概念验证将振动异常与静态巡检照片严重度映射到同一组物理结构区域后按显式算术融合，检索分支（信任边界见 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)）提供修缮规程约束解释而非独立损伤打分。核心边界是：**透明融合公式不能替概率性视觉输入证明真实性**；原文混现固定权重与自适应权重且缺乏独立同步损伤真值，不能据此声称融合算法已获外部验证（评估分层见 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)）。
+[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md) 的砌体宣礼塔概念验证将振动异常与静态巡检照片严重度映射到同一组物理结构区域后按显式算术融合，检索分支（信任边界见 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)）提供修缮规程约束解释而非独立损伤打分。核心边界是：**透明融合公式不能替概率性视觉输入证明真实性**；原文混现固定权重与自适应权重且缺乏独立同步损伤真值，不能据此声称融合算法已获外部验证（评估分层见 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)）。
 
 ### 2. OLAP 可汇总条件、Data Cube 聚集代数与缺口披露
 
-[towardsdatascience-report-100-clients-one-semantic-model-2026-11-05](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/towardsdatascience-report-100-clients-one-semantic-model-2026-11-05.md)（直连返回 HTTP 403，仅存结构化二手摘要，客户规模属作者自报）展示了单事实表固定粒度、指标公式（`metrics.yaml`）与受众术语（`clients.yaml`）解耦及缺列显式留白（`Not shown`）的实践启发。结合多维数据库原典，确定性语义层须执行三项形式化守卫：
+[towardsdatascience-report-100-clients-one-semantic-model-2026-11-05](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/towardsdatascience-report-100-clients-one-semantic-model-2026-11-05.md)（直连返回 HTTP 403，仅存结构化二手摘要，客户规模属作者自报）展示了单事实表固定粒度、指标公式（`metrics.yaml`）与受众术语（`clients.yaml`）解耦及缺列显式留白（`Not shown`）的实践启发。结合多维数据库原典，确定性语义层须执行三项形式化守卫：
 
 - **上卷前检查互斥、覆盖与类型兼容**：按 [Lenz & Shoshani（SSDBM 1997）](https://www.researchgate.net/publication/3711076_Summarizability_in_OLAP_and_statistical_data_bases)，二次上卷无失真须同时满足：（1）**维度划分互斥（Disjointness）**——多对多连接重数 $\mu > 1$ 会静默倍增 `SUM`（[GrainTraps 2026](https://arxiv.org/html/2611.29009v1) 在 BIRD 开发集核出 `4.2%` 的金标答案失真；训练集 `6.2%` 指触发明确扇出标记，不是同一损坏率的上界，连接前须预聚合至公共粒度）；（2）**完备性（Completeness）**——各子组须覆盖待汇总的全部事实；漏归类不能当零。周数据也不能反向还原真实逐日分布；（3）**可加性度量类型兼容**——区分完全可加**流量（Flow）**、禁跨时间求和的半可加**期末存量（Stock）**与非可加**单位率（Value-per-Unit）**。
 - **Data Cube 聚集三分类与避开比率陷阱**：按 [Gray 等（*Data Cube*, 1997）](https://arxiv.org/pdf/cs/0701155)，聚集函数分为三类：（1）**分配型（Distributive）**如 `SUM`、`COUNT`：互斥分区的小计和行数都用 `SUM` 合并，不能再 `COUNT` 分区数；（2）**代数型（Algebraic）**如 `AVG`、CPA、ROAS、CVR 等比率，严禁对子分区明细比率求简单平均（避开比率陷阱：如两日各花费 `$1,000`、转化 `50` 与 `10` 次，日 CPA 简单平均 `$60` 偏离真实汇总 `$2,000 / 60 \approx $33.33`），必须传递组成二元组 `(sum_num, sum_den)` 并按 $\sum \text{num}_i / \text{nullif}(\sum \text{den}_i, 0)$ 求值；（3）**整体型（Holistic）**如 `MEDIAN` 与精确 `COUNT(DISTINCT user_id)` 无定长精确中间摘要——跨日独立访客严禁把日 UV 直接相加，精确值须回退明细或合并完整去重集合；允许近似时，可合并兼容的 [Flajolet 等（2007）HyperLogLog](https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf) 状态（$m$ 寄存器标准误约 $1.04/\sqrt{m}$）。

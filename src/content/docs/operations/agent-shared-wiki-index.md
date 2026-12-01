@@ -1,7 +1,7 @@
 ---
 title: Agent Shared Wiki Index
 created: 2026-08-04
-updated: 2026-11-30
+updated: 2026-12-01
 type: operation
 tags:
   - agent
@@ -17,7 +17,7 @@ sources:
   - docs:https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb
 status: active
 source_policy: normative
-description: 多种 coding/agent 客户端共用 Markdown 知识库时的可移植路由入口、首屏 60 行渐进分段读取规程与读写边界。
+description: 多种 coding/agent 客户端共用 Markdown 知识库时的可移植路由入口、先读开头、再按章节分段读取的规程与读写边界。
 aliases:
   - shared-agent-context
   - cross-agent-wiki-index
@@ -32,7 +32,7 @@ verified_at: 2026-11-02
 
 ## Summary
 
-这是一个可选的共享 Wiki 路由入口模板。部署者可以让 Claude Code、Codex、Gemini 或其他 AI Agent 客户端在会话启动时读取一次入口，再按任务相关性筛选候选页并执行“首屏前 60 行定向 → 按需分段跳读”。页面描述的是接入契约，不表示任何客户端已经配置，也不提供写入或执行授权。
+这是一个可选的共享 Wiki 路由入口模板。部署者可以让 Claude Code、Codex、Gemini 或其他 AI Agent 客户端在会话启动时读取一次入口，再按任务相关性筛选候选页并执行“先读开头定向 → 按需分段跳读”。页面描述的是接入契约，不表示任何客户端已经配置，也不提供写入或执行授权。
 
 章节路由：`Deployment assumptions` · `When to continue into Wiki pages` · `Retrieval procedure` · `Integration examples` · `Write boundary` · `Freshness and authority` · `Relations`
 
@@ -71,13 +71,13 @@ verified_at: 2026-11-02
 5. 区分 Wiki 直接结论、有限经验、推论和需要实时工具验证的当前事实。
 6. 查询失败或首屏未见不等于不存在替代、冲突或细分约束；区分“当前切片/单页未披露”与“跨源确认缺失”（见 [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)），如实报告证据缺口，不把“未找到”说成“从未讨论”。
 
-### 首屏 60 行定向与按需分段跳读
+### 先读开头定向，再按需分段跳读
 
 为降低长页全量注入带来的上下文稀释与后部约束漏读（对照实证见 [managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki)），候选正式页采用三步有界读取：
 
-1. **首屏有界定向（前 `60` 行）**：命中候选页（尤其是超过 `15 KB` 的综合页）时，优先读取文件前 `60` 行（例如支持行区间的读取工具设 `offset=0, limit=60`，或命令行 `sed -n '1,60p'`），一次获取 `frontmatter`（核查生命周期、时效窗口与 `sources`）、`# 标题`、`## Summary` 核心判据与末尾 `章节路由`（写作端契约见 [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)）。
-2. **存量长页标题回退**：写作端首屏章节路由按需渐进增补、不强制全库回填；若存量长页前 `60` 行尚未包含 `章节路由`，先做轻量标题行号扫描（如匹配 `^##+ `），定位目标小节起止行号后再分段读取，不退化为整文件全文加载。
-3. **定段跳读与防截断护栏**：单源简单问题若已被 `## Summary` 闭合且通过 Freshness Gate，可停止下钻；凡涉及定量公式、参数阈值、除外条款、局部 `[!volatile]` 边界或 `## Relations` 出入边，须跳读对应小节（单次建议 `40–100` 行）。未读完相关小节前，严禁因前 `60` 行未出现某限制条件就断定整页未覆盖。
+1. **先读开头定向**：时效与生命周期可先查 `_meta/catalog.json`（`status`、`verified_at`、`review_by`；来源以页面 frontmatter 为准）。正文先读文件开头一段（行区间或字节预算均可），拿到 `# 标题`、`## Summary` 结论与末尾 `章节路由`（写作端约定见 [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)）；frontmatter 较长时继续读到 `## Summary` 结束。
+2. **无路由时按标题定位**：存量长页不强制补路由行；读完 `## Summary` 仍未见 `章节路由` 时，先扫描标题行号（如匹配 `^##+ `），再按小节分段读取，不退化为整文件加载。
+3. **定段跳读与防截断护栏**：单源简单问题若已被 `## Summary` 闭合且通过 Freshness Gate，可停止下钻；凡涉及定量公式、参数阈值、除外条款、局部 `[!volatile]` 边界或 `## Relations` 出入边，须跳读对应小节（单次建议 `40–100` 行）。未读完相关小节前，严禁因开头未出现某限制条件就断定整页未覆盖。
 
 ## Integration examples
 

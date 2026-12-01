@@ -1,7 +1,7 @@
 ---
 title: Anthropic Knowledge-Wiki 批处理蒸馏与受治理持久 Wiki 架构对照
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 type: comparison
 tags:
   - agent
@@ -56,13 +56,13 @@ review_by: 2027-03-30
 ## Summary
 
 - **核心裁决**：[Anthropic Knowledge-Wiki](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki) 面向**封闭慢变语料（如并购交易室）的一次性批处理蒸馏**，靠预付构建成本换取只读查询期的轻量模型降级与约 `1/15` 单题成本；本知识库面向**跨会话长期演化的受治理记录系统**，靠乐观并发锁与同步确定性门禁保障零丢行增量维护。
-- **取舍红线**：拒绝照搬无锁并发直写共享实体页（官方记录最繁忙页约 `5%` 事实行被覆盖丢失）或按源文档裂变多目录；优先吸收**首屏速览与前 60 行渐进读取共设计**、**有界缺口消解（`CONFIRMED UNRESOLVABLE`）**、**抽取后回读原文的二次核验**及**底层工具事件与最大读取载荷审计**。
+- **取舍红线**：拒绝照搬无锁并发直写共享实体页（官方记录最繁忙页约 `5%` 事实行被覆盖丢失）或按源文档裂变多目录；优先吸收**首屏速览与渐进读取共设计**、**有界缺口消解（`CONFIRMED UNRESOLVABLE`）**、**抽取后回读原文的二次核验**及**底层工具事件与最大读取载荷审计**。
 
 章节路由：`1. 来源架构与四阶段动态工作流` · `2. 八维架构取舍对照` · `3. 可迁移的六项高信噪比机制` · `4. 明确拒绝或延后的设计` · `5. 核验范围与证据限制` · `Relations`
 
 ## 1. 来源架构与四阶段动态工作流
 
-该项目是 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 与离线睡眠计算（[Sleep-time Compute, arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）的配套参考实现。输入采用公开 SEC EDGAR 并购申报文件（[build_manifest.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/build_manifest.py)、[fetch_data_room.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/fetch_data_room.py)）及植入异口径 EBITDA 冲突的合成简报，在单次运行中将原始语料蒸馏为只读挂载的 Markdown 知识库。
+该项目是 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 与离线睡眠计算（[Sleep-time Compute, arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）的配套参考实现。输入采用公开 SEC EDGAR 并购申报文件（[build_manifest.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/build_manifest.py)、[fetch_data_room.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/fetch_data_room.py)）及植入异口径 EBITDA 冲突的合成简报，在单次运行中将原始语料蒸馏为只读挂载的 Markdown 知识库。
 
 > [!volatile]
 > verified_at: 2026-11-30
@@ -85,7 +85,7 @@ review_by: 2027-03-30
 | **质量门禁时机** | 构建后只读 `wiki_lint()` 报告；残留 `30` 断链与 `6` 组重名别名 | 写入与 CI 同步阻断（[hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards)） | 保持同步阻断；可吸收跨页 `shared_aliases` 审计 |
 | **关系与时效** | 无类型裸 slug + 逐文档 `valid_from/to` + 行尾 `[source \| as-of]` | 受控五元 `## Relations` + `[!volatile]` 到期日 + Freshness Gate | 类型化边利多跳消歧（[hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path)）；紧邻出处利局部取证 |
 | **缺口与冲突** | `open_questions/` 队列 + `CONFIRMED UNRESOLVABLE` + 排序 `escalations.md` | 五类动作 + 四项反失真边界（[wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)），无独立缺口队列文件 | 吸收缺失双态定级与异口径隔离；风险聚合走只读投影，不建双写台账 |
-| **首屏阅读经济** | 索引 40 行地图 + 超 `8,000` 字符页置顶 30 行 `Current picture`；首读 60 行 | 双层目录 + 超 `15 KB` 页前 60 行首屏章节路由契约（[hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)） | **核心吸收项**：前置有效判据/冲突边界与小节路由，缓解 [wiki-cross-source-evidence-navigation-benchmark](/queries/wiki-cross-source-evidence-navigation-benchmark) 固定 12 行窗口装包下的关键段漏读 |
+| **首屏阅读经济** | 索引 40 行地图 + 超 `8,000` 字符页置顶 30 行 `Current picture`；首读 60 行 | 双层目录 + 超 `15 KB` 页 Summary 前置结论/边界与章节路由（不设行数上限；[hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)） | **核心吸收项**：前置有效判据/冲突边界与小节路由，缓解 [wiki-cross-source-evidence-navigation-benchmark](/queries/wiki-cross-source-evidence-navigation-benchmark) 固定 12 行窗口装包下的关键段漏读 |
 | **耦合与防注入** | 绑定专有云存储；禁外网/Shell；前端 `inert_markdown()` 去毒 | 本地 Git + 无状态跨端接入（[agent-shared-wiki-index](/operations/agent-shared-wiki-index)）+ `raw` 哈希钉扎 | 保持 Git 主权；吸收分片出处头继承与输出去毒 |
 
 ## 3. 可迁移的六项高信噪比机制
@@ -94,7 +94,7 @@ review_by: 2027-03-30
 
 ### 3.1 首屏按行付费契约与渐进读取共设计
 - 上游规定超 `8,000` 字符节点在 Frontmatter 后紧跟不超过 30 行（约 `3,000` 字符）的 `## Current picture`，汇总当前生效值、每处 `CONFLICT` 或被替代值单行预警及末行 `##` 小节目录；查询代理先读前 60 行即停，未闭合再定段跳读（Notebook Cell 16/30）。
-- `[推论]` [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards) 对超 `15 KB` 长页落地前 60 行首屏章节路由契约，并可在 [agent-shared-wiki-index](/operations/agent-shared-wiki-index) 配套分段读取，缓解 [wiki-cross-source-evidence-navigation-benchmark](/queries/wiki-cross-source-evidence-navigation-benchmark) 中候选页命中但关键约束落出读取窗口的缺口。
+- `[推论]` [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards) 对超 `15 KB` 长页要求 Summary 前置结论/边界并附章节路由（未照搬上游行数上限），并可在 [agent-shared-wiki-index](/operations/agent-shared-wiki-index) 配套分段读取，缓解 [wiki-cross-source-evidence-navigation-benchmark](/queries/wiki-cross-source-evidence-navigation-benchmark) 中候选页命中但关键约束落出读取窗口的缺口。
 
 ### 3.2 有界缺口消解与反全局缺失武断
 - 上游实测发现抽取、问答与人工参考答案均易将“单篇未见”误判为“全局未披露”（Cell 39），故强制单篇仅记 `not in this document`，由消解器跨全库核查后标 `CONFIRMED UNRESOLVABLE` 并点名需索取的具体文件。

@@ -1,7 +1,7 @@
 ---
 title: Wiki Page Writing Standards
 created: 2026-04-16
-updated: 2026-11-30
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -16,8 +16,8 @@ sources:
   - comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki.md
   - docs:https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb
 status: stable
-description: 定义 AI Agent wiki 正式页面的命名、frontmatter、结构（含超 15 KB
-  长页首屏章节路由契约）、wikilinks、Relations 和质量检查规则。
+description: 定义 AI Agent wiki 正式页面的命名、frontmatter、结构（含超 15 KB 长页的 Summary
+  与章节路由）、wikilinks、Relations 和质量检查规则。
 aliases:
   - page-writing-standards
   - wiki-writing-standards
@@ -72,12 +72,13 @@ AI Agent wiki 页面不是随手笔记，而是正式知识资产。
 
 最少也要有：摘要、主体结构、关联链接。
 
-### 超 15 KB 长页的首屏路由契约（按行读取预算优化）
+### 超 15 KB 长页的首屏与章节路由
 
-参照 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md)、[managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki) 与 [Anthropic `knowledge-wiki` 首屏阅读成本规程](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb)（`STEERING` 第 6 条与 `ANALYST_SYSTEM` 前 60 行定位路径），当新建或实际大修后的正式页超过 `15 KB` 时，应将 `frontmatter + # 标题 + ## Summary` 收敛在文件前 `60` 行以内，方便人类首屏扫读与 Agent 单次有界读取（如 `offset=0, limit=60`）按需下钻：
-- **核心判据与边界前置**：在 `## Summary` 中直接给出当前有效结论、关键定量阈值，以及正文若包含的未决冲突（`CONFLICT`）或局部时效限制提示，避免读者为确认适用前提通读全文。
-- **末尾单行章节路由**：在 `## Summary` 末尾附独立段落**页内章节路由行**（统一以 `章节路由：` 开头，不用列表圆点或加粗前缀包裹），按文件实际出现顺序列出除 `## Summary` 外的全部二级标题名称（例如：`章节路由：核心机制 · 裁决矩阵 · 适用边界 · Relations`，或使用指向页内真实二级标题的锚点链接），不得列出正文不存在的标题，也不替代 `## Summary` 的结论陈述。
-- **渐进适用与日期纪律**：该契约仅对新建或因实质内容维护触达的超 `15 KB` 页面按需增补；不为对齐版式发起存量全库迁移，更不得因增补路由行刷新页面级 `verified_at`。定量指标的口径标注与缺失证据定级规则见 [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)。
+新建或实质大修后超过 `15 KB` 的正式页，应让读者读完开头就能判断：这页是否回答当前问题、在什么前提下成立、该跳到哪一节（上游做法与取舍见 [managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki)）。
+- `## Summary` 紧跟标题，先写当前有效结论与关键阈值，再写适用前提与边界（含未决 `CONFLICT` 或局部时效限制），必要时给上下游入口；推导、文献细目与样本分母留在正文。
+- `## Summary` 末尾单独一行以 `章节路由：` 开头，按实际顺序列出除 `## Summary` 外的全部二级标题（如 `章节路由：核心机制 · 裁决矩阵 · 适用边界 · Relations`），不列正文不存在的标题。
+- 多行 `sources` 保持 YAML 块序列，不为缩短开头而合并成长行或删减来源。
+- 只在新建或实质维护时增补，不做存量迁移；增补路由行不刷新 `verified_at`。
 
 ## Writing style
 - 先给结论：开头先写 Summary，第一屏就回答“这页在讲什么”
@@ -98,7 +99,11 @@ AI Agent wiki 页面不是随手笔记，而是正式知识资产。
 
 正文与关系说明中的正式页 `[[wikilinks]]` 应直接裸写，不用反引号包裹（字面语法示例除外），以保证人类阅读可点击且图谱检查（`via: body`）可识别。
 
-关系值必须为 `[]` 或以逗号分隔的 `[[page-name]]` 列表，不附加自由文本说明；每个关系键在 `## Relations` 中最多出现一次（合并为单行逗号分隔列表），未使用的关系键直接省略而不保留空 `[]` 占位。`depends_on` 与 `refines` 仅指向正式知识页，原始材料统一写入 frontmatter `sources`。某条关系需要解释时，在正文或 `## Related` 中用带说明的条目写明，该链接同时列入 Relations（且 `## Relations` 置于补充说明的 `## Related` / `## Sources` 之前）；多外部文档引用页（如实体页）可在 `## Relations` / `## Related` 之后附编号 `## Sources` 列表供正文 `[1]` 脚注对照，但机器可读的权威 provenance 仍以 frontmatter `sources` 为准。关系区块用于检索和维护；证据仍写入 `sources`，不要把推断关系伪装成来源。
+`## Relations` 格式由健康检查校验，细则见 `SCHEMA.md`：
+- 每个关系键最多一行，值为逗号分隔的 `[[page-name]]` 列表，不附自由文本；未使用的键直接省略，不留空 `[]`。
+- `depends_on` 与 `refines` 只指向正式知识页；原始材料写入 frontmatter `sources`。
+- 关系需要解释时，写在正文或带说明的 `## Related` 条目中（置于 `## Relations` 之后），该链接同时列入 Relations；不另设纯链接的 `## Related`。
+- 多外部文档页可在 Relations 之后附编号 `## Sources` 供正文 `[1]` 脚注对照；权威来源仍是 frontmatter `sources`，不要把推断关系伪装成来源。
 
 避免：孤立页面没有关联；链接堆砌但没有语义关系；为旧页面批量补关系导致大规模无意义 diff。
 
@@ -152,7 +157,7 @@ AI Agent wiki 页面不是随手笔记，而是正式知识资产。
 - 页面有 Summary
 - 至少有 2 个有效的裸写 `[[wikilinks]]`（正式页链接未用反引号包裹）
 - `## Relations`（如有）单键单行、无空 `[]` 占位、`depends_on` / `refines` 不含 `raw/`
-- 新建或大修后超 `15 KB` 的正式页已在前 `60` 行 `## Summary` 末尾补齐与正文一致的二级标题章节路由行
+- 新建或大修后超 `15 KB` 的正式页：Summary 先给结论与边界，末尾 `章节路由：` 与正文二级标题一致
 - 已同步 `_meta/topic-index.md`、`log.md` 与 `_meta/catalog.json`，任务入口变化时同步 `index.md`
 - 页面可在 30 秒内扫描理解
 - 内容确实有长期复用价值

@@ -1,7 +1,7 @@
 ---
 title: Agent 失败闭环评估
 created: 2026-05-20
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -13,7 +13,7 @@ sources:
   - docs:https://venturebeat.com/orchestration/langsmith-engine-closes-the-agent-debugging-loop-automatically-but-multi-model-enterprises-still-need-a-neutral-layer
   - docs:https://arxiv.org/abs/2406.12952
   - docs:https://arxiv.org/html/2610.12289v1
-  - docs:https://arxiv.org/abs/2503.13657
+  - https://arxiv.org/abs/2503.13657
   - docs:https://arxiv.org/abs/2505.00212
   - docs:https://arxiv.org/abs/2607.09996
   - concepts/agent-pre-deploy-regression-and-trace-debugging.md

@@ -1,7 +1,7 @@
 ---
 title: Agent 工具与跨边界互操作范式对照
 created: 2026-11-25
-updated: 2026-11-29
+updated: 2026-12-01
 type: comparison
 tags:
   - agent
@@ -14,7 +14,7 @@ tags:
   - decision
 sources:
   - https://modelcontextprotocol.io/specification/2026-07-28
-  - https://agentskills.io/specification
+  - docs:https://agentskills.io/specification
   - https://www.linuxfoundation.org/press/agentic-ai-foundation-announces-four-new-projects-agent-skills-open-responses-openenv-and-opensandbox
   - https://lfaidata.foundation/communityblog/2025/08/29/acp-joins-forces-with-a2a-under-the-linux-foundations-lf-ai-data/
   - https://a2a-protocol.org/latest/whats-new-v1/
