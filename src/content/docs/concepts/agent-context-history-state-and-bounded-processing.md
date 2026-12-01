@@ -56,13 +56,13 @@ aliases:
 
 ### 转储控制输入尖峰，摘要控制历史累积
 
-[langchain-context-engineering-deep-agents-remember](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/articles/langchain-context-engineering-deep-agents-remember.md)（Jess Weng，2026-10-14 发布，2026-10-16 提取为选择性来源笔记）将两类增长问题分开：**转储（offloading）**在超大工具结果或长输入进入对话前保存原文，只让预览与可寻址指针进入窗口；**摘要（summarization）**在累计上下文逼近预算时压缩旧交互并保留近期原文。前者挡住单步输入尖峰，后者抑制多轮累积，不可互换；可恢复性的前提是原文仍被持久化且允许按指针回读（文中阈值仅作来源实现说明而非通用默认）。
+[langchain-context-engineering-deep-agents-remember](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/langchain-context-engineering-deep-agents-remember.md)（Jess Weng，2026-10-14 发布，2026-10-16 提取为选择性来源笔记）将两类增长问题分开：**转储（offloading）**在超大工具结果或长输入进入对话前保存原文，只让预览与可寻址指针进入窗口；**摘要（summarization）**在累计上下文逼近预算时压缩旧交互并保留近期原文。前者挡住单步输入尖峰，后者抑制多轮累积，不可互换；可恢复性的前提是原文仍被持久化且允许按指针回读（文中阈值仅作来源实现说明而非通用默认）。
 
 在终端与命令行场景中，[TACO（2026-05, arXiv:2604.19572v3）](https://arxiv.org/html/2604.19572v3) 在原始终端输出进入历史前执行规则裁剪。压缩质量抽评中，`96.0%` 的样本被判定保留了潜在关键信息；这不是逐字符串召回率。TerminalBench 准确率提高 1–4 个百分点，其他下游基准总 Token 减少 `12%–27%`。裁剪不改写已有前缀，但不保证服务端缓存命中。
 
 ### SKILL.state：状态成为执行真相源，而不是历史摘要
 
-[arxiv-2608-26263-skill-state](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/papers/arxiv-2608-26263-skill-state.md)（Badhe, Tiwari & Chung，EMNLP 2026，[arXiv:2608.26263v2](https://arxiv.org/html/2608.26263v2)）把“状态卡优于 transcript”推进成了明确的运行时契约：每一步只向模型提供不可变 Skill 规范 `P`、当前结构化状态 `Σ_t` 和最新观察 `O_t`；模型提出状态补丁与动作，确定性运行时负责校验、合并和执行，旧推理与旧观察留存外部 append-only 日志供审计与恢复。
+[arxiv-2608-26263-skill-state](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/papers/arxiv-2608-26263-skill-state.md)（Badhe, Tiwari & Chung，EMNLP 2026，[arXiv:2608.26263v2](https://arxiv.org/html/2608.26263v2)）把“状态卡优于 transcript”推进成了明确的运行时契约：每一步只向模型提供不可变 Skill 规范 `P`、当前结构化状态 `Σ_t` 和最新观察 `O_t`；模型提出状态补丁与动作，确定性运行时负责校验、合并和执行，旧推理与旧观察留存外部 append-only 日志供审计与恢复。
 
 论文的核心增量是把未来决策依赖从自然语言历史迁移为经校验的当前状态：Warehouse 100 步实验中 Stateful 基线消耗 `1,062,387` Token，而 `SKILL.state` 仅用 `65,408` Token（降幅 `16.2×`）；约 `1,800` Token 等预算对照中，滑动窗口、LLMLingua 与 `SKILL.state` 得分分别为 `0.18`、`0.22` 和 `0.94`，并在 InterCode CTF（`54.2%`，`+7.8` pp）与 τ-Bench 验证了跨任务有效性；结构化策略折叠（[SSF, EMNLP 2026 Findings](https://aclanthology.org/2026.findings-emnlp.1331.pdf)）亦证明可执行符号状态贡献了 `+11.6%` 的长程推理增益（具体数值受各自 Schema、模型与评测环境约束）。
 
@@ -108,7 +108,7 @@ Charles Packer 等（UC Berkeley，[MemGPT, arXiv:2310.08560](https://arxiv.org/
 
 ## 子代理交接：因果延续与独立判断（Subagent Handoff）
 
-[langchain-organizing-context-multi-agent-harness-2026-09-08](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/articles/langchain-organizing-context-multi-agent-harness-2026-09-08.md) 区分了继承父级历史的派生子代理（forked subagents）与隔离子代理（isolated subagents）。在不假设宿主提供会话 fork 原语时，按角色职责执行有界交接（bounded handoff）：
+[langchain-organizing-context-multi-agent-harness-2026-09-08](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/langchain-organizing-context-multi-agent-harness-2026-09-08.md) 区分了继承父级历史的派生子代理（forked subagents）与隔离子代理（isolated subagents）。在不假设宿主提供会话 fork 原语时，按角色职责执行有界交接（bounded handoff）：
 
 - **延续已诊断工作的执行者/修复者（Worker / Fixer）**：传递已验证诊断结论、精确文件路径或提交 SHA、已确认决策、失败检查项与预期产物，避免重复探索且不拷入无关对话噪音。
 - **独立审查者/验证者（Reviewer / Verifier）**：仅传递冻结待审产物、验收标准与项目规则，显式省略父代理诊断假设与期望结论，防锚定偏差削弱审查独立性（见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)）。
@@ -116,7 +116,7 @@ Charles Packer 等（UC Berkeley，[MemGPT, arXiv:2310.08560](https://arxiv.org/
 
 ## 专用模型承担有界上下文加工
 
-[langchain-scaledown-deep-agents-2026-10-13](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/articles/langchain-scaledown-deep-agents-2026-10-13.md)（2026-10-13 厂商集成说明，2026-10-14 编译为选择性来源笔记）提供了主模型与轻量专用模型的分工实例：主模型负责规划、编码与开放式生成，专用模型按需承担有界加工（不指定产品依赖，也不要求每轮额外调用）：
+[langchain-scaledown-deep-agents-2026-10-13](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/langchain-scaledown-deep-agents-2026-10-13.md)（2026-10-13 厂商集成说明，2026-10-14 编译为选择性来源笔记）提供了主模型与轻量专用模型的分工实例：主模型负责规划、编码与开放式生成，专用模型按需承担有界加工（不指定产品依赖，也不要求每轮额外调用）：
 
 - **历史总结**：按窗口预算触发，保留近期消息，将旧历史整理为意图、摘要、产出物和下一步；总结失败回退原历史不保证后续不超窗，也不替代经校验状态与外部轨迹。
 - **定向工具输出压缩**：主模型用 `compression_query` 指定关注点，中间件执行前剥离该参数并压缩返回结果，同时标明压缩意图、前后长度与无参回读全文的方法，防止局部摘录冒充完整观察。

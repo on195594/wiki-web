@@ -50,7 +50,7 @@ verified_at: 2026-11-02
 
 ## Summary
 
-本页是 [agent-context-engineering](/concepts/agent-context-engineering) 的子主题（综合 [machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 与 [machinelearningmastery-tool-selection-ai-agents-2026-07-06](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/articles/machinelearningmastery-tool-selection-ai-agents-2026-07-06.md)），处理每次运行都要装配的静态上下文面：system prompt、tools 与 examples。核心结论是：system prompt 不能保证多条规则同时得到遵守，也不能代替权限校验，应保持低规则计数的操作简报并将确定性不变量下沉至代码/Schema 门禁；工具面越窄、边界越清晰越好，且“可见”不等于“可用”；示例应避免注入干扰强推理模型的思维链轨迹，聚焦输入—动作/澄清/停止边界。动态历史与状态加工见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)。
+本页是 [agent-context-engineering](/concepts/agent-context-engineering) 的子主题（综合 [machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 与 [machinelearningmastery-tool-selection-ai-agents-2026-07-06](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/machinelearningmastery-tool-selection-ai-agents-2026-07-06.md)），处理每次运行都要装配的静态上下文面：system prompt、tools 与 examples。核心结论是：system prompt 不能保证多条规则同时得到遵守，也不能代替权限校验，应保持低规则计数的操作简报并将确定性不变量下沉至代码/Schema 门禁；工具面越窄、边界越清晰越好，且“可见”不等于“可用”；示例应避免注入干扰强推理模型的思维链轨迹，聚焦输入—动作/澄清/停止边界。动态历史与状态加工见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)。
 
 ## System prompt: operating brief, not exhaustive script
 
@@ -68,7 +68,7 @@ System prompt 应定义角色、权限边界、工具使用原则、停止条件
 
 ### Project mode declaration as high-density context
 
-[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 提出用**短模式声明 + 不可省略硬边界**（如在既有 `AGENTS.md` / `CLAUDE.md` 中标明当前属于 EDA、研究还是生产交付）替代冗长分支规则；模式标签仅表达高密度策略差异，数据权限、生产写入与回滚红线仍须显式写出，单一模式项目无需强加模板。
+[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 提出用**短模式声明 + 不可省略硬边界**（如在既有 `AGENTS.md` / `CLAUDE.md` 中标明当前属于 EDA、研究还是生产交付）替代冗长分支规则；模式标签仅表达高密度策略差异，数据权限、生产写入与回滚红线仍须显式写出，单一模式项目无需强加模板。
 
 ### UI 设计上下文：产品目标与定向改进意图
 
@@ -86,7 +86,7 @@ Agent 能调用工具不等于应该暴露更多工具。工具越宽、越相�
 
 ### AX 级联补充：可见不等于可用
 
-Microsoft Developer 的 AX 文章（[microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)）指出，工具注册成功只代表进入候选面，真正可用须穿过五步级联：（1）harness 是否将描述装入上下文；（2）意图是否语义匹配到该工具；（3）模型是否调用工具而非凭旧参数记忆猜测；（4）Schema 与返回载荷是否紧凑可执行；（5）CLI/LSP/test 报错能否支撑自修复（预算配合见 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)）。
+Microsoft Developer 的 AX 文章（[microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)）指出，工具注册成功只代表进入候选面，真正可用须穿过五步级联：（1）harness 是否将描述装入上下文；（2）意图是否语义匹配到该工具；（3）模型是否调用工具而非凭旧参数记忆猜测；（4）Schema 与返回载荷是否紧凑可执行；（5）CLI/LSP/test 报错能否支撑自修复（预算配合见 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)）。
 
 ### 工具可用性与逐轮候选集分离
 
@@ -96,7 +96,7 @@ $$P_{\text{succ}}(q) = P_{\text{avail}}(t^* \in \mathcal{T}_{\text{avail}}) \cdo
 
 ### Paid Media Agent：按需工具与确定性计算案例
 
-LangChain 的 [langchain-paid-media-agent-2026-09-13](https://github.com/on195594/wiki/blob/571a44f46e22326d11ed28ebc5b3cb9c97448637/raw/articles/langchain-paid-media-agent-2026-09-13.md) 展示了“模型负责判断，代码负责可复现计算”与工具渐进披露的生产实例：将原始广告与管线指标改由 Python 确定性对齐计算后，冻结测试集耗时由 `1,112` 秒（约 `390` 万输入 Token）降至 `85` 秒；将 200 余个接口收敛至 `Search → Read schema → Run` 后，首轮工具上下文由约 `38,000` Token 降至 `12,000` Token；跨系统指标按权威源分治并诚实保留无法关联的缺口（数值仅限原案例测试集）。
+LangChain 的 [langchain-paid-media-agent-2026-09-13](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/langchain-paid-media-agent-2026-09-13.md) 展示了“模型负责判断，代码负责可复现计算”与工具渐进披露的生产实例：将原始广告与管线指标改由 Python 确定性对齐计算后，冻结测试集耗时由 `1,112` 秒（约 `390` 万输入 Token）降至 `85` 秒；将 200 余个接口收敛至 `Search → Read schema → Run` 后，首轮工具上下文由约 `38,000` Token 降至 `12,000` Token；跨系统指标按权威源分治并诚实保留无法关联的缺口（数值仅限原案例测试集）。
 
 ## Examples: demonstrate behavior, not only answers
 
