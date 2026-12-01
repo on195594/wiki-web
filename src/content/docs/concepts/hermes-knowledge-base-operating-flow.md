@@ -12,7 +12,7 @@ sources:
   - repository:SCHEMA.md
   - concepts/wiki-ingestion-workflow.md
   - concepts/hermes-knowledge-architecture.md
-  - raw/articles/towardsdatascience-persistent-knowledge-layer-2026-08-16.md
+  - docs:https://towardsdatascience.com/designing-a-persistent-knowledge-layer-that-refuses-to-guess/
   - raw/articles/anthropic-components-of-agent-memory-2026-11-07.md
 status: stable
 description: 定义人类与 AI Agent 共享知识库从摄取、分类、编译、检索到维护的端到端运行流程。
@@ -84,9 +84,9 @@ memory、skills、历史检索等只在宿主支持且已获授权时使用，�
 - `operations/`：适合公开、可复用的操作指南
 
 编译时必须同步完成：
-- frontmatter（含 `description`，`aliases` 不重复自身 slug 或已登记标签）
+- [Schema 规定的 frontmatter 必填字段](/schema#frontmatter)；可按检索需要添加 `description` 和 `aliases`
 - Summary
-- 可点击正文 `[[wikilinks]]` 与规范 `## Relations`（单键单行、省略空 `[]` 占位）
+- 至少两个指向其他页面的可点击正文 `[[wikilinks]]`；需要集中表达语义关系时再写 `## Relations`
 - [主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md)的页面条目与 `Indexed pages` 计数（仅 `queries/` 中 `status: closed` 的历史计划可退出目录，`draft` 页标注草稿）；任务入口变化时同步 `index.md`，导航使用标准相对 Markdown 链接
 - `log.md`（顶部按日期倒序记录 durable delta 与验证结果）
 - `_meta/catalog.json` 与 `_meta/raw-source-hashes.json`（及 `wiki_maintain.py --check` 门禁验证）
@@ -131,8 +131,8 @@ memory、skills、历史检索等只在宿主支持且已获授权时使用，�
 
 ## Why this flow works (System-of-Record write separation & offline reconciliation)
 这套流程的关键价值在于：
-- **把模糊输入尽快收敛成结构化资产，但严格区分“回答一次问题”与“改写持久知识库”的风险等级**：正如 [towardsdatascience-persistent-knowledge-layer-2026-08-16](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/towardsdatascience-persistent-knowledge-layer-2026-08-16.md) 所指出，一次错误的聊天回答只影响单次会话，而一篇错误的正式概念页会持续污染后续所有基于它的推理。因此，本流程在架构上强制执行**读写与审批分离（Proposal vs. Commit Gate）**：`raw/` 原始证据层保持只读不可变（SHA-256 指纹校验），公开边界裁剪在入库最前端执行（防止合成后的正式页泄露私有上下文），而正式层的写入必须以可审计的最小补丁（Patch）形式通过确定性门禁。
-- **结合在线捕捉与离线二阶段对账（Second-Pass Offline Reconciliation）**：[anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 证明，单次会话内的写入受限于局部视野，常留下指向未创建页面的悬空链接或与原始记录不符的偏差（如 *Pokémon* 中记错地标方位导致死循环，或 LAB 基准首轮构建遗留 `9` 处悬空链接）；通过 Step 6 的确定性健康检查与跨页关系对账，系统可以在离线维护阶段根据 `raw/` 原始证据修正偏差、重指断链并收敛冗余页面。
+- **把模糊输入尽快收敛成结构化资产，但严格区分“回答一次问题”与“改写持久知识库”的风险等级**：正如 [Designing a Persistent Knowledge Layer That Refuses to Guess](https://towardsdatascience.com/designing-a-persistent-knowledge-layer-that-refuses-to-guess/) 所指出，一次错误的聊天回答只影响单次会话，而一篇错误的正式概念页会持续污染后续所有基于它的推理。因此，本流程在架构上强制执行**读写与审批分离（Proposal vs. Commit Gate）**：`raw/` 原始证据层保持只读不可变（SHA-256 指纹校验），公开边界裁剪在入库最前端执行（防止合成后的正式页泄露私有上下文），而正式层的写入必须以可审计的最小补丁（Patch）形式通过确定性门禁。
+- **结合在线捕捉与离线二阶段对账（Second-Pass Offline Reconciliation）**：[anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 证明，单次会话内的写入受限于局部视野，常留下指向未创建页面的悬空链接或与原始记录不符的偏差（如 *Pokémon* 中记错地标方位导致死循环，或 LAB 基准首轮构建遗留 `9` 处悬空链接）；通过 Step 6 的确定性健康检查与跨页关系对账，系统可以在离线维护阶段根据 `raw/` 原始证据修正偏差、重指断链并收敛冗余页面。
 - **用更窄的接口替代无边界上下文，让知识库依赖 durable artifacts 而非易腐的聊天记忆**。
 
 ## Relations

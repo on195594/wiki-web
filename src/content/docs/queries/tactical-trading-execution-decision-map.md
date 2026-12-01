@@ -1,7 +1,7 @@
 ---
 title: 主动交易执行与复盘决策地图
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-12-01
 type: query
 tags:
   - investment
@@ -62,7 +62,7 @@ review_by: 2027-11-25
 | 阶段 | 核心裁决问题 | 主调用页面 | 刚性门禁与阻断条件 |
 | :--- | :--- | :--- | :--- |
 | **第一阶段：账户分流与停手门禁** | 当前资金归属核心仓还是进攻仓？是否存在情绪驱动、越权摊平或应当保持条件化等待的情形？ | [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks) · [pre-trade-risk-checklist](/queries/pre-trade-risk-checklist) · [when-not-to-trade](/queries/when-not-to-trade) · [inaction-vs-action-decision-framework](/queries/inaction-vs-action-decision-framework) | 仅对新开仓或增加风险的订单检查门禁：账户当前回撤 $DD \ge D_{\max}$、缺乏预设退出条件，或拟成交后的组合在途风险 $\text{OpenRisk} \ge R_{\text{open}}$、同驱动簇风险超 `R_cluster`、总名义敞口超 `G_max` 时，不得下单。已有持仓仍按计划止损或减险。 |
-| **第二阶段：仓位核算与分批边界** | 在给定止损距离、费用滑点与最小批量下最多买多少？后续什么条件下才允许顺势分层加仓？ | [position-sizing-method](/queries/position-sizing-method) · [position-scaling-method](/queries/position-scaling-method) | 线性工具按 $N = \ell\lfloor (E \times r)/(\ell d)\rfloor$ 核算初始 $1R$，不足一批则放弃；严禁对浮亏进攻仓逆势补仓，顺势加仓不把账面浮盈当免费风险资本。 |
+| **第二阶段：仓位核算与分批边界** | 在给定止损距离、费用滑点与最小批量下最多买多少？后续什么条件下才允许顺势分层加仓？ | [position-sizing-method](/queries/position-sizing-method) · [position-scaling-method](/queries/position-scaling-method) | 以隔离进攻仓当前净值 $E$ 为基数，线性工具按 $N = \ell\lfloor (E \times r)/(\ell d)\rfloor$ 核算初始 $1R$，不足一批则放弃；严禁对浮亏进攻仓逆势补仓，顺势加仓不把账面浮盈当免费风险资本。 |
 | **第三阶段：持仓管理与认知纠偏** | 头寸出现浮亏或浮盈后，如何防御处置效应、回本执念与赌场钱效应，按结构执行退出或移动止损？ | [losing-position-review-method](/queries/losing-position-review-method) · [winning-position-risk-management](/queries/winning-position-risk-management) | 触及价格止损、时间止损或结构失效条件时立即退出，禁止把短线亏损单就地重分类为核心仓；上移止损或部分减仓后保持初始 $1R$ 分母恒定。 |
 | **第四阶段：盘后复盘与规则治理** | 单笔过程是否合规？多笔样本是否存在可复现的过程违背？如何编译为 `IF-THEN` 硬规则并控制规则膨胀？ | [post-trade-review-loop](/queries/post-trade-review-loop) · [repeat-mistake-detection-in-trading](/queries/repeat-mistake-detection-in-trading) · [trading-lessons-to-hard-rules](/queries/trading-lessons-to-hard-rules) · [minimal-executable-trading-system](/queries/minimal-executable-trading-system) | 先按过程合规性分流再统计净 R 分布；仅将跨独立样本重复出现的高代价机制编译为 `IF-THEN` 规则，定期修剪低阻断力的说明书式条文。 |
 
@@ -77,7 +77,7 @@ review_by: 2027-11-25
 | 连续亏损、疲劳分心或想补亏损仓位时，什么信号要求立即停手？ | [when-not-to-trade](/queries/when-not-to-trade) | 核对 10 类高危情境与四条硬熔断红线，阻断高换手摩擦损耗与回撤期赌博式翻本。 |
 | 市场波动但信号未完全确认，该继续等待还是立即行动？ | [inaction-vs-action-decision-framework](/queries/inaction-vs-action-decision-framework) | 区分条件化等待与错失焦虑（FOMO）；开仓默认等待确认，止损与到点再平衡禁止拖延。 |
 | 非常看好某个形态时，如何按风险预算算清最大可买股数或合约数？ | [position-sizing-method](/queries/position-sizing-method) | 用含点值与费用的单位风险 $d$ 核算批量上限 $N$，结合分数凯利边界防范参数估计误差与跳空风险。 |
-| 底仓已有浮盈想加码，或临近事件想分批止盈，怎样避免伪分批？ | [position-scaling-method](/queries/position-scaling-method) | 区分核心仓定期投入与进攻仓非递增顺势分层（Pyramiding），按当前总净值重算合并风险。 |
+| 底仓已有浮盈想加码，或临近事件想分批止盈，怎样避免伪分批？ | [position-scaling-method](/queries/position-scaling-method) | 区分核心仓定期投入与进攻仓非递增顺势分层（Pyramiding），进攻仓加码前按该仓当前净值重算合并风险。 |
 | 持仓陷入浮亏，如何判断是系统允许的正常波动还是推迟认错？ | [losing-position-review-method](/queries/losing-position-review-method) | 拆解初始买入逻辑与预设止损，防御损失区风险寻求与回本效应（Break-Even Effect）。 |
 | 持仓已有可观浮盈，如何平衡“过早卖飞”与“利润全部回吐”？ | [winning-position-risk-management](/queries/winning-position-risk-management) | 防御盈利区过早落袋与赌场钱效应摆动，用结构移动止损替代猜顶并维持初始 $1R$ 分母。 |
 | 单笔平仓后如何复盘，避免“赚了夸自己、亏了怪市场”的结果导向？ | [post-trade-review-loop](/queries/post-trade-review-loop) | 分离过程合规性与结果盈亏，按含零收益交易的净 R 倍数样本分布追踪期望值 $\widehat{E[R]}$。 |

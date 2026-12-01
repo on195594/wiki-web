@@ -141,7 +141,7 @@ First-person wording in checklists and questions is a reusable self-check script
 以下公式基于 [Van Tharp 固定比例风险与 R 倍数框架](https://vantharpinstitute.com/tools/position-sizing-calculator/)、[J. L. Kelly Jr. (1956) 信息率与对数增长率原始论文](https://www.princeton.edu/~wbialek/rome/refs/kelly_56.pdf)、[Edward O. Thorp (2006) 连续与分数凯利推导](https://gwern.net/doc/statistics/decision/2006-thorp.pdf)、[Grossman & Zhou (1993) 回撤约束投资组合定理](https://econpapers.repec.org/RePEc:bla:mathfi:v:3:y:1993:i:3:p:241-276) 及 [Busseti, Ryu & Boyd (2016) 风险约束凯利模型](https://arxiv.org/pdf/1603.06183) 整理，作为进攻仓的定量核算基准（核心仓按目标配置权重与再平衡带管理，不套用单笔止损公式）：
 
 1. **单笔风险预算（$1R$）与固定比例仓位公式**：
-   - 设账户总净值为 $E$，单笔计划风险比例为 $r$（由采用者自行设定，比例示例不是通用安全阈值），则单笔风险预算如下；这是计划金额，不是实际亏损保证上限，实际初始风险 $1R$ 须按最终成交数量另行记录：
+   - 按 [investment-risk-control-framework](/concepts/investment-risk-control-framework) 的参数定义，$E$ 只取隔离进攻仓的当前净值，剔除核心仓、目标资金和流动性安全垫，单笔计划风险比例为 $r$（由采用者自行设定，比例示例不是通用安全阈值），则单笔风险预算如下；这是计划金额，不是实际亏损保证上限，实际初始风险 $1R$ 须按最终成交数量另行记录：
      $$R_{\text{dollar}} = E \times r$$
    - 对线性计价工具，设入场价为 $P_{\text{entry}}$、预设止损价为 $P_{\text{stop}}$，每单位价格变动对应的账户币种金额为 $q$，每股/每份合约的预估往返费用与滑点为 $c$，最小交易批量为 $\ell$。每股或每份合约的计划风险金额为 $d = |P_{\text{entry}} - P_{\text{stop}}|q + c$，对应数量上限为：
      $$N = \ell\left\lfloor\frac{E \times r}{\ell d}\right\rfloor$$

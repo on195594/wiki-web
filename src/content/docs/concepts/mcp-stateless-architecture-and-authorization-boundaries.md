@@ -15,8 +15,10 @@ sources:
   - https://modelcontextprotocol.io/specification/2026-07-28
   - https://blog.modelcontextprotocol.io/posts/2026-07-28/
   - https://modelcontextprotocol.io/specification/2026-07-28/changelog
+  - https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning
   - https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
   - https://modelcontextprotocol.io/specification/2026-07-28/server/tools
+  - https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching
   - https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
   - https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices
   - https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation

@@ -133,13 +133,13 @@ First-person wording in checklists and questions is a reusable self-check script
 
 ### 正金字塔加仓（Pyramiding）与逆势摊平（Averaging Down）的风险机制对照
 
-结合 [Grossman & Zhou (1993) 回撤缓冲垫动态敞口定理](https://econpapers.repec.org/RePEc:bla:mathfi:v:3:y:1993:i:3:p:241-276)（风险敞口随净值超越回撤底线的缓冲垫 $W_t - \alpha M_t$ 同向缩放）、[Thorp (2006) 分数凯利方差约束](https://gwern.net/doc/statistics/decision/2006-thorp.pdf) 与 [Kaminski & Lo (2014) 动量序列止损有效域判据](https://www.smallake.kr/wp-content/uploads/2017/02/When_Do_Stop-Loss_Rules_Stop_Losses.pdf)，可将**“浮盈缓冲保护”**与**“非递增分层（Tapering Layers）”**作为顺势加仓的工程模板，而非所有策略的必要条件。行为经济学中的**赌场钱效应（House-Money Effect）**（Richard H. Thaler & Eric J. Johnson，1990，*Management Science*，[*Gambling with the House Money and Trying to Break Even*](https://business.columbia.edu/sites/default/files-efs/pubfiles/1154/thaler_and_johnson.pdf)）在真实金钱实验中证实前期获利会显著推高后续风险寻求倾向。**[推论]** 将底仓浮盈视为“免费赌资”而激进加码，是交易中必须排查的同类失真；原实验并未直接证明未实现浮盈一定导致加仓，但浮盈绝不是免费风险资本，是否加仓仍须通过 [investment-risk-control-framework](/concepts/investment-risk-control-framework) 从**当前账户总净值（而非初始买入成本）**计算的 `G_max / R_cluster / R_open` 合并风险门禁：
+结合 [Grossman & Zhou (1993) 回撤缓冲垫动态敞口定理](https://econpapers.repec.org/RePEc:bla:mathfi:v:3:y:1993:i:3:p:241-276)（风险敞口随净值超越回撤底线的缓冲垫 $W_t - \alpha M_t$ 同向缩放）、[Thorp (2006) 分数凯利方差约束](https://gwern.net/doc/statistics/decision/2006-thorp.pdf) 与 [Kaminski & Lo (2014) 动量序列止损有效域判据](https://www.smallake.kr/wp-content/uploads/2017/02/When_Do_Stop-Loss_Rules_Stop_Losses.pdf)，可将**“浮盈缓冲保护”**与**“非递增分层（Tapering Layers）”**作为顺势加仓的工程模板，而非所有策略的必要条件。行为经济学中的**赌场钱效应（House-Money Effect）**（Richard H. Thaler & Eric J. Johnson，1990，*Management Science*，[*Gambling with the House Money and Trying to Break Even*](https://business.columbia.edu/sites/default/files-efs/pubfiles/1154/thaler_and_johnson.pdf)）在真实金钱实验中证实前期获利会显著推高后续风险寻求倾向。**[推论]** 将底仓浮盈视为“免费赌资”而激进加码，是交易中必须排查的同类失真；原实验并未直接证明未实现浮盈一定导致加仓，但浮盈绝不是免费风险资本，加仓前须以**隔离进攻仓的当前净值 $E$** 为分母，按 [investment-risk-control-framework](/concepts/investment-risk-control-framework) 核算加仓后的总名义敞口率、同驱动簇风险率和合并在途风险率，分别对照 `G_max / R_cluster / R_open`：
 
 | 维度 | 顺势分层加仓模板（Pyramiding） | 无风险预算的逆势亏损补仓 |
 | :--- | :--- | :--- |
 | **触发前提** | 底仓已产生浮盈，且价格突破关键阻力或走出更高回调低点（符合预设信号，但不保证趋势持续） | 价格跌破预期或处于浮亏状态，仅因“比买入时更便宜”而追加资金 |
 | **单层规模不增** | 例如 `1 : 0.5 : 0.25` 严格递减，`50% / 25% / 25%` 则后两层等额；用非递增层规模限制高位新增暴露，但仍须核算合并风险 | 亏损后无上限地增加数量与风险；若按亏损倍投才属于典型 Martingale，摊低成本本身不等于倍投策略 |
-| **止损联动规则** | 仅在结构与可执行性允许时上移止损；按当前净值核算原仓与新增层的潜在回吐，不把账面浮盈或保本止损当作无风险“融资” | 放宽、下移或取消原止损，却不重新核算总预算 |
+| **止损联动规则** | 仅在结构与可执行性允许时上移止损；按进攻仓当前净值核算原仓与新增层的潜在回吐，不把账面浮盈或保本止损当作无风险“融资” | 放宽、下移或取消原止损，却不重新核算总预算 |
 | **组合风险轨迹** | 合并计划风险仍受原单笔预算与组合上限约束，总层数须预先设限；这些都是策略参数，不是通用安全保证 | 总数量与风险预算持续扩大，趋势延续和跳空可能造成重大回撤 |
 
 **[推论]** 不应事后以“趋势末端”裁定操作对错，也不应为了加仓强行把止损移入正常波动区。应在加仓前计算回调至计划止损及跳空压力下的合并损失；若无法满足风险预算，就缩小新增层或放弃加仓。
@@ -211,7 +211,7 @@ First-person wording in checklists and questions is a reusable self-check script
 ## Quick execution gate
 执行分批建仓或分批减仓前，逐项核对以下三条门禁：
 1. **方向与性质核验**：本次分批属于核心仓按计划分期配置/再平衡，还是进攻仓底仓验证后的顺势非递增分层？若头寸处于浮亏且属于进攻仓，一律按违规摊平阻断。
-2. **合并风险门禁**：是否已预先定义最大总层数、合并风险预算与剩余仓位退出方案，且按当前净值计入新增层后仍满足总名义敞口 `<= G_max`、同驱动簇风险 `<= R_cluster` 与合并在途总风险严格 `< R_open`？
+2. **合并风险门禁**：是否已预先定义最大总层数、合并风险预算与剩余仓位退出方案，且按进攻仓当前净值计入新增层后仍满足总名义敞口 `<= G_max`、同驱动簇风险 `<= R_cluster` 与合并在途总风险严格 `< R_open`？
 3. **去包装自检**：若剥离“分批管理”这一名称，该笔动作的实质是否退化为犹豫占位、逆势补仓或焦虑乱卖？命中任一退化情形则取消分批。
 
 ## Takeaway

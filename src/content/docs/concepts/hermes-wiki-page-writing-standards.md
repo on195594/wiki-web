@@ -152,7 +152,7 @@ AI Agent wiki 页面不是随手笔记，而是正式知识资产。
 ## Quality checklist
 落库前至少检查：
 - 文件名规范
-- frontmatter 完整（含 `description`，`aliases` 无自别名或标签冲突）
+- frontmatter 含 [Schema 必填字段](/schema#frontmatter)；若填写 `description`，用一句话说明页面用途；若填写 `aliases`，检查自别名与标签冲突
 - tags 来自 `SCHEMA.md`
 - 页面有 Summary
 - 至少有 2 个有效的裸写 `[[wikilinks]]`（正式页链接未用反引号包裹）
