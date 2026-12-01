@@ -1,7 +1,7 @@
 ---
 title: AI Agent Human Outcome Design Principle
 created: 2026-06-20
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -27,10 +27,11 @@ sources:
   - https://arxiv.org/html/2602.01532v2
   - https://arxiv.org/pdf/2605.30152
   - https://arxiv.org/html/2611.05731v1
+  - https://arxiv.org/html/2611.05870v1
+  - https://news.mit.edu/2026/new-model-helps-ai-and-humans-team-up-effectively-1130
 status: stable
-description: 用真实问题、可衡量结果和 Lee & See 三维信任边界约束 AI Agent 项目设计，结合 Horvitz
-  混合主动期望效用、任务边界中断成本与 2025–2026 主动式 Agent
-  基准校准打断门禁及并发隔离、上下文交接、端云脱敏、人类担责与主动打断效用五维裁决矩阵。
+description: 用真实问题和可衡量结果约束 AI Agent 项目设计，结合 Lee & See 三维信任、证据重叠与第二意见校准人机依赖，并以
+  Horvitz 混合主动期望效用、任务边界中断成本和 2025–2026 基准设计主动打断门禁与五维裁决矩阵。
 aliases:
   - human-outcome-first-ai-agent-design
   - ai-automation-human-needs
@@ -47,9 +48,13 @@ verified_at: 2026-11-02
 
 AI Agent 项目设计不能从“模型能做什么”开始，而应从“要改善哪个真实问题、哪个可衡量结果、哪类人类信任或行为边界”开始。否则系统可能技术上正确、demo 很漂亮，却在真实用户决策中不可用。
 
-Forbes 这篇创业公司 AI 落地文章 [forbes-ai-implementation-startup-founders-human-needs-2026-06-16](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/forbes-ai-implementation-startup-founders-human-needs-2026-06-16.md) 的价值不是介绍某个工具，而是提供了两个反面案例：Fund Expo 的融资路径推荐在表格上合理、但对创始人的现实生活和心理压力不可执行；Wobble 则明确把 AI 放在工程、研究和后台行政中，却不让 AI 直接承担心理健康回应，因为用户信任边界不允许。
+Forbes 这篇创业公司 AI 落地文章 [forbes-ai-implementation-startup-founders-human-needs-2026-06-16](https://github.com/on195594/wiki/blob/48b15d87fcbd0cb6cd41c242a2fcbfbcac0126ec/raw/articles/forbes-ai-implementation-startup-founders-human-needs-2026-06-16.md) 的价值不是介绍某个工具，而是提供了两个反面案例：Fund Expo 的融资路径推荐在表格上合理、但对创始人的现实生活和心理压力不可执行；Wobble 则明确把 AI 放在工程、研究和后台行政中，却不让 AI 直接承担心理健康回应，因为用户信任边界不允许。
 
 这页补充 [agentic-programming-system-engineering](/concepts/agentic-programming-system-engineering)、[typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 和 [agent-development-lifecycle](/concepts/agent-development-lifecycle)：那些页面主要约束 Agent 的系统工程、接口和生命周期；本页约束更前置的产品/工作流起点——不要把 AI 能力误当成用户价值。
+
+信任校准的一个实用判据：AI 与人得出相同结论时，先问它补了什么可核查、足以改变判断的证据；共享证据不重复计入。
+
+章节路由：`Core principle` · `Failure case 1: technically sound, emotionally unworkable` · `Failure case 2: full automation breaks trust too early` · `Human design gap and appropriate reliance calibration`（含证据重叠与第二意见）· `AI Agent mapping` · `主动式 Agent：什么时候值得打断用户？` · `AI Agent project design checklist` · `What not to overgeneralize` · `Relations`
 
 ## Core principle
 
@@ -105,6 +110,14 @@ Wobble 是心理健康支持服务。创始人 Jack Murphy 早期曾关闭一个
 - 输出看起来更快，但没有改善最终决策质量；
 - 自动化能力被当作卖点，而不是后台能力。
 
+### 人机判断中的证据重叠与信任校准
+
+**区分信息重叠与信任权重。** [Kong 等（2026，预印本 v1）](https://arxiv.org/html/2611.05870v1)将两件事分开：人与 AI 的判断在多大程度上依赖相同信息，以及人给 AI 建议多大的权重。忽略重叠会把同一证据重复计入；若双方只依据同一份材料，一致只能说明解读一致，不能算作对事实的独立验证。信任权重应随任务和 AI 实际补足的证据调整；新增证据若可核查且足以改变判断，不因由 AI 找到就一律打折。
+
+**证据边界。** 论文 [附录 K，表 2](https://arxiv.org/html/2611.05870v1#A11) 在 ChatBench 选择题数据上，只在人与 AI 答案不一致时用模拟规则选择答案。相较于参与者实际作答，按各模型全样本计，团队准确率对 GPT-4o 为 **+2.6 个百分点**（85.1% → 87.7%），对 Llama-3.1-8b 为 **−1.4 个百分点**。这是特定任务和模型的模拟结果，不是实际干预的观测收益，也不能外推为提高信任的通用收益。[MIT News（2026-11-30）](https://news.mit.edu/2026/new-model-helps-ai-and-humans-team-up-effectively-1130)是同一研究的导读，数字口径以论文为准。
+
+**[实践推论] 用第二意见补证据。** 在研究取证或 Agent 复核中，问「新增了哪条证据？排除了哪种解释？」两份只转述同一篇论文的报告，只算一个原始来源。这个判据用于评估第二意见的增量，不要求每次都找第二个 Agent；群体层面的相关错误见 [多智能体系统性失效模式](/concepts/multiagent-systemic-failure-modes)。
+
 ### `[推论]` 多智能体委派、上下文交接、人类信任与主动打断参数化裁决矩阵（`I_iso / M_ctx / T_tax / G_human / U_interrupt`）
 
 `[推论]` 为把本页的人类信任与注意力保护边界同 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)、[ai-task-delegation-patterns-from-local-cloud-hybrid-llms](/concepts/ai-task-delegation-patterns-from-local-cloud-hybrid-llms)、[ai-assumption-challenger-before-execution](/concepts/ai-assumption-challenger-before-execution) 及 [agentic-content-pipeline-design-patterns](/concepts/agentic-content-pipeline-design-patterns) 串成可核对的工程契约，在设计多 Agent 协作、端云混合委派、内容流水线或主动提醒时，可按以下五个参数化维度裁决（具体阈值按项目场景设定）：
@@ -137,7 +150,7 @@ Wobble 是心理健康支持服务。创始人 Jack Murphy 早期曾关闭一个
 
 ## 主动式 Agent：什么时候值得打断用户？
 
-LangChain 的 Sydney Runkle 在 [langchain-building-proactive-agents-2026-11-17](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/langchain-building-proactive-agents-2026-11-17.md)（2026-11-17）中区分了四种结果：该提醒时提醒、不该提醒时保持沉默、误扰、漏报。**事件真实不等于需要这个人现在处理。** [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology) 讨论如何检测真实变化和过滤噪声；这里关注检测之后，是否值得占用人的注意力。
+LangChain 的 Sydney Runkle 在 [langchain-building-proactive-agents-2026-11-17](https://github.com/on195594/wiki/blob/48b15d87fcbd0cb6cd41c242a2fcbfbcac0126ec/raw/articles/langchain-building-proactive-agents-2026-11-17.md)（2026-11-17）中区分了四种结果：该提醒时提醒、不该提醒时保持沉默、误扰、漏报。**事件真实不等于需要这个人现在处理。** [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology) 讨论如何检测真实变化和过滤噪声；这里关注检测之后，是否值得占用人的注意力。
 
 ### 混合主动决策与注意力打断的经典理论根基
 
@@ -161,7 +174,7 @@ LangChain 的 Sydney Runkle 在 [langchain-building-proactive-agents-2026-11-17]
 ### 工程落地原则
 
 - **[推论] 把触发、通知门控和外部执行权限三层解耦。** 新邮件、定时任务或状态变更可先经轻量规则或小模型门控（如 TGL / 双信号评分）筛选，而非每条事件都唤醒重型生成 Agent；要不要立即推送还是归入异步简报，按 `U_interrupt` 与子任务边界决定；能主动检查或起草绝不等于能发送邮件、修改日程，外部写动作仍遵循 [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows) 的阶段非对称授权边界。
-- **让用户在原有工作流里快速判断。** [langchain-building-proactive-agents-2026-11-17](https://github.com/on195594/wiki/blob/4bc44ec504bb13cd24d3d168b3ce1f757c820a53/raw/articles/langchain-building-proactive-agents-2026-11-17.md) 中，Robin 在 Slack 用一两句话说明重点，细节放在线程里；GTM Agent 则因在 Slack 处理积压的邮件草稿太慢，改用专门的审核界面。**[推论]** 首屏交代“发生了什么、为什么现在需要你、要你做什么”，证据按需展开。选现有渠道还是专用界面，取决于哪种做法更省审核与切换恢复时间，而不是统一采用某个渠道。反馈复用和记忆维护分别见 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules#反馈之前按可审阅性设计任务范围) 与 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)。
+- **让用户在原有工作流里快速判断。** [langchain-building-proactive-agents-2026-11-17](https://github.com/on195594/wiki/blob/48b15d87fcbd0cb6cd41c242a2fcbfbcac0126ec/raw/articles/langchain-building-proactive-agents-2026-11-17.md) 中，Robin 在 Slack 用一两句话说明重点，细节放在线程里；GTM Agent 则因在 Slack 处理积压的邮件草稿太慢，改用专门的审核界面。**[推论]** 首屏交代“发生了什么、为什么现在需要你、要你做什么”，证据按需展开。选现有渠道还是专用界面，取决于哪种做法更省审核与切换恢复时间，而不是统一采用某个渠道。反馈复用和记忆维护分别见 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules#反馈之前按可审阅性设计任务范围) 与 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)。
 - **[推论] 沉默也要双盲验收，并显式退役一次性提醒意图。** 用事先约定的“需要人工处理”标准抽样复核已通知与被静默过滤的事件（同步监控 False-Alarm 与 Miss Rate，参见 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)）；对已兑现的单次跟进意图立即标记退役，避免状态滞留造成二次误扰。推送量、点击率或礼貌采纳率只反映已推送子集，不能单独证明漏报少或未引发隐性压力代偿。
 
 证据边界：LangChain 文章是对两个内部 Agent 的实践叙述，未附通知效果或审阅耗时的受控对照，文中定时运行占比不作为行业基准；ProactiveBench、PRISM、TGL 与 Pro-Memory 的数值受各自合成/半真实事件集与奖励权重（$C_{\text{FA}}, C_{\text{FN}}$）约束，仅作门控架构设计证据，不直接据此调高现有生产自主度或变更调度配置。
@@ -187,5 +200,5 @@ LangChain 的 Sydney Runkle 在 [langchain-building-proactive-agents-2026-11-17]
 ## Relations
 
 - depends_on: [agentic-programming-system-engineering](/concepts/agentic-programming-system-engineering), [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries), [agent-development-lifecycle](/concepts/agent-development-lifecycle)
-- related: [agent-context-engineering](/concepts/agent-context-engineering), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation), [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework), [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology), [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows), [ai-task-delegation-patterns-from-local-cloud-hybrid-llms](/concepts/ai-task-delegation-patterns-from-local-cloud-hybrid-llms), [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules), [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops), [agentic-content-pipeline-design-patterns](/concepts/agentic-content-pipeline-design-patterns), [ai-assumption-challenger-before-execution](/concepts/ai-assumption-challenger-before-execution), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)
+- related: [agent-context-engineering](/concepts/agent-context-engineering), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation), [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework), [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology), [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows), [ai-task-delegation-patterns-from-local-cloud-hybrid-llms](/concepts/ai-task-delegation-patterns-from-local-cloud-hybrid-llms), [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules), [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops), [agentic-content-pipeline-design-patterns](/concepts/agentic-content-pipeline-design-patterns), [ai-assumption-challenger-before-execution](/concepts/ai-assumption-challenger-before-execution), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)
 
