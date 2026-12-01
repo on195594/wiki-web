@@ -1,7 +1,7 @@
 ---
 title: System Governance Operating Model
 created: 2026-04-21
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -15,8 +15,8 @@ sources:
   - concepts/hermes-memory-skills-wiki-boundaries.md
 status: stable
 description: 定义 LifeOS 和 AI Agent 系统治理中的层级边界、变更控制和长期维护模型。
-volatility: medium
-review_by: 2027-03-02
+volatility: low
+review_by: 2027-10-31
 aliases:
   - system-governance-model
   - lifeos-governance-model

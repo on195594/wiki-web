@@ -1,7 +1,7 @@
 ---
 title: 多智能体系统性失效模式
 created: 2026-08-17
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -25,7 +25,7 @@ sources:
   - https://arxiv.org/html/2609.14438v2
 status: stable
 volatility: medium
-review_by: 2027-03-02
+review_by: 2027-02-21
 description: 从行为低方差、LLM 同错一致率与共识的验证边界、分歧路由、资源共谋、目标冲突升级及跨代理安全传播理解多智能体群体的系统性失败。
 aliases:
   - multiagent-systemic-failures
@@ -120,7 +120,7 @@ Mert Cemri 等（2025，UC Berkeley，*Why Do Multi-Agent LLM Systems Fail?*，[
 
 ## 证据边界
 
-- 来源是 Anthropic Frontier Red Team 的一手研究文章 [anthropic-multiagent-systemic-failures-2026-08-13](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/anthropic-multiagent-systemic-failures-2026-08-13.md)，但实验、提示、沙箱和模型选择均由 Anthropic 控制。
+- 来源是 Anthropic Frontier Red Team 的一手研究文章 [anthropic-multiagent-systemic-failures-2026-08-13](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/anthropic-multiagent-systemic-failures-2026-08-13.md)，但实验、提示、沙箱和模型选择均由 Anthropic 控制。
 - 文中的模型版本、Token、Agent 数量、轮询频率和样本数是实验条件或观察值，不是 AI Agent 默认阈值。
 - 部分模型是未发布或预览版本，结果尚不能外推到所有厂商、所有任务和真实生产环境。
 - 文章展示了风险模式和早期协调证据，但没有证明某一种论坛、声誉、层级或仲裁设计可以普遍解决问题。

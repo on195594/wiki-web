@@ -1,7 +1,7 @@
 ---
 title: Agent Security Architecture and Prompt Injection Defense
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -58,6 +58,8 @@ aliases:
 AI Agent 的核心安全脆弱性在于架构允许**同一推理上下文同时读取不可信外部内容并选择特权动作**。提示注入与工具劫持无法仅靠系统提示词、指令微调或前置分类器根治，必须把关键安全不变量外移至确定性控制流隔离、数据流污点追踪与逐次参数授权。
 
 本页作为对抗性安全主维护页，串联 [agent-skill-provider-governance-boundary](/concepts/agent-skill-provider-governance-boundary)（PoLA 与 `ScopeGate` 困惑副手拦截）、[typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)（类型化契约与 Code Mode 能力绑定）、[agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation)（`ASI05` 执行沙箱与浏览器 HTTP 语义沙箱）、[agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)（部署前注入探针）及 [agent-memory-reflection-planning-pipeline](/concepts/agent-memory-reflection-planning-pipeline) / [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)（持久记忆边界）。
+
+章节路由：`1. 威胁模型：OWASP Agentic Top 10 与“致命三角”` · `2. 为何模型层与检测层防御不足` · `3. 确定性架构防御：控制流/数据流隔离与六类模式` · `4. MCP 工具供应链与持久记忆投毒边界` · `5. [推论] 生产安全评估与五维安全架构裁决矩阵（E_tri / M_mono / I_iso / S_gui / I_taint）` · `证据边界与不推广事项` · `Relations`
 
 ## 1. 威胁模型：OWASP Agentic Top 10 与“致命三角”
 

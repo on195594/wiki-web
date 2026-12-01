@@ -1,7 +1,7 @@
 ---
 title: OKF Concepts for AI Agent Wiki Governance Assessment
 created: 2026-06-18
-updated: 2026-11-30
+updated: 2026-12-01
 type: query
 tags:
   - agent
@@ -81,7 +81,7 @@ OKF 对 AI Agent wiki 有用，但只应作为机器可读治理增强参考，�
 
 ### OKF v0.3 演进与本地治理吸收（2026-11）
 
-2026-11-19 发布的 [OKF v0.3](https://cloud.google.com/blog/products/data-analytics/introducing-okf-v0-3)（规范已迁至独立跨组织仓库 [open-knowledge-format/open-knowledge-format](https://github.com/open-knowledge-format/open-knowledge-format)，参见 [OKF 注释规范](https://okf.md/spec/)）保持“`type` 为概念唯一必填字段”的极简互操作面，同时明确了若干对本知识库有直接参考价值的治理边界：
+2026-11-18 定版迁仓（参见 [OKF 注释规范](https://okf.md/spec/)，独立跨组织仓库为 [open-knowledge-format/open-knowledge-format](https://github.com/open-knowledge-format/open-knowledge-format)）、2026-11-19 由 Google Cloud 官方博客发文的 [OKF v0.3](https://cloud.google.com/blog/products/data-analytics/introducing-okf-v0-3) 保持“`type` 为概念唯一必填字段”的极简互操作面，同时明确了若干对本知识库有直接参考价值的治理边界：
 
 - **YAML 1.2 严格可解析与非概念文件共存**：v0.3 要求所有 frontmatter 块符合 YAML 1.2 映射规则，无 `type` 的文档（如 `SCHEMA.md`、`README.md`）由消费者自动跳过共存。本地约定适用于正式页，不追溯历史 `raw/` 快照。正式页中含 `?` 查询参数或 `#` 锚点的 `sources` 采用多行 YAML 块序列、标题避免外层双引号包裹，保证标准 YAML 1.2 解析器与本地脚本输出一致。
 - **当前核验事件（Current-only verification）**：缺省 `generated` 时，所有有效核验事件均计入当前信任层级；有 `generated` 时，仅计入 `verified[].at >= generated.at` 的事件。实质内容变更推进 `generated.at` 后，早于它的签字仅作历史记录；排版或链接修复不推进该时间。只有当前有效的 `human:` 核验能赋予 `human-reviewed`，`team:` 核验不能。本库不计算这一层级：普通编辑只改 `updated`，局部核验用 `[!volatile]` 或正文说明，不刷新整页 `verified_at`。
@@ -100,7 +100,7 @@ OKF 对 AI Agent wiki 有用，但只应作为机器可读治理增强参考，�
 
 ## 企业规模化实现证据：Google Cloud Knowledge Catalog
 
-Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-26](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 表明，OKF bundle 可以在不改变其 Markdown/YAML 交付形态的前提下映射到企业 Catalog，但这是供应商特定的规模化方案，不改变 AI Agent 当前的本地架构裁决。
+Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-26](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 表明，OKF bundle 可以在不改变其 Markdown/YAML 交付形态的前提下映射到企业 Catalog，但这是供应商特定的规模化方案，不改变 AI Agent 当前的本地架构裁决。
 
 ### 来源中的实现事实
 
@@ -143,7 +143,7 @@ Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-2
 
 ## Pilot scope and current rollout status
 
-知识对象增强最早在首批 5 个治理核心页完成试点（[Human and AI Agent Shared Knowledge Architecture](/concepts/hermes-knowledge-architecture)、[Wiki Ingestion Workflow](/concepts/wiki-ingestion-workflow)、[Wiki Page Writing Standards](/concepts/hermes-wiki-page-writing-standards)、[Wiki Lint and Health Check Standards](/concepts/hermes-wiki-lint-and-health-check-standards)、[AI Agent Memory Skills Wiki Boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）。经日常任务触达下的渐进维护，截至 2026-11-25，`_meta/catalog.json` 收录的全部 **138 篇正式页**已覆盖一句话 `description`、受控 `aliases`、`volatility` 与仅指向正式页的 `## Relations`。
+知识对象增强最早在首批 5 个治理核心页完成试点（[Human and AI Agent Shared Knowledge Architecture](/concepts/hermes-knowledge-architecture)、[Wiki Ingestion Workflow](/concepts/wiki-ingestion-workflow)、[Wiki Page Writing Standards](/concepts/hermes-wiki-page-writing-standards)、[Wiki Lint and Health Check Standards](/concepts/hermes-wiki-lint-and-health-check-standards)、[AI Agent Memory Skills Wiki Boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）。经日常任务触达下的渐进维护，截至 2026-12-01，`_meta/catalog.json` 收录的全部 **139 篇正式页**已覆盖一句话 `description`、受控 `aliases`、`volatility` 与仅指向正式页的 `## Relations`。
 
 后续维护继续遵循按需最小补丁原则：新建或触达页面时保持 YAML 1.2 兼容写法、简洁路由 `description` 与正式页关系边界，不为追求原生 OKF 字段外观而启动破坏性格式迁移。每次修改后同步 catalog、运行门禁并更新 `log`；结构元数据齐备不代表页面事实已获全面核验。
 

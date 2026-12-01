@@ -1,7 +1,7 @@
 ---
 title: Position Sizing by Risk Budget
 created: 2026-04-17
-updated: 2026-11-29
+updated: 2026-12-01
 type: query
 tags:
   - investment
@@ -156,7 +156,7 @@ First-person wording in checklists and questions is a reusable self-check script
    - **分数凯利（$f = c f^*, 0 < c < 2$）的精确前提与过量下注惩罚**：令实际仓位为全凯利的 $c$ 倍，在连续扩散近似下：（a）保留的**超额**对数增长率比例恒为 $\frac{g_{\infty}(cf^*) - r_f}{g_{\infty}(f^*) - r_f} = c(2 - c)$；（b）组合对数收益方差比例恒降为 $c^2$；（c）在 $r_f = 0$（或等价地对按无风险利率贴现后的相对财富 $\tilde{V}(t) \equiv V(t)e^{-r_f t}$ 而言，见 Thorp 2006 式 7.7–7.13）条件下，未来任意时刻跌破**固定初始本金 $V_0$** 的比例 $x \in (0, 1)$ 的概率为 $\Pr\!\left[\inf_{t \ge 0} \frac{\tilde{V}(t)}{V_0} \le x\right] = x^{\frac{2}{c} - 1}$（若 $r_f > 0$ 且考察名义财富 $V(t)/V_0$，式 7.8 给出指数增大为 $\frac{2}{c} - 1 + \frac{2 r_f s^2}{c^2(m - r_f)^2}$；注意 $V_0$ 为固定起算本金而非无限期滚动历史峰值 $M_t$）。据此，在零利率或相对无风险资产基准下，全凯利（$c = 1$）跌破初始本金一半（$x = 0.5$）的概率高达 `50%`；**半凯利（Half-Kelly，$c = 0.5$）仅承担 `25%` 的方差、保留 `75%` 的最优超额增长率，并将相对初始本金腰斩的概率压低至 `12.5%`**；一旦高估真实漂移率导致实际下注超过两倍凯利（$c > 2$），渐近**超额**对数增长率 $g_{\infty}(cf^*) - r_f$ 将严格转负（跑输无风险资产，若继续越过总增长零根 $f_+ > 2f^*$ 则名义本金渐近归零）。
    - **滚动峰值回撤约束与凸优化扩展**：针对路径上从任意滚动历史最高净值 $M_t = \sup_{u \le t} W_u$ 计算的最大回撤约束，[Grossman & Zhou (1993)](https://econpapers.repec.org/RePEc:bla:mathfi:v:3:y:1993:i:3:p:241-276) 证明在财富不得跌破 $\alpha M_t$（最大允许回撤 $1-\alpha$）条件下，最优风险敞口与当前回撤缓冲垫 $W_t - \alpha M_t$ 成正比；[Busseti, Ryu & Boyd (2016)](https://arxiv.org/pdf/1603.06183) 进一步将风险厌恶参数 $\lambda > 0$ 引入凸约束 $\mathbb{E}[(r^T b)^{-\lambda}] \le 1$（Risk-Constrained Kelly；在连续扩散极限下对应 $\lambda = \frac{2}{c} - 1$ 的回撤风险厌恶），在离散分布、肥尾与参数估计不确定性下显式控制回撤风险。真实交易存在样本外漂移衰减与非高斯跳空，对样本不足或主观裁量交易不套用凯利公式放大仓位。
 4. **公式适用限制（名义敞口上限 `G_max`、同驱动簇上限 `R_cluster` 与跳空风险）**：
-   - 固定比例公式假设价格在触及 $P_{\text{stop}}$ 时能按计划成交；若设置极窄初始止损（$|P_{\text{entry}} - P_{\text{stop}}|$ 很小），公式会推算出极大的名义股数 $N$，一旦遭遇财报、宏观事件或流动性枯竭引发的隔夜跳空缺口（Gap Risk），实际亏损将远超 $1R$。因此按 [investment-risk-control-framework](/concepts/investment-risk-control-framework) 的强类型契约，最终仓位须同时满足组合总名义敞口上限 `G_max`、所属共同驱动簇在途风险上限 `R_cluster` 与组合总在途风险上限 `R_open`。
+   - 固定比例公式假设价格在触及 $P_{\text{stop}}$ 时能按计划成交；若设置极窄初始止损（$|P_{\text{entry}} - P_{\text{stop}}|$ 很小），公式会推算出极大的名义股数 $N$，一旦遭遇财报、宏观事件或流动性枯竭引发的隔夜跳空缺口（Gap Risk），实际亏损将远超 $1R$。因此按 [investment-risk-control-framework](/concepts/investment-risk-control-framework) 的强类型契约，计入本笔后最终仓位须同时满足组合总名义敞口 `<= G_max`、所属各共同驱动簇在途风险 `<= R_cluster`，且组合合并在途总风险严格 `< R_open`。
 
 ## Step 6: when to deliberately size smaller
 以下情况，更应该主动缩小仓位：

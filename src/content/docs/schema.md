@@ -265,7 +265,7 @@ Rules:
 - `raw/papers/`：论文、PDF 提取内容
 - `raw/transcripts/`：会议记录、视频/语音转写
 - `raw/assets/`：图片、截图、附件
-- `entities/`：人、组织、产品、项目、模型
+- `entities/`：确需跨源综合且公网无法直接检索替代的实体对象（公网可直接检索的产品、框架或 CLI 官方文档直接查核上游源，不在库内重复维护镜像）
 - `concepts/`：概念、架构、方法论、机制
 - `comparisons/`：横向对比
 - `queries/`：值得沉淀的问题与答案；计划、验收和 closeout 类内容不进入正式页（见下节）

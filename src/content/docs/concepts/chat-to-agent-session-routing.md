@@ -1,7 +1,7 @@
 ---
 title: Chat to Agent Session Routing
 created: 2026-10-08
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -22,8 +22,8 @@ aliases:
   - chat-to-agent-routing
   - 聊天到Agent会话路由
   - 消息通道容器键隔离
-volatility: medium
-review_by: 2027-03-02
+volatility: low
+review_by: 2027-10-24
 verified_at: 2026-11-02
 ---
 

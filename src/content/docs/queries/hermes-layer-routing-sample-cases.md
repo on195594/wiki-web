@@ -1,7 +1,7 @@
 ---
 title: AI Agent Layer Routing Sample Cases
 created: 2026-04-17
-updated: 2026-11-29
+updated: 2026-12-01
 type: query
 tags:
   - agent
@@ -25,7 +25,7 @@ aliases:
   - Agent层间路由典型样例
   - 五层职责归类校准示例
 volatility: medium
-review_by: 2027-03-02
+review_by: 2027-02-28
 verified_at: 2026-11-02
 ---
 

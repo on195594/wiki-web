@@ -1,7 +1,7 @@
 ---
 title: Wiki Index
 created: 2026-04-16
-updated: 2026-11-30
+updated: 2026-12-01
 type: meta
 status: current
 description: 面向人类与 AI Agent 的公开长期知识库入口，覆盖智能体架构、上下文工程、评测验证、安全治理、软件工程法则与投资/LifeOS
@@ -13,7 +13,7 @@ description: 面向人类与 AI Agent 的公开长期知识库入口，覆盖智
 > 可跨用户、跨项目复用的公开知识目录。
 > 这里记录正式知识页面，不记录个人运行状态、私有会话或任务台账。
 > 使用知识前按 [AI Agent Retrieval Priority and Answer Path](/concepts/hermes-retrieval-priority-and-answer-path) 执行 Freshness Gate；摄取分类见 [Wiki Ingestion Workflow](/concepts/wiki-ingestion-workflow)。
-> Last updated: 2026-11-30
+> Last updated: 2026-12-01
 
 ## 按任务进入
 
@@ -46,7 +46,7 @@ description: 面向人类与 AI Agent 的公开长期知识库入口，覆盖智
 
 ## 浏览主题目录
 
-[产品与工具](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#entities) · [概念与方法](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#concepts) · [维护与接入](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#operations) · [对比分析](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#comparisons) · [问题与决策](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#queries)
+[概念与方法](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#concepts) · [维护与接入](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#operations) · [对比分析](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#comparisons) · [问题与决策](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#queries)（公网产品与框架文档直接查核官方源，不在库内维护镜像，见[实体边界说明](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#entities)）
 
 完整页面清单与摘要集中在[主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md)维护；新增或更新页面时同步对应条目，任务入口变化时再更新本页。Agent 可先筛选 `_meta/catalog.json`，再读取少量正文。
 

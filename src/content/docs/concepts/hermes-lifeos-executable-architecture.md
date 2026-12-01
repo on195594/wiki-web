@@ -1,7 +1,7 @@
 ---
 title: AI Agent LifeOS Executable Architecture
 created: 2026-04-21
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -27,7 +27,7 @@ aliases:
   - LifeOS可执行参考架构
   - 快慢时间尺度解耦架构
 volatility: medium
-review_by: 2027-03-02
+review_by: 2027-02-28
 verified_at: 2026-11-02
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Wiki Ingestion Workflow
 created: 2026-04-16
-updated: 2026-11-30
+updated: 2026-12-01
 type: concept
 tags:
   - knowledge-base
@@ -34,13 +34,13 @@ verified_at: 2026-11-02
 
 # Wiki Ingestion Workflow
 
-## Goal
-把适合公开的链接、文档、视频摘要等外部信息，稳定转化为可跨用户复用的长期知识。
-
 ## Summary
 这页定义人类与受授权的 AI Agent 把外部材料编译进公开 wiki 的共享入库路径：先判断是否适合公开并核对再发布依据，再按许可保存 raw 或仅保留来源链接，按五类变更（`NEW / CONFIRM / UPDATE / CONFLICT / SUPERSEDE`）与四项反失真边界（单源未披露 vs 跨源确认缺失、非同口径定量指标隔离、人类正式决策优先于模型推论、关键限定词有界保留）更新正式页面，并同步主题目录、受影响的任务入口与 [log.md](https://github.com/on195594/wiki/blob/main/log.md)。
 
 章节路由：`Goal` · `Standard flow` · `来源变化、候选发现与实体消歧（Fellegi–Sunter 记录链接模型）` · `五种分类与最小补丁（AGM 信念修正与次协调冲突保留）` · `抽取与合并的四项反失真边界（缺失定级、口径隔离与证据层级）` · `Filing rules` · `Quality bar` · `Anti-patterns` · `Review trigger` · `Relations`
+
+## Goal
+把适合公开的链接、文档、视频摘要等外部信息，稳定转化为可跨用户复用的长期知识。
 
 ## Standard flow
 1. 先过公开边界
@@ -69,7 +69,7 @@ verified_at: 2026-11-02
 
 ## 来源变化、候选发现与实体消歧（Fellegi–Sunter 记录链接模型）
 
-摄取新材料时，最大的结构性风险是在未加载现有知识库目录的情况下盲目新建页面——[towardsdatascience-persistent-knowledge-layer-2026-08-16](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/towardsdatascience-persistent-knowledge-layer-2026-08-16.md) 的实测表明，若抽取模型看不见现有 Wiki 概念与 `aliases`，仅靠字面名称处理 21 份文档就会产生 `149` 个概念节点（相比 19 个规范概念出现 `~7.8x` 碎片化膨胀）。
+摄取新材料时，最大的结构性风险是在未加载现有知识库目录的情况下盲目新建页面——[towardsdatascience-persistent-knowledge-layer-2026-08-16](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/towardsdatascience-persistent-knowledge-layer-2026-08-16.md) 的实测表明，若抽取模型看不见现有 Wiki 概念与 `aliases`，仅靠字面名称处理 21 份文档就会产生 `149` 个概念节点（相比 19 个规范概念出现 `~7.8x` 碎片化膨胀）。
 
 可借 Ivan P. Fellegi 与 Alan B. Sunter（1969，*Journal of the American Statistical Association* 64(328): 1183–1210，[*A Theory for Record Linkage* PDF](https://www.cs.cornell.edu/~shmat/courses/cs6434/fellegi-sunter.pdf)）提出的**三区段概率记录链接准则（Three-Zone Record Linkage）**理解“匹配 / 待复核 / 非匹配”的区别。其理论使用似然比 $W(\gamma) = \log_2 \frac{P(\gamma \mid \text{Match})}{P(\gamma \mid \text{Unmatched})}$ 与阈值划区；**本仓库没有估计这些概率或校准阈值**，下面只是 `[推论]` 确定性依赖发现与启发式候选复核，不能把名称命中直接宣称为高概率实体匹配：
 1. **精确依赖与名称命中发现**：已被引用来源需重审时，在仓库根运行 `python3 _meta/scripts/wiki_reverse_lookup.py --root "$WIKI_ROOT" --source <精确来源字符串>` 列出全部直接依赖正式页；或新概念精确命中现有页面的 `slug / title / aliases`，先定位为候选 owner，再核对实体身份、claim、范围与时间；同名或别名命中不自动授权合并。只有精确 `sources` 边证明直接来源依赖。`WIKI_ROOT` 是调用者选择的仓库根；raw 快照不可覆盖，新快照保留新路径，旧来源路径只用于反查依赖。
@@ -96,7 +96,7 @@ verified_at: 2026-11-02
 
 ## 抽取与合并的四项反失真边界（缺失定级、口径隔离与证据层级）
 
-参照 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md)、[managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki) 与 Anthropic [`knowledge-wiki` 抽取、消解及整理规程](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb)（[`analyzer_system.md`](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/analyzer_system.md)、[`organizer_system.md`](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/organizer_system.md)），编译正式页时须执行以下四条反失真约束：
+参照 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md)、[managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki) 与 Anthropic [`knowledge-wiki` 抽取、消解及整理规程](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb)（[`analyzer_system.md`](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/analyzer_system.md)、[`organizer_system.md`](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/organizer_system.md)），编译正式页时须执行以下四条反失真约束：
 
 1. **局部未见与跨源确认缺失双态分离（Local Absence vs. Confirmed Gap）**：将“缺失”视为待证假设。单篇材料未提及某事实、条款或风险时，仅可记为**“该来源未披露”**，严禁外推为全局不存在结论；只有交叉核查相关正式页、`raw/` 与当前可用权威源后仍无法闭合关键缺口，才在正文适用边界处标为**跨源确认缺失**，并明确点名闭合该缺口所需补充的一手材料类型（如完整会计附注、协议修订原件或原始评测归档），不在公共工作树铺设按源拆分的临时问题清单文件。
 2. **非同口径定量指标隔离（Non-Comparable Basis Isolation）**：当多个来源给出同名但计算口径、样本分母或统计准则不同的数值（例如财报法定会计口径 vs. 信贷协议/卖方非标调整口径，或不同过滤子集上的评测得分，见 [free-cash-flow-and-valuation-basis](/concepts/company-analysis/free-cash-flow-and-valuation-basis)、[cyclical-earnings-normalization](/concepts/company-analysis/cyclical-earnings-normalization) 与 [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary)），必须各自附带 `口径定义/分母 | 期间 | 来源` 并列记录且声明不可直接比较；**口径差异不属于同范围真值冲突，严禁取均值、折算拼接或按 `CONFLICT` 强行择一覆盖**。
@@ -106,8 +106,8 @@ verified_at: 2026-11-02
 ## Filing rules
 - 值得长期复用的问答，归档到 `queries/`
 - 横向分析放到 `comparisons/`
-- 方法论与架构放到 `concepts/`
-- 具体项目、模型、组织、产品放到 `entities/`
+- 方法论与架构放到 `concepts/`（涉及具体工具时仅沉淀可迁移工作流模式，不镜像高频变动的 CLI/API 参数表）
+- `entities/` 保留给确需跨源综合且公网无法直接检索替代的实体对象；纯公网可直接查核的产品、框架或官方文档不在库内重复新建或维护实体镜像（见 `SCHEMA.md` 与 [主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#entities)）
 
 ## Quality bar
 满足以下至少一项才进入正式知识层：

@@ -1,7 +1,7 @@
 ---
 title: MCP 无状态架构与授权安全边界
 created: 2026-11-25
-updated: 2026-11-30
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -54,7 +54,9 @@ aliases:
 核心架构结论：
 - **从有状态会话转向逐请求无状态执行**：[MCP 2026-07-28 正式规范](https://modelcontextprotocol.io/specification/2026-07-28)（及[官方发布说明](https://blog.modelcontextprotocol.io/posts/2026-07-28/)）移除了 `initialize` 握手、`Mcp-Session-Id` 会话头与 SSE `Last-Event-ID` 断点续传，将 [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) 收敛为仅接受 `POST` 的无状态请求流，新增必选探测端点 `server/discover` 与边缘路由校验头。
 - **反向交互解耦与客户端重原语弃用**：服务端发起的二次确认由基于标准请求—响应周期的 **MRTR（Multi-Round Tool Execution，`InputRequiredResult`）** 替代，正式弃用 `Sampling`、`Roots` 与 `Logging`（[SEP-2577](https://modelcontextprotocol.io/seps/2577-deprecate-roots-sampling-and-logging)），并将长程异步任务拆分至独立扩展 [io.modelcontextprotocol/tasks（SEP-2663）](https://modelcontextprotocol.io/seps/2663-tasks-extension)。
-- **零信任注解与 OAuth 2.1 强制边界**：来自未验证服务端的 `ToolAnnotations` 一律视为不可信提示并采取悲观默认值；远程多租户接入以 OAuth 2.1 + PKCE `S256` + [RFC 9728 PRM / RFC 8707 受众绑定 / RFC 9207 `iss` 校验 / CIMD](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) 为硬基线（弃用 DCR `RFC 7591`），严禁将客户端令牌直接透传给下游 API，且跨步工具状态句柄必须与已鉴权用户主体密码学绑定。
+- **零信任注解与 OAuth 2.1 强制边界**：来自未验证服务端的 `ToolAnnotations` 一律视为不可信提示并采取悲观默认值；远程多租户接入以 OAuth 2.1 + PKCE `S256` + [RFC 9728 PRM / RFC 8707 受众绑定 / 条件化 RFC 9207 `iss` 校验 / CIMD](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) 为硬基线（弃用 DCR `RFC 7591`，仅保留 `MAY` 向后兼容），严禁将客户端令牌直接透传给下游 API，且跨步工具状态句柄必须与已鉴权用户主体密码学绑定。
+
+章节路由：`1. 从有状态握手到逐请求无状态架构（2025-11-25 vs. 2026-07-28）` · `2. 反向交互、敏感输入隔离与不可信工具注解边界` · `3. OAuth 2.1 规范化鉴权、令牌防透传与状态句柄绑定` · `4. [推论] MCP 接入与网关安全门禁清单` · `Anti-patterns` · `证据边界与不推广事项` · `Relations`
 
 ## 1. 从有状态握手到逐请求无状态架构（2025-11-25 vs. 2026-07-28）
 
@@ -97,8 +99,8 @@ aliases:
 针对远程 HTTP MCP Server，[MCP Authorization 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) 以 OAuth 2.1 为基础收紧了发现、注册与令牌绑定闭环：
 
 1. **受保护资源元数据发现（RFC 9728 PRM）**：未认证请求收到 `401 Unauthorized` 与 `WWW-Authenticate` 头后，若质询含 `resource_metadata`，客户端读取该参数指定的 URL；否则按资源 URI 进行 RFC 9728 well-known 发现。从资源元数据读取归属授权服务器（AS）列表；再经 RFC 8414 或 OpenID Connect Discovery 读取 AS 元数据。
-2. **弃用动态客户端注册（DCR），转向客户端 ID 元数据文档（CIMD）**：由于传统 `RFC 7591` DCR 在开放生态中易导致垃圾客户端注册洪泛、孤儿凭据堆积与预注册门槛冲突，规范**正式弃用 DCR**，推荐以 HTTPS URL 形式的客户端元数据文档直接作为 `client_id`（CIMD），实现零预协商的去中心化客户端身份核验。
-3. **PKCE `S256`、RFC 8707 受众绑定与 RFC 9207 防混淆**：所有授权码流程必须强制启用 PKCE（`code_challenge_method=S256`）；客户端在授权与换票请求中必须通过 RFC 8707 `resource` 参数显式绑定目标 MCP Server 的规范 URI，服务端逐请求严格校验访问令牌的 `aud`（Audience）声明仅指向自身；同时强制执行 RFC 9207 授权响应 `iss` 参数校验，阻断多授权服务器环境下的令牌混淆攻击（Mix-Up Attack）。
+2. **弃用动态客户端注册（DCR），转向客户端 ID 元数据文档（CIMD）**：由于传统 `RFC 7591` DCR 在开放生态中易导致垃圾客户端注册洪泛、孤儿凭据堆积与预注册门槛冲突，规范**正式弃用 DCR**（仅以 `MAY` 级别保留供存量部署向后兼容），推荐以 HTTPS URL 形式的客户端元数据文档直接作为 `client_id`（CIMD），实现零预协商的去中心化客户端身份核验。
+3. **PKCE `S256`、RFC 8707 受众绑定与条件化 RFC 9207 防混淆**：所有授权码流程必须强制启用 PKCE（`code_challenge_method=S256`）；客户端在授权与换票请求中必须通过 RFC 8707 `resource` 参数显式绑定目标 MCP Server 的规范 URI，服务端逐请求严格校验访问令牌的 `aud`（Audience）声明仅指向自身；同时引入条件化 RFC 9207 授权响应 `iss` 参数校验——`2026-07-28` 规范中授权服务器返回 `iss` 为 `SHOULD`（预计后续版本升为 `MUST`），当 AS 元数据 `authorization_response_iss_parameter_supported` 为 `true` 或响应实际携带 `iss` 时客户端必须严格比对并拒绝失配响应，仅在元数据为 `false`/缺省且响应未带 `iss` 时允许 `Proceed` 放行，以兼顾平滑迁移并阻断多授权服务器环境下的令牌混淆攻击（Mix-Up Attack）。
 
 ### 3.2 严禁令牌透传（No Token Passthrough）与跨步状态句柄绑定
 
@@ -114,7 +116,7 @@ aliases:
 | 门禁参数 | 核验问题 | 最小工程通过条件 | 阻断或降级动作 |
 | :--- | :--- | :--- | :--- |
 | **`V_proto`**<br>传输与路由头一致性 | 网关与服务端是否对齐无状态传输与头部校验？ | 优先支持 `2026-07-28` 单 `POST` 模式与 `server/discover`；网关核对 `Mcp-Method`；仅对上述三个具名方法要求并核对 `Mcp-Name`。不得跨授权上下文复用 `cacheScope: "private"` 的响应 | 头与正文失配立即按 `-32020` 拦截；旧版 `2025-11-25` 服务纳入独立有状态连接池隔离 |
-| **`A_aud`**<br>受众绑定与防透传 | 访问令牌是否专属于当前 MCP Server 且未透传？ | 强制 PKCE `S256`、RFC 8707 `aud` 精确匹配当前 Server URI 与 RFC 9207 `iss` 校验；下游调用采用代理层独立凭据或换票 | 发现缺失 `aud` 校验或直接转发上游 Bearer 令牌的服务端，禁止进入多租户生产环境 |
+| **`A_aud`**<br>受众绑定与防透传 | 访问令牌是否专属于当前 MCP Server 且未透传？ | 强制 PKCE `S256`、RFC 8707 `aud` 精确匹配当前 Server URI，并执行条件化（或多 AS 场景内控强制）RFC 9207 `iss` 校验；下游调用采用代理层独立凭据或换票 | 发现缺失 `aud` 校验或直接转发上游 Bearer 令牌的服务端，禁止进入多租户生产环境 |
 | **`H_bind`**<br>跨步句柄主体隔离 | 分页、MRTR 或异步任务句柄能否被跨用户冒用？ | 所有跨请求句柄采用高熵随机值并与已鉴权 `sub / user_id` 强绑定；禁止暴露全局 `tasks/list` 枚举接口 | 未绑定主体的裸自增 ID 或可预测游标一律拒绝上线 |
 | **`T_trust`**<br>元数据冻结与参数门禁 | 工具描述、注解与高危调用参数是否经过独立校验？ | 锁定已审工具 Schema 指纹防 Rug Pull；未验证源忽略 `readOnlyHint: true` 豁免；高危写操作叠加 `ScopeGate` 带外参数值白名单 | Schema 哈希漂移或 Form Mode 索取凭据时立即熔断该 Server 并告警 |
 

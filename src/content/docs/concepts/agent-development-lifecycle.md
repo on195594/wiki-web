@@ -1,7 +1,7 @@
 ---
 title: Agent Development Lifecycle
 created: 2026-05-11
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -30,7 +30,7 @@ aliases:
   - Agent开发生命周期
   - 智能体工程生命周期
 volatility: medium
-review_by: 2027-03-02
+review_by: 2027-01-17
 verified_at: 2026-11-02
 ---
 
@@ -44,7 +44,7 @@ Agent 工程化的核心不是让模型一次跑通，而是建立 `Build → Te
 核心原则：可靠 agent 不是一次性 demo，而是一个可循环改进的工程系统：先构建明确边界，再用 eval 和场景测试验证，受控部署到可恢复运行时，用 trace 和反馈监控真实行为，并由治理层管理成本、权限、上下文和资产复用。
 
 ## Source anchor
-本页最初来自 LangChain 文章 [langchain-agent-development-lifecycle-2026-05-09](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/langchain-agent-development-lifecycle-2026-05-09.md)，后续由回归测试 [machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md)、企业案例 [claude-abc-legal-managed-agents-2026-08-17](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/claude-abc-legal-managed-agents-2026-08-17.md)、[anthropic-ai-native-sdlc-playbook-2026-08-21](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/anthropic-ai-native-sdlc-playbook-2026-08-21.md)、Microsoft Agent Framework 的 [microsoft-devblogs-agent-harness-production-ready-2026-08-27](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md)、The New Stack 的 [thenewstack-agent-context-development-lifecycle-2026-08-31](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/thenewstack-agent-context-development-lifecycle-2026-08-31.md) 和 [stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/stencil-the-harness-playbook-2026-09-05.md) 补充。
+本页最初来自 LangChain 文章 [langchain-agent-development-lifecycle-2026-05-09](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/langchain-agent-development-lifecycle-2026-05-09.md)，后续由回归测试 [machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md)、企业案例 [claude-abc-legal-managed-agents-2026-08-17](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/claude-abc-legal-managed-agents-2026-08-17.md)、[anthropic-ai-native-sdlc-playbook-2026-08-21](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/anthropic-ai-native-sdlc-playbook-2026-08-21.md)、Microsoft Agent Framework 的 [microsoft-devblogs-agent-harness-production-ready-2026-08-27](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md)、The New Stack 的 [thenewstack-agent-context-development-lifecycle-2026-08-31](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/thenewstack-agent-context-development-lifecycle-2026-08-31.md) 和 [stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/stencil-the-harness-playbook-2026-09-05.md) 补充。
 
 该文有产品导向：LangGraph、LangSmith、Deep Agents 等是 LangChain 生态中的参考实现，不应直接等同于 AI Agent 的默认方案。本页只沉淀可迁移的生命周期模型。
 
@@ -54,10 +54,10 @@ Agent 工程化的核心不是让模型一次跑通，而是建立 `Build → Te
 
 围绕模型/工具循环的有状态执行边界、共享 Agent 定义与薄宿主分层、云端长程运行时与沙箱计算分离，以及 Agent-as-Code 的 PR 变更控制面已拆分为独立子概念页 [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries)，核心约束包括：
 
-1. **Harness 作为有状态执行边界**（[stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/stencil-the-harness-playbook-2026-09-05.md)）：持久化单一权威会话状态（客户端同步见 [local-first-sync-confirmed-mirror-outbox-conflict-policy](/concepts/local-first-sync-confirmed-mirror-outbox-conflict-policy)），分离父级控制面与沙箱执行面，为后台作业设置显式超时、取消与清理契约，并从权威状态而非 UI 投影回读完成与副作用。
-2. **共享 Agent 定义与薄宿主**（[microsoft-devblogs-agent-harness-production-ready-2026-08-27](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md)）：将指令、工具、权限与生命周期集中在单一 factory，由 CLI、托管服务与评测器作为薄宿主按环境策略消费同一定义；子进程执行器（如 `LocalCodeAct`）不等于安全沙箱。
-3. **云端长程运行时与计算机分离**（[tetral-next-scaling-problem-2026-09-06](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/tetral-next-scaling-problem-2026-09-06.md)）：解耦 Gateway、Bridge、Queue 与 Sandbox，跨进程恢复需逐项核对**意图提交、外部效果、结果确认、重试身份与旧执行者代际隔离**五个故障窗口（持久化取舍见 [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs)），并区分凭据隔离与 Tool Gate 操作授权。
-4. **Agent-as-Code 与 PR 控制面**（[claude-abc-legal-managed-agents-2026-08-17](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/claude-abc-legal-managed-agents-2026-08-17.md)）：将 Agent 配置纳入 Git 与人工 PR 审批，通过 `Initial Agent → Harvester → Tuner` 离线提议变更，禁止模型直接在线改写生产规则（晋升与固化边界见 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules) 与 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)）。
+1. **Harness 作为有状态执行边界**（[stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/stencil-the-harness-playbook-2026-09-05.md)）：持久化单一权威会话状态（客户端同步见 [local-first-sync-confirmed-mirror-outbox-conflict-policy](/concepts/local-first-sync-confirmed-mirror-outbox-conflict-policy)），分离父级控制面与沙箱执行面，为后台作业设置显式超时、取消与清理契约，并从权威状态而非 UI 投影回读完成与副作用。
+2. **共享 Agent 定义与薄宿主**（[microsoft-devblogs-agent-harness-production-ready-2026-08-27](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md)）：将指令、工具、权限与生命周期集中在单一 factory，由 CLI、托管服务与评测器作为薄宿主按环境策略消费同一定义；子进程执行器（如 `LocalCodeAct`）不等于安全沙箱。
+3. **云端长程运行时与计算机分离**（[tetral-next-scaling-problem-2026-09-06](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/tetral-next-scaling-problem-2026-09-06.md)）：解耦 Gateway、Bridge、Queue 与 Sandbox，跨进程恢复需逐项核对**意图提交、外部效果、结果确认、重试身份与旧执行者代际隔离**五个故障窗口（持久化取舍见 [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs)），并区分凭据隔离与 Tool Gate 操作授权。
+4. **Agent-as-Code 与 PR 控制面**（[claude-abc-legal-managed-agents-2026-08-17](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/claude-abc-legal-managed-agents-2026-08-17.md)）：将 Agent 配置纳入 Git 与人工 PR 审批，通过 `Initial Agent → Harvester → Tuner` 离线提议变更，禁止模型直接在线改写生产规则（晋升与固化边界见 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules) 与 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)）。
 
 ### Context Development Lifecycle：上下文资产的聚焦视角
 
@@ -96,7 +96,7 @@ Test 阶段必须在生产前发生，但不必等完美评估集。
 
 多轮 agent 不能只靠单轮问答测试。客服、编程、检索、操作型 agent 都需要场景模拟，因为它们的关键能力是追问、查状态、调用工具、从歧义中恢复并完成端到端任务。
 
-进入 Deploy 前，按系统实际能力选用 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)（子页 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)）的结构性回归矩阵：上下文裁剪、外部写入、非可信检索、结构化输出、循环编排、RAG 和持久状态分别触发对应测试；不存在该能力时跳过，不把七项清单机械升级为所有 Agent 的统一门禁。真实失败再交给 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 形成回归工件。
+进入 Deploy 前，按系统实际能力选用 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)（子页 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)）的八类结构性回归矩阵：上下文裁剪、外部写入、非可信检索、结构化输出、外部工具/MCP 载荷读取（防部分成功与 HTTP 200 静默截断）、循环编排、RAG 和持久状态分别触发对应测试；不存在该能力时跳过，不把八项清单机械升级为所有 Agent 的统一门禁。真实失败再交给 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 形成回归工件。
 
 ### 3. Deploy
 Deploy 阶段不同于普通无状态应用部署。
@@ -124,7 +124,7 @@ Trace 的价值不是归档过程，而是让失败能被定位、复现，并�
 
 #### 上下文资产的方向性观测信号
 
-[thenewstack-agent-context-development-lifecycle-2026-08-31](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/thenewstack-agent-context-development-lifecycle-2026-08-31.md) 提出两个可选信号：`human touch` 观察开发者纠正、补充或接管 agent 的频率，`reuse multiplier` 观察一次 skill/context 改进能被多少使用者或工作流复用。它们适合帮助定位上下文质量和分发问题，但文章没有给出独立基线、统一口径或普适阈值，因此不作为 AI Agent KPI 或自动晋升条件。任务结果正确性、边界遵守和可验证交付仍优先于单纯减少人工介入。
+[thenewstack-agent-context-development-lifecycle-2026-08-31](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/thenewstack-agent-context-development-lifecycle-2026-08-31.md) 提出两个可选信号：`human touch` 观察开发者纠正、补充或接管 agent 的频率，`reuse multiplier` 观察一次 skill/context 改进能被多少使用者或工作流复用。它们适合帮助定位上下文质量和分发问题，但文章没有给出独立基线、统一口径或普适阈值，因此不作为 AI Agent KPI 或自动晋升条件。任务结果正确性、边界遵守和可验证交付仍优先于单纯减少人工介入。
 
 ### 5. Govern
 Govern 横跨 Build、Test、Deploy、Monitor。

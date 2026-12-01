@@ -27,7 +27,7 @@ aliases:
   - 失败防回归闭环
   - 故障闭环评测
 volatility: medium
-review_by: 2027-03-02
+review_by: 2027-02-14
 verified_at: 2026-11-02
 ---
 
@@ -53,7 +53,7 @@ Agent 失败闭环评估是指：当 AI Agent 工作流出现可复发失败或�
 
 源自 [LangSmith Engine 工程闭环讨论](https://venturebeat.com/orchestration/langsmith-engine-closes-the-agent-debugging-loop-automatically-but-multi-model-enterprises-still-need-a-neutral-layer)：失败信号 → 中立证据 → 根因分类 → 候选修复 → 防回归 evaluator → 人类审批。文章里的生产准确率和产品能力主张应保留为厂商发布语境下的未独立验证信息；AI Agent 只迁移方法论，不迁移产品依赖。
 
-多模型/多工具工作流还需要可复验的审计链：证据不能只停留在某一个模型或厂商后台，否则跨模型失败会形成审计断层（单次工具调用六步调试证据链与部署前七类结构回归探针见 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)）。
+多模型/多工具工作流还需要可复验的审计链：证据不能只停留在某一个模型或厂商后台，否则跨模型失败会形成审计断层（单次工具调用六步调试证据链与部署前八类结构回归探针见 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)）。
 
 在进入修复前，必须先按中立证据将失败信号分流至三类可并存的处置轨道（同一事件可能需要同时修复执行逻辑与评测器），避免用同一种动作掩盖不同性质的缺陷：
 - **轨道 A：执行或边界缺陷（Process / Execution Bug）**——规约与验收标准清楚，但 Agent 在解析、工具调用、上下文裁剪或状态传递中违背契约 → 执行最小修复，并按上式沉淀成对差分回归工件 $\mathcal{A}_k = (x_{\text{fail}}, x_{\text{neg}}, \mathcal{V}_k)$。

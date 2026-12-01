@@ -1,7 +1,7 @@
 ---
 title: Google SRE Gemini CLI Incident Response Pattern
 created: 2026-04-16
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - agent
@@ -43,7 +43,7 @@ sources:
   - https://snafucatchers.github.io/
 status: stable
 volatility: medium
-review_by: 2027-03-02
+review_by: 2027-01-17
 description: 结合 Google SRE 错误预算燃烧率、MTTM
   延迟分解、云故障变更致因实证、确定性遥测算子下推与人机协同自动化惊奇防御，定义受控 Agent 接入生产事故响应的工程模式。
 aliases:
@@ -58,7 +58,7 @@ verified_at: 2026-11-02
 
 ## Summary
 
-本页以 Google Cloud 公开工程案例（[google-sre-gemini-cli-outages-2026-01-22](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/google-sre-gemini-cli-outages-2026-01-22.md)）为起点，结合 Google SRE 官方手册（[事故管理](https://sre.google/sre-book/managing-incidents/)、[消除琐事](https://sre.google/sre-book/eliminating-toil/)、[SLO 燃烧率告警](https://sre.google/workbook/alerting-on-slos/)、[无责复盘实践](https://sre.google/workbook/postmortem-culture/)）、大规模云服务故障实证与认知系统工程原典，提炼受控 AI Agent 接入生产事故响应的可迁移模式：**AI 在高压故障中的最佳位置不是全自动接管生产控制面，而是作为受策略、窄工具与人类枢轴审批约束的流程加速器——通过确定性遥测下推压缩诊断耗时（$T_{\text{triage}}$），在闭集通用缓解动作（Generic Mitigations）中先止血再追根因，并以持续负载浸泡回读（$G_{\text{soak}}$）与结构化复盘闭环消除次生级联故障。**
+本页以 Google Cloud 公开工程案例（[google-sre-gemini-cli-outages-2026-01-22](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/google-sre-gemini-cli-outages-2026-01-22.md)）为起点，结合 Google SRE 官方手册（[事故管理](https://sre.google/sre-book/managing-incidents/)、[消除琐事](https://sre.google/sre-book/eliminating-toil/)、[SLO 燃烧率告警](https://sre.google/workbook/alerting-on-slos/)、[无责复盘实践](https://sre.google/workbook/postmortem-culture/)）、大规模云服务故障实证与认知系统工程原典，提炼受控 AI Agent 接入生产事故响应的可迁移模式：**AI 在高压故障中的最佳位置不是全自动接管生产控制面，而是作为受策略、窄工具与人类枢轴审批约束的流程加速器——通过确定性遥测下推压缩诊断耗时（$T_{\text{triage}}$），在闭集通用缓解动作（Generic Mitigations）中先止血再追根因，并以持续负载浸泡回读（$G_{\text{soak}}$）与结构化复盘闭环消除次生级联故障。**
 
 任意 Agent 接入生产运维时的跨系统能力基准与安全职责裁决见横向对比页 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response)。
 
@@ -136,7 +136,7 @@ $$\text{MTTM} = T_{\text{detect}} + T_{\text{triage}} + T_{\text{approve}} + T_{
 
 ## 证据边界与适用限制
 
-- Google Cloud 博客案例（[google-sre-gemini-cli-outages-2026-01-22](https://github.com/on195594/wiki/blob/258d4d2fddda91fe5801630d50b83f959c2e33df/raw/articles/google-sre-gemini-cli-outages-2026-01-22.md)）展示的是模拟生产风格故障下的受控工作流模式，不构成对特定 CLI 产品当前命令、内置函数或跨环境可用性的背书；通过 MCP 接入 Grafana、Prometheus、PagerDuty 或 Kubernetes 时，须额外防范遥测间接提示注入与凭据越权漏洞（具体 CVE 与基准失效率见 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response)）。
+- Google Cloud 博客案例（[google-sre-gemini-cli-outages-2026-01-22](https://github.com/on195594/wiki/blob/547d52cc28f0d0fb9aea83b35f73ea208a2faec3/raw/articles/google-sre-gemini-cli-outages-2026-01-22.md)）展示的是模拟生产风格故障下的受控工作流模式，不构成对特定 CLI 产品当前命令、内置函数或跨环境可用性的背书；通过 MCP 接入 Grafana、Prometheus、PagerDuty 或 Kubernetes 时，须额外防范遥测间接提示注入与凭据越权漏洞（具体 CVE 与基准失效率见 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response)）。
 - 本文引用的 [Microsoft Teams SoCC 2022](https://www.microsoft.com/en-us/research/wp-content/uploads/2022/09/3542929.3563482.pdf)、[GenAI Cloud 2025](https://arxiv.org/html/2504.08865v2)、[OpenRCA 审计](https://arxiv.org/html/2602.09937v2)、[Gopal & Krishnan 2026](https://arxiv.org/html/2607.13548)、[RCAgent](https://arxiv.org/html/2310.16340v2) 与 [UModel](https://arxiv.org/html/2606.04799v1) 读数均受各自系统架构、采样粒度与实验配置约束，不应硬编码为所有团队的固定故障比例。2026-11-27 局部增补核对了上述公开论文全文/HTML 与官方文档，不刷新本页既有页面级 `verified_at`（`2026-11-02`）。
 
 ## Relations

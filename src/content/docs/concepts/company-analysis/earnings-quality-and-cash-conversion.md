@@ -1,7 +1,7 @@
 ---
 title: 盈利质量与现金转化
 created: 2026-11-14
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - investment
@@ -44,6 +44,8 @@ verified_at: 2026-11-15
 先对齐期间、合并范围与公告版本，再解释利润为什么没有同步变成经营现金流。把差异分成正常经营投入、现金时点变化和待核查异常，不由低现金转化直接判定造假。本卡已完成 Sloan（1996）全文及 Dechow–Dichev（2001/2002）核心回归设定与现金流补充资料规则核对。
 
 关键词：盈利质量、现金转化、经营现金流、CFO、应计、应收账款、票据、存货、营运资本、一次性损益、会计估计、Sloan、Dechow–Dichev、Dechow-Dichev、未来经营现金流、前视偏差、汇兑损益、汇率、同口径、剔除。
+
+章节路由：`问题` · `来源与实际核对范围` · `适用条件` · `所需证据` · `分析方法` · `常见误判` · `后续验证` · `Relations`
 
 ## 问题
 
@@ -92,6 +94,13 @@ verified_at: 2026-11-15
 
 - **排查反向保理（Supplier Finance / Reverse Factoring）虚增当期 CFO**：企业在供应商融资安排下由金融机构先行向供应商付款、自身在延长账期后再向金融机构偿付时，若仍将该义务留在“应付账款”或“其他应付款”内，拉长应付周转天数（DPO）会在扩张期一次性推高当期 CFO，却在实质上累积短期刚性偿债义务。对照 2024 年起生效的 [IASB 供应商融资安排修订（IAS 7.44F–44H 及 IFRS 7）](https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/)（条文见 [IAS 7 §44F–44H](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html)）与美股 [FASB ASU 2022-04（ASC 405-50）](https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations)，核查附注三项硬指标：（1）纳入供应商融资计划的负债账面余额及期初期末调节表（rollforward）；（2）**供应商已从融资方收到款项的对应账面金额**（IAS 7.44H(b)(ii)）；（3）计划内应付款的付款期限区间与同类非计划应付账款正常账期的对比。若高 CFO 伴随反向保理余额快速膨胀或付款期显著拉长，不能将该部分营运资本释放外推为可持续经营造血，并须转入 [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk) 检验授信收缩时的现金流回吐风险。
 - **利用费用自然属性附注交叉核验存货积压与资本化异动**：按功能列报营业成本（COGS）与销售管理费用（SG&A）的报表，过去常掩盖计入成本的折旧摊销与当期真实采购现金流出差异。随着美股 [FASB ASU 2024-03（DISE）](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses.html)（经 [ASU 2025-01](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html) 明确自 2026-12-15 后开始的财年生效）要求公众公司在附注中拆解披露损益表费用项目所含的**存货采购、员工薪酬、不动产厂房设备折旧、无形资产摊销**，以及 [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/)（2027-01-01 生效）要求按功能列报经营费用的企业披露折旧、摊销、员工福利、减值与存货减记的自然属性总额，分析时可将附注“当期存货采购 + 员工薪酬”与现金流量表“购买商品、接受劳务支付的现金 / 支付给职工的现金”及资产负债表存货增幅三方对账，识别固定制造费用吸收在累库期对毛利率的虚增效应。
+
+> [!volatile]
+> verified_at: 2026-12-01
+> review_by: 2027-03-31
+> source: https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html
+>
+> 近期准则生效切换窗口：美股公众实体损益表费用拆解准则 FASB ASU 2024-03（经 ASU 2025-01 澄清）自 `2026-12-15` 之后开始的年度报告期（及 `2027-12-15` 之后的中期报告期）强制生效，IFRS 18 自 `2027-01-01` 及以后开始的年度报告期强制生效。本方法卡主体维持 `volatility: low`，但跨 2026–2027 财年首批新规年报披露落地的实务口径与过渡期比较数重述须在 `2027-03-31` 前后定向复核。
 
 ### 3. 一次性损益与估计：拆可持续性，不先判动机
 

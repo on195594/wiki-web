@@ -1,7 +1,7 @@
 ---
 title: Public Info Monitoring Automation Methodology
 created: 2026-05-06
-updated: 2026-11-30
+updated: 2026-12-01
 type: concept
 tags:
   - monitoring
@@ -23,8 +23,8 @@ sources:
   - https://snafucatchers.github.io/
   - http://csel.eng.ohio-state.edu/productions/xcta/downloads/automation_surprises.pdf
 status: stable
-volatility: medium
-review_by: 2027-03-02
+volatility: low
+review_by: 2027-10-24
 description: 结合最后成功基线投影（LKG）、Page 累积和变点检测（CUSUM）、迟滞去重转换器与 Axelsson
   基率谬误（PPV），总结只读公共信息监控自动化的范围、验证和推广方法。
 aliases:

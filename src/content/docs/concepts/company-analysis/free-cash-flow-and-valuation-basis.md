@@ -1,7 +1,7 @@
 ---
 title: 自由现金流与估值口径
 created: 2026-11-14
-updated: 2026-11-29
+updated: 2026-12-01
 type: concept
 tags:
   - investment
@@ -45,6 +45,8 @@ verified_at: 2026-11-15
 先确认现金流归属哪类资本提供者，再匹配折现率、价值口径与再投资要求：“CFO 减购建支出”并非天然的 FCFF 或 FCFE，维护性资本开支拆分不可靠时须诚实保留未知。
 
 关键词：CFO、经营现金流、资本开支、FCFF、FCFE、owner earnings、所有者盈余、维护性资本开支、增长性资本开支、营运资本、税盾、WACC、股权成本、企业价值、股权价值、终值、安全边际。
+
+章节路由：`问题` · `来源与实际核对范围` · `适用条件` · `所需证据` · `分析方法` · `常见误判` · `后续验证` · `Relations`
 
 ## 问题
 
@@ -90,14 +92,21 @@ verified_at: 2026-11-15
 | 现金流项目 / 规则 | US GAAP（ASC 230 / 842） | 中国准则（CAS 31 / 21） | 旧版 IFRS（2027 前） | 新版 IFRS 18 修订后 IAS 7（2027 起一般非金融企业） |
 | :--- | :--- | :--- | :--- | :--- |
 | **间接法 CFO 起算点** | 净利润 | 附注补充资料以净利润起算 | 净利润或税前利润不一 | **强制统一以“营业利润（Operating Profit）”起算**（IAS 7.18(b)） |
-| **支付的利息 / 股利** | 利息计 **CFO**；股利计 CFF | 利息与股利**均计 CFF** | 均可自由选择 CFO 或 CFF | **利息与股利均强制计入 CFF**（IAS 7.33A / 34A） |
-| **收到的利息与股利** | 计入 **CFO** | 计入 CFI（主业除外） | 可选 CFO 或 CFI | **强制计入 CFI**（IAS 7.33A，特定主业除外） |
+| **支付的利息 / 股利** | 利息计 **CFO**；股利计 CFF | 利息与股利**均计 CFF** | 均可自由选择 CFO 或 CFF | **股利一律计 CFF（IAS 7.33A）；利息计 CFF（IAS 7.34A，特定主业除外）** |
+| **收到的利息与股利** | 计入 **CFO** | 计入 CFI（主业除外） | 可选 CFO 或 CFI | **强制计入 CFI**（IAS 7.34A，特定主业除外） |
 | **承租人租赁现金流** | 经营租赁全额计 **CFO**；融资租赁本金计 CFF | 使用权资产本金计 **CFF**（豁免与可变租金计 CFO） | 本金强制计 **CFF**（IAS 7.17(e)），利息随政策 | **本金与利息全部计入 CFF**（短期/低价值豁免与可变租金仍计 CFO） |
 | **管理层业绩指标（MPM）** | Non-GAAP 流动性调节 | 按监管非准则指引披露 | 无统一 MPM 审计约束 | FCF 属现金流指标，**不属于“收入与费用小计”MPM** |
 
 本页推论（跨市场同口径校准）：
 - **识别 2027 年 IFRS 18 切换假象**：原将付息计入 CFO 的港/欧股公司切换至 IFRS 18 后利息移入 CFF，数据源拼接 2026 原披露数与 2027 新口径数时会机械虚增报表 CFO；同比须优先取 2027 年报重述后的 2026 比较数且勿重复调整该项，对标美股时再按 FCFF / FCFE 统一利息与税盾。
 - **校准重租赁行业跨准则错配**（[ASC 842 vs. IFRS 16](https://gaapio.com/blog/asc-842-vs-ifrs-16-lease-accounting-differences)、[CAS 21](https://www.legal500.com/intelligence/china/accounting-and-audit/cas-21-compliance-impacting-key-growth-sectors)）：零售、航空、餐饮、酒店与数据中心行业中，IFRS 16 / CAS 21 将租赁本金移入 CFF 而美股 ASC 842 将经营租金全留 CFO，直接比“CFO − CapEx”会系统虚高 IFRS / A 股表面 FCF；须扣回 CFF 内的租赁本息或统一采用含租赁负债的 EV / FCFF 口径（投入资本侧对称校准见 [growth-reinvestment-and-return-on-capital](/concepts/company-analysis/growth-reinvestment-and-return-on-capital)）。
+
+> [!volatile]
+> verified_at: 2026-12-01
+> review_by: 2027-03-31
+> source: https://kpmg.com/us/en/articles/2026/ifrs-18-changes-statement-cash-flows.html
+>
+> 近期准则生效切换窗口：IFRS 18 对 IAS 7 的现金流分类修订（营业利润起算、取消一般非金融企业利息与股利分类选择权）自 `2027-01-01` 及以后开始的年度报告期强制生效。本方法卡主体估值原理维持 `volatility: low`，但港/欧股首批采用 IFRS 18 后的比较期追溯重述与金融数据终端拼接情况须在 `2027-03-31` 财报季窗口复核。
 
 ### 3. 维护与增长必须和增长假设一起解释
 

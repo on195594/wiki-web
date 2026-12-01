@@ -1,7 +1,7 @@
 ---
 title: Using AI Agent for AI Coding with Typed Boundaries
 created: 2026-05-01
-updated: 2026-11-29
+updated: 2026-12-01
 type: query
 aliases:
   - how-i-should-use-agent-for-ai-coding-with-typed-boundaries
@@ -41,7 +41,7 @@ sources:
   - https://arxiv.org/html/2509.14745v3
   - https://arxiv.org/abs/2605.22526v1
 volatility: medium
-review_by: 2027-03-02
+review_by: 2027-01-31
 verified_at: 2026-11-02
 ---
 

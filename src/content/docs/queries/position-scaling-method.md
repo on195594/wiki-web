@@ -1,7 +1,7 @@
 ---
 title: Scaling Into and Out of a Position
 created: 2026-04-17
-updated: 2026-11-29
+updated: 2026-12-01
 type: query
 tags:
   - investment
@@ -211,7 +211,7 @@ First-person wording in checklists and questions is a reusable self-check script
 ## Quick execution gate
 执行分批建仓或分批减仓前，逐项核对以下三条门禁：
 1. **方向与性质核验**：本次分批属于核心仓按计划分期配置/再平衡，还是进攻仓底仓验证后的顺势非递增分层？若头寸处于浮亏且属于进攻仓，一律按违规摊平阻断。
-2. **合并风险上限**：是否已预先定义最大总层数、合并风险预算与剩余仓位退出方案，且计入新增层后仍满足当前净值口径的 `G_max / R_cluster / R_open` 上限？
+2. **合并风险门禁**：是否已预先定义最大总层数、合并风险预算与剩余仓位退出方案，且按当前净值计入新增层后仍满足总名义敞口 `<= G_max`、同驱动簇风险 `<= R_cluster` 与合并在途总风险严格 `< R_open`？
 3. **去包装自检**：若剥离“分批管理”这一名称，该笔动作的实质是否退化为犹豫占位、逆势补仓或焦虑乱卖？命中任一退化情形则取消分批。
 
 ## Takeaway
