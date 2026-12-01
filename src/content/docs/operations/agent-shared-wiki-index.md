@@ -1,7 +1,7 @@
 ---
 title: Agent Shared Wiki Index
 created: 2026-08-04
-updated: 2026-11-29
+updated: 2026-11-30
 type: operation
 tags:
   - agent
@@ -12,9 +12,12 @@ sources:
   - repository:SCHEMA.md
   - concepts/hermes-context-layer-operating-rules.md
   - concepts/hermes-retrieval-priority-and-answer-path.md
+  - concepts/hermes-wiki-page-writing-standards.md
+  - comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki.md
+  - docs:https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb
 status: active
 source_policy: normative
-description: 多种 coding/agent 客户端共用 Markdown 知识库时的可移植路由入口与读写边界。
+description: 多种 coding/agent 客户端共用 Markdown 知识库时的可移植路由入口、首屏 60 行渐进分段读取规程与读写边界。
 aliases:
   - shared-agent-context
   - cross-agent-wiki-index
@@ -29,7 +32,9 @@ verified_at: 2026-11-02
 
 ## Summary
 
-这是一个可选的共享 Wiki 路由入口模板。部署者可以让 Claude Code、Codex、Gemini 或其他 AI Agent 客户端在会话启动时读取一次入口，再按任务相关性检索少量正文。页面描述的是接入契约，不表示任何客户端已经配置，也不提供写入或执行授权。
+这是一个可选的共享 Wiki 路由入口模板。部署者可以让 Claude Code、Codex、Gemini 或其他 AI Agent 客户端在会话启动时读取一次入口，再按任务相关性筛选候选页并执行“首屏前 60 行定向 → 按需分段跳读”。页面描述的是接入契约，不表示任何客户端已经配置，也不提供写入或执行授权。
+
+章节路由：`Deployment assumptions` · `When to continue into Wiki pages` · `Retrieval procedure` · `Integration examples` · `Write boundary` · `Freshness and authority` · `Relations`
 
 ## Deployment assumptions
 
@@ -54,8 +59,8 @@ verified_at: 2026-11-02
 ## Retrieval procedure
 
 1. 先读项目内适用的 `AGENTS.md`、`CLAUDE.md`、README、ADR 和源码；项目规则优先于共享 Wiki。
-2. 用用户原词、同义词、英文别名和较窄技术词搜索。
-3. 优先读取 `concepts/`、`operations/` 和 `queries/` 中最相关的少量页面；不要遍历或注入整个仓库。
+2. 先通过 `_meta/catalog.json`（标题、`description`、`aliases`、标签与显式关系）或用户原词、同义词、英文别名与较窄技术词缩小候选范围；避免使用无锚点的宽泛正则一次性拉取数万字符匹配行。
+3. 优先定位 `concepts/`、`comparisons/`、`queries/`、`operations/` 与 `entities/` 中最相关的少量页面，按下方渐进分段规程读取，不要遍历或整页盲目注入整个仓库。
 4. 按 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 执行 Freshness Gate，并检查候选页关系出边及入边。例如：
 
    ```bash
@@ -64,7 +69,15 @@ verified_at: 2026-11-02
    ```
 
 5. 区分 Wiki 直接结论、有限经验、推论和需要实时工具验证的当前事实。
-6. 查询失败不等于不存在替代或冲突；报告证据缺口，不把“未找到”说成“从未讨论”。
+6. 查询失败或首屏未见不等于不存在替代、冲突或细分约束；区分“当前切片/单页未披露”与“跨源确认缺失”（见 [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)），如实报告证据缺口，不把“未找到”说成“从未讨论”。
+
+### 首屏 60 行定向与按需分段跳读
+
+为降低长页全量注入带来的上下文稀释与后部约束漏读（对照实证见 [managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki)），候选正式页采用三步有界读取：
+
+1. **首屏有界定向（前 `60` 行）**：命中候选页（尤其是超过 `15 KB` 的综合页）时，优先读取文件前 `60` 行（例如支持行区间的读取工具设 `offset=0, limit=60`，或命令行 `sed -n '1,60p'`），一次获取 `frontmatter`（核查生命周期、时效窗口与 `sources`）、`# 标题`、`## Summary` 核心判据与末尾 `章节路由`（写作端契约见 [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)）。
+2. **存量长页标题回退**：写作端首屏章节路由按需渐进增补、不强制全库回填；若存量长页前 `60` 行尚未包含 `章节路由`，先做轻量标题行号扫描（如匹配 `^##+ `），定位目标小节起止行号后再分段读取，不退化为整文件全文加载。
+3. **定段跳读与防截断护栏**：单源简单问题若已被 `## Summary` 闭合且通过 Freshness Gate，可停止下钻；凡涉及定量公式、参数阈值、除外条款、局部 `[!volatile]` 边界或 `## Relations` 出入边，须跳读对应小节（单次建议 `40–100` 行）。未读完相关小节前，严禁因前 `60` 行未出现某限制条件就断定整页未覆盖。
 
 ## Integration examples
 
@@ -93,5 +106,5 @@ verified_at: 2026-11-02
 
 - depends_on: [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)
 - refines: [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path)
-- related: [hermes-knowledge-freshness-and-claim-evidence](/concepts/hermes-knowledge-freshness-and-claim-evidence), [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries), [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture), [hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards), [okf-for-hermes-wiki-governance-assessment](/queries/okf-for-hermes-wiki-governance-assessment), [hermes-wiki-knowledge-freshness-improvement-plan](/queries/hermes-wiki-knowledge-freshness-improvement-plan), [nimbus-docs](/entities/nimbus-docs)
+- related: [hermes-knowledge-freshness-and-claim-evidence](/concepts/hermes-knowledge-freshness-and-claim-evidence), [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries), [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture), [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards), [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow), [hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards), [okf-for-hermes-wiki-governance-assessment](/queries/okf-for-hermes-wiki-governance-assessment), [managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki), [wiki-cross-source-evidence-navigation-benchmark](/queries/wiki-cross-source-evidence-navigation-benchmark), [hermes-wiki-knowledge-freshness-improvement-plan](/queries/hermes-wiki-knowledge-freshness-improvement-plan), [nimbus-docs](/entities/nimbus-docs)
 
