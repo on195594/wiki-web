@@ -49,7 +49,7 @@ verified_at: 2026-11-02
 
 本页维护总体结构和层间关系；具体规则按问题进入对应页面：
 
-- 人类与 AI Agent 分别从哪里接入共享知识库：人类从 [Wiki 任务导航](/) 与 [主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md) 按任务与分类浏览；AI Agent 从 [Agent Shared Wiki Index](/operations/agent-shared-wiki-index) 按需检索与只读接入
+- 人类与 AI Agent 分别从哪里接入共享知识库：人类从 [Wiki 任务导航](/) 与 [主题目录](/topics) 按任务与分类浏览；AI Agent 从 [Agent Shared Wiki Index](/operations/agent-shared-wiki-index) 按需检索与只读接入
 - 内容属于 memory、skill、wiki 还是 session：[AI Agent Memory Skills Wiki Boundaries](/concepts/hermes-memory-skills-wiki-boundaries)
 - 一个需求如何组合内容、方法、触发、外部能力和运行状态：[AI Agent Layer Routing Decision Checklist](/concepts/hermes-layer-routing-decision-checklist)
 - 哪些材料进入当前上下文、如何压缩历史、长任务状态如何推进：[AI Agent Context Layer Operating Rules](/concepts/hermes-context-layer-operating-rules)
@@ -87,7 +87,7 @@ verified_at: 2026-11-02
 ## Layer 2: Wiki filesystem architecture
 ### 1. Navigation layer
 - [Wiki 任务导航](/)：任务导航；只有任务入口变化时才更新
-- [主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md)：正式页分类清单、摘要与 `Indexed pages` 计数；仅 `queries/` 中 `status: closed` 的历史计划可退出目录，`draft` 页标注草稿
+- [主题目录](/topics)：正式页分类清单、摘要与 `Indexed pages` 计数；仅 `queries/` 中 `status: closed` 的历史计划可退出目录，`draft` 页标注草稿
 - [变更日志](https://github.com/on195594/wiki/blob/main/log.md)：知识库变更历史
 - `SCHEMA.md`：结构规则、标签体系、页面规范
 

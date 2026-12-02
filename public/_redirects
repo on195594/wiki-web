@@ -1,3 +1,8 @@
+# Retired entity mirror: old bookmarks lead to the maintained topic directory.
+/entities/flutter /topics 301
+/entities/flutter/ /topics/ 301
+/entities/flutter/index.md /topics/index.md 301
+
 # Redirects for pages renamed on 2026-10-17 (old slug -> neutral slug).
 # Cloudflare static assets read this file from the build output; public/ is copied there.
 # Aliases in wiki frontmatter only resolve wikilinks at build time, not external URLs.

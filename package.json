@@ -9,7 +9,9 @@
     "predev": "npm run sync",
     "dev": "astro dev",
     "prebuild": "npm run sync",
-    "build": "astro build",
+    "build": "astro build && npm run check:links",
+    "build:wiki": "bash scripts/build-public-wiki.sh",
+    "check:links": "node scripts/check-links.mjs",
     "preview": "astro preview",
     "typecheck": "astro check",
     "test": "node --experimental-strip-types scripts/test-sync.ts && node --experimental-strip-types scripts/test-publish.ts && node --experimental-strip-types scripts/test-redirects.ts",
@@ -18,7 +20,7 @@
     "lint:docs:fix": "nimbus-docs lint --fix",
     "prepreview:cf": "astro build",
     "preview:cf": "wrangler dev",
-    "predeploy": "npm run sync && astro check && astro build",
+    "predeploy": "npm run build && astro check",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
@@ -39,6 +41,7 @@
     "@astrojs/language-server": "2.17.3",
     "@tailwindcss/vite": "^4.3.5",
     "pagefind": "^1.6.0",
+    "parse5": "8.1.1",
     "tailwindcss": "^4.3.4",
     "typescript": "^6.0.3",
     "wrangler": "^4.169.0"

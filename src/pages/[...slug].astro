@@ -1,5 +1,6 @@
 ---
 import DocsLayout from "../layouts/DocsLayout.astro";
+import WikiIndexLayout from "../layouts/WikiIndexLayout.astro";
 import {
   getDocsStaticPaths,
   getDocsPage,
@@ -47,7 +48,11 @@ const toc = tocOn && tocConfig !== false ? getTOC(headings, tocConfig) : false;
 const socialImage = entry.data.socialImage ?? ogImageUrl;
 ---
 
-<DocsLayout
+{currentSlug === "/" ? (
+  <WikiIndexLayout title={entry.data.title} description={entry.data.description} updated={entry.data.updated} headings={headings}>
+    <Content components={components} />
+  </WikiIndexLayout>
+) : <DocsLayout
   title={entry.data.title}
   description={entry.data.description}
   sidebar={sidebar}
@@ -69,4 +74,4 @@ const socialImage = entry.data.socialImage ?? ogImageUrl;
   entryId={entry.id}
 >
   <Content components={components} />
-</DocsLayout>
+</DocsLayout>}

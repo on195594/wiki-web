@@ -19,18 +19,10 @@ export const CATEGORIES = [
 ];
 
 export const CORE_FILES = [
-  { file: "index.md", targetRel: "index.md", route: "/" },
-  { file: "SCHEMA.md", targetRel: "schema.md", route: "/schema" },
+  { file: "index.md", targetRel: "index.md", route: "/", title: "Agent Shared Wiki" },
+  { file: "SCHEMA.md", targetRel: "schema.md", route: "/schema", title: "Wiki Schema" },
+  { file: "_meta/topic-index.md", targetRel: "topics.md", route: "/topics", title: "Wiki Topic Index" },
 ];
-
-export interface PageMeta {
-  sourcePath: string;
-  stem: string;
-  category: string;
-  route: string;
-  title: string;
-  aliases: string[];
-}
 
 export function extractFrontmatterAndBody(content: string): { frontmatterText: string; body: string } {
   if (content.startsWith("---")) {
@@ -138,7 +130,7 @@ export function protectFencedCode(text: string, placeholders: string[]): string 
   return out.join("\n");
 }
 
-export function collectPublicRawSources(wikiRoot = WIKI_ROOT): Map<string, string> {
+function publishedFiles(wikiRoot: string): Map<string, string> {
   const sources = new Map<string, string>();
   const git = (...args: string[]) => execFileSync("git", ["-C", wikiRoot, ...args], {
     encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
@@ -149,40 +141,48 @@ export function collectPublicRawSources(wikiRoot = WIKI_ROOT): Map<string, strin
     if (!["https://github.com/on195594/wiki.git", "https://github.com/on195594/wiki", "git@github.com:on195594/wiki.git", "ssh://git@github.com/on195594/wiki.git"].includes(origin)) return sources;
     // Use the published snapshot, never HEAD/the index: local-only sources must stay private.
     const commit = git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}");
-    const candidates = new Map<string, Set<string>>();
-    for (const entry of git("ls-tree", "-rz", commit, "--", "raw/").split("\0")) {
+    for (const entry of git("ls-tree", "-rz", commit, "--", "raw/", "_meta/").split("\0")) {
       const match = /^(100644|100755) blob [a-f0-9]+\t([^]*)$/.exec(entry);
       if (!match) continue;
       const file = match[2];
-      if (!file.startsWith("raw/") || !file.endsWith(".md")) continue;
-      const keys = [file, file.slice(0, -3), path.posix.basename(file), path.posix.basename(file, ".md")];
-      for (const key of keys) {
-        const normalized = key.toLowerCase();
-        if (!candidates.has(normalized)) candidates.set(normalized, new Set());
-        candidates.get(normalized)!.add(file);
-      }
-    }
-    for (const [key, files] of candidates) {
-      // Detect ambiguity before filtering unavailable local files.
-      if (files.size !== 1) continue;
-      const file = [...files][0];
-      const parts = file.split("/");
-      let current = wikiRoot;
-      let safe = true;
-      for (const [i, part] of parts.entries()) {
-        if (!part || part === "." || part === ".." || /[\\\u0000-\u001f\u007f]/.test(part)) { safe = false; break; }
-        current = path.join(current, part);
-        if (!fs.existsSync(current)) { safe = false; break; }
-        const stat = fs.lstatSync(current);
-        if (stat.isSymbolicLink() || (i === parts.length - 1 ? !stat.isFile() : !stat.isDirectory())) { safe = false; break; }
-      }
-      if (!safe) continue;
-      const encoded = parts.map((part) => encodeURIComponent(part).replace(/[!'()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)).join("/");
-      sources.set(key, `https://github.com/on195594/wiki/blob/${commit}/${encoded}`);
+      if (!(file.startsWith("raw/") && file.endsWith(".md")) && !(file.startsWith("_meta/") && file.endsWith(".json"))) continue;
+      const encoded = file.split("/").map(part => encodeURIComponent(part).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)).join("/");
+      sources.set(file, `https://github.com/on195594/wiki/blob/${commit}/${encoded}`);
     }
   } catch {
-    // Missing Git/provenance disables raw navigation, not formal-page synchronization.
+    // No verified public snapshot: never manufacture a public attachment URL.
     return new Map();
+  }
+  return sources;
+}
+
+export function collectPublicRawSources(wikiRoot = WIKI_ROOT, published = publishedFiles(wikiRoot)): Map<string, string> {
+  const sources = new Map<string, string>();
+  const candidates = new Map<string, Set<string>>();
+  for (const file of published.keys()) {
+    if (!file.startsWith("raw/")) continue;
+    for (const key of [file, file.slice(0, -3), path.posix.basename(file), path.posix.basename(file, ".md")]) {
+      const normalized = key.toLowerCase();
+      if (!candidates.has(normalized)) candidates.set(normalized, new Set());
+      candidates.get(normalized)!.add(file);
+    }
+  }
+  for (const [key, files] of candidates) {
+    // Detect ambiguity before filtering unavailable local files.
+    if (files.size !== 1) continue;
+    const file = [...files][0];
+    const parts = file.split("/");
+    let current = wikiRoot;
+    let safe = true;
+    for (const [i, part] of parts.entries()) {
+      if (!part || part === "." || part === ".." || /[\\\u0000-\u001f\u007f]/.test(part)) { safe = false; break; }
+      current = path.join(current, part);
+      if (!fs.existsSync(current)) { safe = false; break; }
+      const stat = fs.lstatSync(current);
+      if (stat.isSymbolicLink() || (i === parts.length - 1 ? !stat.isFile() : !stat.isDirectory())) { safe = false; break; }
+    }
+    if (!safe) continue;
+    sources.set(key, published.get(file)!);
   }
   return sources;
 }
@@ -289,8 +289,8 @@ export function convertMarkdownLinks(
       const [, encodedPath, suffix = ""] = /^([^?#]*)([?#].*)?$/.exec(url)!;
       let pathname: string;
       try { pathname = decodeURIComponent(encodedPath); } catch { return; }
-      if (!pathname.endsWith(".md")) return;
       const target = path.resolve(path.dirname(sourcePath), pathname);
+      if (!pathname.endsWith(".md") && !sourceRoutes.has(target)) return;
       const relative = path.relative(wikiRoot, target);
       if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return;
       if (!fs.existsSync(target) || !fs.lstatSync(target).isFile()) return;
@@ -322,153 +322,72 @@ export async function syncWiki() {
     return;
   }
 
-  const pages: PageMeta[] = [];
+  if (!fs.statSync(path.join(WIKI_ROOT, "index.md"), { throwIfNoEntry: false })?.isFile()) {
+    throw new Error("Wiki index.md missing: refusing to replace the generated snapshot.");
+  }
+
   const routeMap = new Map<string, { route: string; title: string }>();
   const sourceRoutes = new Map<string, string>();
+  const pages: { sourcePath: string; targetRel: string; metadata: Record<string, unknown>; body: string }[] = [];
 
-  // 1. Collect all pages
+  // Discover routes and parse metadata before changing the previous snapshot.
+  function register(file: string, targetRel: string, route: string, defaultTitle: string, keys: string[]) {
+    const sourcePath = path.join(WIKI_ROOT, file);
+    const { frontmatterText, body } = extractFrontmatterAndBody(fs.readFileSync(sourcePath, "utf8"));
+    let metadata: Record<string, unknown>;
+    try {
+      metadata = yaml.parse(frontmatterText) ?? {};
+      if (typeof metadata !== "object" || Array.isArray(metadata)) throw new Error("expected a mapping");
+    } catch (cause) {
+      throw new Error(`Invalid Wiki frontmatter in ${file}`, { cause });
+    }
+    if (!metadata.title) metadata.title = defaultTitle;
+    const target = { route, title: String(metadata.title) };
+    for (const key of [...keys, ...(Array.isArray(metadata.aliases) ? metadata.aliases.map(String) : [])]) {
+      routeMap.set(key, target);
+      routeMap.set(key.toLowerCase(), target);
+    }
+    sourceRoutes.set(sourcePath, route);
+    pages.push({ sourcePath, targetRel, metadata, body });
+  }
+
   for (const cat of CATEGORIES) {
     const dir = path.join(WIKI_ROOT, cat);
     if (!fs.existsSync(dir)) continue;
-
-    const files = fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".md"));
-    for (const f of files) {
-      const sourcePath = path.join(dir, f);
-      const stem = path.basename(f, ".md");
-      const route = `/${cat}/${f.replace(/\.md$/, "").split(path.sep).join("/")}`;
-      const raw = fs.readFileSync(sourcePath, "utf-8");
-      const { frontmatterText } = extractFrontmatterAndBody(raw);
-
-      let title = stem;
-      let aliases: string[] = [];
-
-      if (frontmatterText) {
-        try {
-          const parsed = yaml.parse(frontmatterText);
-          if (parsed && typeof parsed === "object") {
-            if (parsed.title) title = String(parsed.title);
-            if (Array.isArray(parsed.aliases)) {
-              aliases = parsed.aliases.map(String);
-            }
-          }
-        } catch {
-          // ignore yaml parse errors for titles
-        }
-      }
-
-      const meta: PageMeta = {
-        sourcePath,
-        stem,
-        category: cat,
-        route,
-        title,
-        aliases,
-      };
-      pages.push(meta);
-      sourceRoutes.set(sourcePath, route);
-
-      routeMap.set(stem, { route, title });
-      routeMap.set(stem.toLowerCase(), { route, title });
-      for (const a of aliases) {
-        routeMap.set(a, { route, title });
-        routeMap.set(a.toLowerCase(), { route, title });
-      }
+    for (const file of fs.readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+      if (!file.endsWith(".md")) continue;
+      const rel = path.join(cat, file);
+      const stem = path.basename(file, ".md");
+      register(rel, rel, "/" + rel.slice(0, -3).split(path.sep).join("/"), stem, [stem]);
+    }
+  }
+  for (const { file, targetRel, route, title } of CORE_FILES) {
+    if (fs.existsSync(path.join(WIKI_ROOT, file))) {
+      register(file, targetRel, route, title, [file.slice(0, -3).toLowerCase(), file]);
     }
   }
 
-  // Add core files
-  for (const core of CORE_FILES) {
-    const sourcePath = path.join(WIKI_ROOT, core.file);
-    if (!fs.existsSync(sourcePath)) continue;
-    const stem = core.file.replace(/\.md$/, "").toLowerCase();
-    const raw = fs.readFileSync(sourcePath, "utf-8");
-    const { frontmatterText } = extractFrontmatterAndBody(raw);
-    let title = core.file.replace(/\.md$/, "");
-    if (frontmatterText) {
-      try {
-        const parsed = yaml.parse(frontmatterText);
-        if (parsed?.title) title = String(parsed.title);
-      } catch {}
-    }
-    routeMap.set(stem, { route: core.route, title });
-    routeMap.set(core.file, { route: core.route, title });
-    sourceRoutes.set(sourcePath, core.route);
+  const published = publishedFiles(WIKI_ROOT);
+  const publicSources = collectPublicRawSources(WIKI_ROOT, published);
+  for (const [file, url] of published) {
+    if (file.endsWith(".json")) sourceRoutes.set(path.join(WIKI_ROOT, file), url);
   }
 
-  const publicSources = collectPublicRawSources();
-  console.log(`[sync-wiki] Indexed ${pages.length} formal wiki pages.`);
-
-  // 2. Clear previous generated dirs in OUTPUT_DIR
   for (const cat of CATEGORIES) {
-    const targetDir = path.join(OUTPUT_DIR, cat);
-    if (fs.existsSync(targetDir)) {
-      fs.rmSync(targetDir, { recursive: true, force: true });
-    }
-    fs.mkdirSync(targetDir, { recursive: true });
+    fs.rmSync(path.join(OUTPUT_DIR, cat), { recursive: true, force: true });
   }
-
-  // 3. Process and write formal pages
-  let wikilinksConverted = 0;
-
-  for (const page of pages) {
-    const raw = fs.readFileSync(page.sourcePath, "utf-8");
-    const { frontmatterText, body } = extractFrontmatterAndBody(raw);
-
-    let frontmatterObj: Record<string, any> = {};
-    if (frontmatterText) {
-      try {
-        frontmatterObj = yaml.parse(frontmatterText) || {};
-      } catch (e) {
-        console.warn(`[sync-wiki] Warning: frontmatter parse error in ${page.stem}:`, e);
-      }
-    }
-
-    if (!frontmatterObj.title) {
-      frontmatterObj.title = page.title;
-    }
-
-    // Convert [[wikilinks]] strictly in prose, protecting inline code and code blocks
-    const transformedBody = convertWikilinksInProse(convertMarkdownLinks(body, page.sourcePath, sourceRoutes), routeMap, () => {
-      wikilinksConverted++;
-    }, publicSources);
-
-    // Reconstruct file
-    const newFrontmatterStr = yaml.stringify(frontmatterObj).trim();
-    const finalContent = `---\n${newFrontmatterStr}\n---\n\n${transformedBody}\n`;
-
-    const destFile = path.join(OUTPUT_DIR, path.relative(WIKI_ROOT, page.sourcePath));
-    fs.mkdirSync(path.dirname(destFile), { recursive: true });
-    fs.writeFileSync(destFile, finalContent, "utf-8");
+  for (const { file, targetRel } of CORE_FILES) {
+    if (!sourceRoutes.has(path.join(WIKI_ROOT, file))) fs.rmSync(path.join(OUTPUT_DIR, targetRel), { force: true });
   }
-
-  // 4. Process core files
-  for (const core of CORE_FILES) {
-    const sourcePath = path.join(WIKI_ROOT, core.file);
-    if (!fs.existsSync(sourcePath)) continue;
-
-    const raw = fs.readFileSync(sourcePath, "utf-8");
-    const { frontmatterText, body } = extractFrontmatterAndBody(raw);
-    let frontmatterObj: Record<string, any> = {};
-    if (frontmatterText) {
-      try {
-        frontmatterObj = yaml.parse(frontmatterText) || {};
-      } catch {}
-    }
-    if (!frontmatterObj.title) {
-      frontmatterObj.title = core.file === "index.md" ? "Agent Shared Wiki" : "Wiki Schema";
-    }
-
-    const transformedBody = convertWikilinksInProse(convertMarkdownLinks(body, sourcePath, sourceRoutes), routeMap, () => {
-      wikilinksConverted++;
-    }, publicSources);
-
-    const newFrontmatterStr = yaml.stringify(frontmatterObj).trim();
-    const finalContent = `---\n${newFrontmatterStr}\n---\n\n${transformedBody}\n`;
-    const destFile = path.join(OUTPUT_DIR, core.targetRel);
-    fs.writeFileSync(destFile, finalContent, "utf-8");
+  let converted = 0;
+  for (const { sourcePath, targetRel, metadata, body } of pages) {
+    const markdown = convertMarkdownLinks(body, sourcePath, sourceRoutes);
+    const text = convertWikilinksInProse(markdown, routeMap, () => converted++, publicSources);
+    const dest = path.join(OUTPUT_DIR, targetRel);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, `---\n${yaml.stringify(metadata).trim()}\n---\n\n${text}\n`, "utf8");
   }
-
-  console.log(`[sync-wiki] Done! Converted ${wikilinksConverted} wikilinks across ${pages.length} pages (exact code delimiter matching).`);
+  console.log(`[sync-wiki] Synced ${pages.length} pages; converted ${converted} wikilinks.`);
 }
 
 // Execute directly if run as main script

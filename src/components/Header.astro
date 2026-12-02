@@ -48,6 +48,8 @@ const resolveSectionHref = (href: string): string =>
         </a>
       </slot>
 
+      <a href={resolveSectionHref("/topics/")} aria-current={currentSlug === "/topics" ? "page" : undefined}
+        class="shrink-0 border-l border-border pl-3 text-xs text-muted-foreground hover:text-foreground">主题目录</a>
       {showSections && (
         <nav aria-label="Sections" class="hidden md:flex items-center gap-1 ml-4 pl-4 border-l border-border h-6 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {sections.map((section) => (

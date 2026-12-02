@@ -154,8 +154,11 @@ try {
     "raw/articles/unsafe\\name.md", "raw/articles/tab\tname.md",
   ]) write(file);
   write("private/secret.md");
+  write("_meta/evidence.json", "{}");
+  write("_meta/topic-index.md", "# Topic Index\n\n[Note](../concepts/note.md)\n");
   fs.symlinkSync(path.join(root, "private/secret.md"), path.join(root, "raw/articles/symlink.md"));
   for (const file of ["index.md", "SCHEMA.md", "concepts/note.md"]) write(file, "---\ntitle: Note\n---\n\n[[source]] and [[target]] and [[local-only]].\n");
+  write("index.md", fs.readFileSync(path.join(root, "index.md"), "utf8") + "\n[Topics](_meta/topic-index.md#concepts)\n[Evidence](_meta/evidence.json)\n[Pending](_meta/pending.json)\n");
   write("concepts/target.md", "---\ntitle: Target\naliases: [target-alias]\n---\n\nFormal page.\n");
   git("add", ".");
   git("commit", "-m", "published fixture");
@@ -165,6 +168,7 @@ try {
   git("add", ".");
   git("commit", "-m", "unpublished fixture");
   write("raw/articles/untracked.md");
+  write("_meta/pending.json", "{}");
   fs.rmSync(path.join(root, "raw/books/dup.md"));
   fs.rmSync(path.join(root, "raw/articles/gone.md"));
   fs.rmSync(path.join(root, "raw/articles/replace.md"));
@@ -235,6 +239,11 @@ try {
     assert.ok(output.includes("[target](/concepts/target)"));
     assert.ok(output.includes("`local-only`"));
   }
+  const index = fs.readFileSync(path.join(project, "src/content/docs/index.md"), "utf8");
+  assert.ok(index.includes("[Topics](/topics#concepts)"));
+  assert.ok(index.includes(`[Evidence](https://github.com/on195594/wiki/blob/${commit}/_meta/evidence.json)`));
+  assert.ok(index.includes("[Pending](_meta/pending.json)"), "Unpublished attachment must not become a public GitHub link");
+  assert.ok(fs.readFileSync(path.join(project, "src/content/docs/topics.md"), "utf8").includes("[Note](/concepts/note)"));
   const note = fs.readFileSync(path.join(project, "src/content/docs/concepts/note.md"), "utf8");
   sync();
   assert.equal(fs.readFileSync(path.join(project, "src/content/docs/concepts/note.md"), "utf8"), note, "Repeated sync must be stable");

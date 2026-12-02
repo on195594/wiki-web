@@ -1,0 +1,49 @@
+---
+import type { MarkdownHeading } from "astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import { withBase } from "@cloudflare/nimbus-docs/runtime";
+
+interface Props {
+  title: string;
+  description?: string;
+  updated?: string;
+  headings: MarkdownHeading[];
+}
+const { title, description, updated, headings } = Astro.props;
+const url = (path: string) => withBase(path, import.meta.env.BASE_URL);
+---
+
+<BaseLayout title={title} description={description} markdownUrl="/index.md" collection="docs" entryId="index">
+  <Header collection="docs" showSidebar={false} />
+  <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl px-5 pt-10 pb-20 sm:px-8 lg:pt-16">
+    <div class="border-border mb-8 flex flex-wrap items-baseline justify-between gap-2 border-b pb-3 text-sm">
+      <span class="font-semibold">共享知识库 / 阅读索引</span>
+      {updated && <span class="text-muted-foreground">源页更新于 <time datetime={updated}>{updated}</time></span>}
+    </div>
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-16">
+      <article class="docs-content wiki-index min-w-0" data-pagefind-body>
+        <slot />
+      </article>
+      <nav aria-label="阅读导航" class="border-border space-y-5 border-t pt-5 text-sm lg:sticky lg:top-24 lg:order-last lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+        <div>
+          <p class="mb-3 font-semibold">本页导航</p>
+          <ul class="space-y-3 text-muted-foreground">
+            {headings.filter(h => h.depth === 2).map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ul>
+        </div>
+        <div class="border-border space-y-3 border-t pt-4">
+          <a class="block font-semibold" href={url("/topics/")}>完整主题目录 →</a>
+          <a class="block text-muted-foreground" href={url("/index.md")}>本页 Markdown</a>
+          <a class="block text-muted-foreground" href={url("/llms.txt")}>Agent 索引</a>
+        </div>
+      </nav>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .wiki-index :global(h1) { margin: 0 0 1.5rem; font: 600 clamp(2.8rem, 7vw, 5rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
+  .wiki-index :global(h2) { margin-top: 2.5rem; }
+  nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+</style>

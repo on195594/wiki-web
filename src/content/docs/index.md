@@ -22,7 +22,7 @@ description: 面向人类与 AI Agent 的公开长期知识库入口，覆盖智
 | 现在要做什么 | 入口 |
 |---|---|
 | 理解知识库如何分层 | [共享知识架构](/concepts/hermes-knowledge-architecture) |
-| 找概念、方法或决策 | [完整主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md)；先读页面 Summary，再按需要追来源 |
+| 找概念、方法或决策 | [完整主题目录](/topics)；先读页面 Summary，再按需要追来源 |
 | 判断知识是否仍适用 | [检索与新鲜度规则](/concepts/hermes-retrieval-priority-and-answer-path) |
 | 判断内容与证据是否可入库 | [Wiki Schema](/schema)：准入、主维护位置、证据范围与历史保留 |
 | 新增或更新知识 | [入库流程](/concepts/wiki-ingestion-workflow) · [写作规范](/concepts/hermes-wiki-page-writing-standards) |
@@ -46,7 +46,7 @@ description: 面向人类与 AI Agent 的公开长期知识库入口，覆盖智
 
 ## 浏览主题目录
 
-[概念与方法](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#concepts) · [维护与接入](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#operations) · [对比分析](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#comparisons) · [问题与决策](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#queries)（公网产品与框架文档直接查核官方源，不在库内维护镜像，见[实体边界说明](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#entities)）
+[概念与方法](/topics#concepts) · [维护与接入](/topics#operations) · [对比分析](/topics#comparisons) · [问题与决策](/topics#queries)（公网产品与框架文档直接查核官方源，不在库内维护镜像，见[实体边界说明](/topics#entities)）
 
-完整页面清单与摘要集中在[主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md)维护；新增或更新页面时同步对应条目，任务入口变化时再更新本页。Agent 可先筛选 `_meta/catalog.json`，再读取少量正文。
+完整页面清单与摘要集中在[主题目录](/topics)维护；新增或更新页面时同步对应条目，任务入口变化时再更新本页。Agent 可先筛选 `_meta/catalog.json`，再读取少量正文。
 

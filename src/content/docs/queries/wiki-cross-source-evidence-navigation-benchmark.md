@@ -259,7 +259,7 @@ PY
 
 ### 公开最小证据附件
 
-[Q5/Q8 历史证据与回答 JSON](../_meta/retrieval-benchmark-q5-q8.json) 脱敏保存 3 策略 × 2 题原始片段、候选页、全轮来源并集 `input_sha256`、片段级 `input_hashes`（仅保留所选片段所属来源，不能由此重建原指纹或完整检索语料）、12 个未改写回答、12 条原评分与两条评分纠正；片段及其行号 ID（如下文 `:L27-L38` 等）均以附件历史快照为准，不把同一行号当作当前页面的永久定位。离线单元测试复核命令：
+[Q5/Q8 历史证据与回答 JSON](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/_meta/retrieval-benchmark-q5-q8.json) 脱敏保存 3 策略 × 2 题原始片段、候选页、全轮来源并集 `input_sha256`、片段级 `input_hashes`（仅保留所选片段所属来源，不能由此重建原指纹或完整检索语料）、12 个未改写回答、12 条原评分与两条评分纠正；片段及其行号 ID（如下文 `:L27-L38` 等）均以附件历史快照为准，不把同一行号当作当前页面的永久定位。离线单元测试复核命令：
 
 ```bash
 python3 -m unittest discover -s _meta/scripts -p 'test_wiki_retrieval_benchmark.py' -v

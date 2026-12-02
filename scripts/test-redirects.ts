@@ -8,6 +8,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const redirects = fs.readFileSync(path.join(root, "public/_redirects"), "utf8");
 // Keep the historical contract independent of the rules so deleting a whole group fails.
 const renamedPages = [
+  ["entities/flutter", "topics"],
   ["queries/my-investment-pre-trade-checklist", "queries/pre-trade-risk-checklist"],
   ["queries/when-i-should-not-trade", "queries/when-not-to-trade"],
   ["queries/how-i-should-review-a-losing-position", "queries/losing-position-review-method"],

@@ -107,7 +107,7 @@ verified_at: 2026-11-02
 - 值得长期复用的问答，归档到 `queries/`
 - 横向分析放到 `comparisons/`
 - 方法论与架构放到 `concepts/`（涉及具体工具时仅沉淀可迁移工作流模式，不镜像高频变动的 CLI/API 参数表）
-- `entities/` 保留给确需跨源综合且公网无法直接检索替代的实体对象；纯公网可直接查核的产品、框架或官方文档不在库内重复新建或维护实体镜像（见 `SCHEMA.md` 与 [主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md#entities)）
+- `entities/` 保留给确需跨源综合且公网无法直接检索替代的实体对象；纯公网可直接查核的产品、框架或官方文档不在库内重复新建或维护实体镜像（见 `SCHEMA.md` 与 [主题目录](/topics#entities)）
 
 ## Quality bar
 满足以下至少一项才进入正式知识层：

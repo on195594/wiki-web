@@ -87,7 +87,7 @@ memory、skills、历史检索等只在宿主支持且已获授权时使用，�
 - [Schema 规定的 frontmatter 必填字段](/schema#frontmatter)；可按检索需要添加 `description` 和 `aliases`
 - Summary
 - 至少两个指向其他页面的可点击正文 `[[wikilinks]]`；需要集中表达语义关系时再写 `## Relations`
-- [主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md)的页面条目与 `Indexed pages` 计数（仅 `queries/` 中 `status: closed` 的历史计划可退出目录，`draft` 页标注草稿）；任务入口变化时同步 `index.md`，导航使用标准相对 Markdown 链接
+- [主题目录](/topics)的页面条目与 `Indexed pages` 计数（仅 `queries/` 中 `status: closed` 的历史计划可退出目录，`draft` 页标注草稿）；任务入口变化时同步 `index.md`，导航使用标准相对 Markdown 链接
 - `log.md`（顶部按日期倒序记录 durable delta 与验证结果）
 - `_meta/catalog.json` 与 `_meta/raw-source-hashes.json`（及 `wiki_maintain.py --check` 门禁验证）
 
@@ -106,7 +106,7 @@ memory、skills、历史检索等只在宿主支持且已获授权时使用，�
 知识库不是写完就完，需要持续维护：
 - 页面写作遵循 [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)
 - 健康检查遵循 [hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards)
-- 新增页面后同步[主题目录](https://github.com/on195594/wiki/blob/main/_meta/topic-index.md)与 `[[log]]`；只有任务入口变化时才更新 `[[index]]`
+- 新增页面后同步[主题目录](/topics)与 `[[log]]`；只有任务入口变化时才更新 `[[index]]`
 - 稳定流程可作为 skill 候选，稳定事实可作为 memory 候选；只有宿主支持、满足准入且已有相应写入授权时才晋升
 
 ## Operational checkpoints
