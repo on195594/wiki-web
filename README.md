@@ -20,11 +20,10 @@
 - `npm run test:redirects:cf`：构建后用本地 Cloudflare 静态资源运行时验证兼容跳转。
 - `src/content/docs/` 是同步产物，不要手改。没有源仓库时，普通开发/CI 构建可以使用已提交的快照；**这不保证源内容最新**。
 
-## 推荐的长期同步：生产构建拉源，不跨仓推送内容
+## 生产同步
 
-1. **构建入口**：在 Cloudflare 的干净检出环境中执行 `npm ci && npm run build:wiki`，产物目录 `dist/`。如平台已自动按锁文件安装，构建命令只需 `npm run build:wiki`。`scripts/build-public-wiki.sh` 只读浅克隆公开 Wiki 的 `main`，检查入口文件，用同一份检出生成站点，写入 `/wiki-version.json`（Wiki 与 Web 两个完整 SHA）。拉源、转换或断链检查失败即中止，不退回旧快照。该命令用于一次性工作区，因为构建会刷新本地生成的 Markdown。Pages 直接发布这份 `dist/`；若使用 Workers Static Assets，部署步骤用 `npx wrangler deploy` 发布同一产物，不要再走会重新构建的 `npm run deploy`。
-2. **快速触发**：保留 Web 仓库 `main` 变更触发构建；在源 Wiki 的 `main` 推送通过内容检查后，由 CI 请求生产构建钩子。钩子 URL 只存仓库 Secret，不写日志、不传正文；如部署平台不支持钩子，用权限限定到目标仓库的 GitHub App 发 `repository_dispatch` 触发同一构建。静态站只读源仓库，不需要往 Wiki 回写。
-3. **漏事件补偿**：建议每小时由一个调度任务读取源 `main` SHA 和线上 `/wiki-version.json`（禁用缓存或缓存穿透）。有差异且无部署进行时才补触发；手工重试也使用同一入口。部署任务按生产环境串行，避免旧构建覆盖新构建。持续不一致或构建失败时通知维护者，不反复高频重试。
-4. **切换与回滚**：先在预览环境验证首页、目录、旧地址、搜索和公开附件，再切换生产构建命令和触发器。核对线上 SHA 后停用旧的本地 `post-commit → npm run publish` 跨仓提交链路，避免双写。出现问题时回滚上一个成功的部署（同步暂停触发和对账），根据版本文件定位两个提交，修正后恢复。
+Web 仓库的 [Sync public Wiki](https://github.com/on195594/wiki-web/actions/workflows/wiki-sync.yml) 每小时第 17 分（UTC）查看公开 Wiki 的 `main`。无变化直接结束；有变化只提交一个 `wiki-source.sha`，由已有的 Cloudflare Workers Builds 接收 Web `main` 的推送。无需部署密钥、本地 Git hook 或向源仓库写入。需要立即检查时，可在该工作流点 **Run workflow**。
 
-**实施边界**：仓库内提供了生产构建命令与断链门禁；构建钩子、周期对账、告警和 Cloudflare 设置须由维护者启用。迁移前仍可用旧 `npm run publish`：它会改写生成文档、提交并推送，不是只读命令。已提交快照只是离线/过渡用途；切换后不要再把它当作生产内容源。
+Workers Builds 执行 `npm run build` 时自动选择 `build:wiki`：从源仓库拉取构建时最新的公开 `main`，生成整站，断链即停止。标记文件只负责触发，**实际部署版本**以 [wiki-version.json](https://wiki.keyi.win/wiki-version.json) 中的 Wiki/Web 两个 SHA 为准。本地构建不受影响；手动复现生产流程请在干净工作区运行 `npm run build:wiki`。
+
+发布失败时，在 Cloudflare 重试失败的构建，不需要提交空改动。要暂停源更新触发，可在 Actions 禁用该工作流；GitHub 也可能在公开仓库连续 60 天无活动时暂停定时任务，恢复时选 **Enable workflow** 再手动运行一次。

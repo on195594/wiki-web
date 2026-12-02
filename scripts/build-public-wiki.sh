@@ -10,5 +10,5 @@ for file in index.md SCHEMA.md _meta/topic-index.md; do
 done
 sha="$(git -C "$wiki" rev-parse HEAD)"
 echo "[build:wiki] Source: on195594/wiki@$sha"
-WIKI_ROOT="$wiki" npm run build
+WIKI_ROOT="$wiki" npm run build:site
 printf '{"wiki":"%s","web":"%s"}\n' "$sha" "$(git rev-parse HEAD)" > dist/wiki-version.json
