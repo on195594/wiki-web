@@ -22,7 +22,7 @@
 
 ## 生产同步
 
-Web 仓库的 [Sync public Wiki](https://github.com/on195594/wiki-web/actions/workflows/wiki-sync.yml) 每小时第 17 分（UTC）查看公开 Wiki 的 `main`。无变化直接结束；有变化只提交一个 `wiki-source.sha`，由已有的 Cloudflare Workers Builds 接收 Web `main` 的推送。无需部署密钥、本地 Git hook 或向源仓库写入。需要立即检查时，可在该工作流点 **Run workflow**。
+Web 仓库的 [Sync public Wiki](https://github.com/on195594/wiki-web/actions/workflows/wiki-sync.yml) 每天北京时间 03:17（UTC 19:17）查看公开 Wiki 的 `main`。无变化直接结束；有变化只提交一个 `wiki-source.sha`，由已有的 Cloudflare Workers Builds 接收 Web `main` 的推送。无需部署密钥、本地 Git hook 或向源仓库写入。需要立即检查时，可在该工作流点 **Run workflow**。
 
 Workers Builds 执行 `npm run build` 时自动选择 `build:wiki`：从源仓库拉取构建时最新的公开 `main`，生成整站，断链即停止。标记文件只负责触发，**实际部署版本**以 [wiki-version.json](https://wiki.keyi.win/wiki-version.json) 中的 Wiki/Web 两个 SHA 为准。本地构建不受影响；手动复现生产流程请在干净工作区运行 `npm run build:wiki`。
 
