@@ -37,7 +37,7 @@ aliases:
 
 ## 使用边界
 
-引用或再分发随库保存的英文摘录时，请保留作者、来源与许可说明。适用范围见[法则归档的来源与再使用说明](../raw/articles/laws-of-software-engineering/source-notice.txt)。
+引用或再分发随库保存的英文摘录时，请保留作者、来源与许可说明。适用范围见[法则归档的来源与再使用说明](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/laws-of-software-engineering/source-notice.txt)。
 
 - CAP 仅在网络分区发生时聚焦一致性与可用性的取舍，不能解释为系统在所有时刻只能保留三项属性中的两项；无分区的常态运行权衡可结合 [PACELC 定理](/concepts/software-engineering-laws/software-engineering-laws-architecture) 检查延迟（L）与一致性（C）的取舍。
 - Postel's Law 对不可信输入不能解释成无条件宽容；容错必须具有确定、安全且一致的解释规则。按 [IETF RFC 9413（主动协议维护）](/concepts/software-engineering-laws/software-engineering-laws-quality)，长期静默容忍违规输入会导致协议退化（Protocol Decay），对越界或歧义输入应优先显式失败。
