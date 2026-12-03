@@ -1,7 +1,7 @@
 ---
 title: 主动交易执行与复盘决策地图
 created: 2026-11-25
-updated: 2026-12-01
+updated: 2026-12-03
 type: query
 tags:
   - investment
@@ -84,14 +84,14 @@ review_by: 2027-11-25
 | 怀疑近期反复犯同类执行错误，如何排除小样本巧合与合规回撤噪声？ | [repeat-mistake-detection-in-trading](/queries/repeat-mistake-detection-in-trading) | 按错误机制而非标的代码归组，分离过程违背（Process Bug）与风险模型缺口（System Bug）。 |
 | 复盘总结出的教训总是记不住或执行变形，如何写成有约束力的规则？ | [trading-lessons-to-hard-rules](/queries/trading-lessons-to-hard-rules) | 用执行意图（Implementation Intentions）将高频高代价教训编译为绑定风控参数的 `IF-THEN` 动作。 |
 | 交易规则越积越厚、临场根本来不及调用，如何给系统做减法？ | [minimal-executable-trading-system](/queries/minimal-executable-trading-system) | 依据快省启发式与多重检验过拟合边界，将零散禁令合并为上层门禁并定期退役低效规则。 |
-| 交易标的涉及财报盈利质量、偿债风险或估值预期差，如何做基本面排雷？ | [company-analysis-decision-map](/queries/company-analysis-decision-map) | 按四步尽调顺序调用七张公司分析方法卡，并在下单前锁定账户归属与退出契约。 |
+| 交易标的涉及财报盈利质量、偿债风险或估值预期差，如何做基本面排雷？ | [company-analysis-decision-map](/queries/company-analysis-decision-map) | 按四步尽调顺序调用八张公司分析方法卡，并在下单前锁定账户归属与退出契约。 |
 
 ## 核心定量不变量与行为防御联动
 
-- `[综合]` **分数凯利缩放与破产尾部抑制**：[Thorp（2006）](https://gwern.net/doc/statistics/decision/2006-thorp.pdf) 证明在连续高斯扩散近似下，分数凯利 $f = c f^*$（$0 < c < 2$）保留 $c(2-c)$ 比例的最优超额对数增长率、仅承担 $c^2$ 比例的方差，并在零利率（或相对无风险利率贴现财富 $\tilde{V}(t) = V(t)e^{-r_f t}$）基准下将跌破固定初始本金 $V_0$ 比例 $x$ 的概率压低为 $x^{2/c-1}$（半凯利 $c=0.5$ 以 `25%` 方差保留 `75%` 超额增长率，相对初始本金腰斩概率由全凯利的 `50%` 降至 `12.5%`）；滚动历史峰值最大回撤与实战参数误差仍须叠加 [position-sizing-method](/queries/position-sizing-method) 与 [investment-risk-control-framework](/concepts/investment-risk-control-framework) 的 `r / G_max / R_cluster / R_open / D_max` 硬上限。
-- `[综合]` **止损规则的序列相关与制度依赖**：[Kaminski & Lo（2014）](https://www.smallake.kr/wp-content/uploads/2017/02/When_Do_Stop-Loss_Rules_Stop_Losses.pdf) 证明纯随机游走与均值回归（$\rho < 0$）下机械止损的期望停止溢价为负（被反复打止损损耗），仅在同采样频率动量延续（$\rho \ge \pi/\sigma \equiv \text{SR}$）或熊市负溢价状态切换（$\mu_2 < r_f$ 且识别率达标）中产生非负停止溢价；因此止损纪律必须与 [leontraveller-trading-and-investment-system](/concepts/leontraveller-trading-and-investment-system) 的趋势结构筛选配合使用，不宜在震荡噪声区间设极窄止损频繁进出。
-- `[综合]` **处置效应双侧纠偏**：[Odean（1998）](https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/areinvestorsreluctant.pdf) 实证显示个人账户实现浮盈比例（`PGR = 0.148`）显著高于实现浮亏比例（`PLR = 0.098`），且被卖出的赢家在随后一年平均跑赢被死扛的输家 `+3.41` 个百分点；[losing-position-review-method](/queries/losing-position-review-method) 与 [winning-position-risk-management](/queries/winning-position-risk-management) 分别从亏损侧认错与盈利侧移动止损两端阻断该逆向选择。
-- `[综合]` **防回测过拟合与规则精简**：[Bailey & López de Prado（2014）](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf) 指出反复基于近期亏损修补参数会推高隐性试验次数 $N$ 与样本外失效概率；[repeat-mistake-detection-in-trading](/queries/repeat-mistake-detection-in-trading) 与 [minimal-executable-trading-system](/queries/minimal-executable-trading-system) 据此限制单次痛点立法，保持活跃规则集短小可执行。
+- `[综合]` **定仓先守硬上限，禁按点估计执行全凯利**：真实交易受漂移率估计误差与隔夜跳空约束，单笔与组合定仓须在分数凯利保守缩放原则下无条件服从 `r / G_max / R_cluster / R_open / D_max` 硬门禁（[Thorp 2006](https://gwern.net/doc/statistics/decision/2006-thorp.pdf) 连续扩散分数凯利三定律、估计误差敏感度与回撤约束完整推导由 [position-sizing-method](/queries/position-sizing-method) 与 [investment-risk-control-framework](/concepts/investment-risk-control-framework) 主维护）。
+- `[综合]` **止损须与趋势动量或尾部避险结构成对绑定**：机械止损在无记忆随机游走与均值回归震荡区间会产生负停止溢价（被反复打止损损耗），执行端须配合趋势结构筛选并留出合理呼吸窗口，严禁在低波动噪声区设极窄高频止损（[Kaminski & Lo 2014](https://www.smallake.kr/wp-content/uploads/2017/02/When_Do_Stop-Loss_Rules_Stop_Losses.pdf) 三类收益过程停止溢价解析条件与采样频率边界由 [leontraveller-trading-and-investment-system](/concepts/leontraveller-trading-and-investment-system) 与 [winning-position-risk-management](/queries/winning-position-risk-management) 主维护）。
+- `[综合]` **处置效应双侧纠偏**：针对个人账户急于落袋赢家而死扛输家的逆向选择倾向（[Odean 1998](https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/areinvestorsreluctant.pdf) 实证读数与前景理论/赌场钱效应边界见 [winning-position-risk-management](/queries/winning-position-risk-management)），执行端分别通过 [losing-position-review-method](/queries/losing-position-review-method)（亏损侧认错门禁）与 [winning-position-risk-management](/queries/winning-position-risk-management)（盈利侧结构移动止损）双向阻断。
+- `[综合]` **防回测过拟合与规则精简**：针对基于近期单笔亏损频繁打补丁导致隐性试验次数膨胀与样本外失效（[Bailey & López de Prado 2014](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf)），执行端通过 [repeat-mistake-detection-in-trading](/queries/repeat-mistake-detection-in-trading) 与 [minimal-executable-trading-system](/queries/minimal-executable-trading-system) 限制单次痛点立法，保持活跃规则集短小可执行。
 
 ## AI Agent 使用方式
 

@@ -1,7 +1,7 @@
 ---
 title: 盈利质量与现金转化
 created: 2026-11-14
-updated: 2026-12-01
+updated: 2026-12-02
 type: concept
 tags:
   - investment
@@ -22,6 +22,10 @@ sources:
   - https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html
   - https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/
   - docs:https://zenodo.org/records/20650537
+  - https://www.tandfonline.com/doi/pdf/10.2469/faj.v55.n5.2296
+  - https://www.tandfonline.com/doi/pdf/10.2469/faj.v69.n2.1
+  - https://gyanresearch.wdfiles.com/local--files/alpha/SSRN-id997483.pdf
+  - https://publications.aaahq.org/accounting-review/article/97/6/91/338/The-Cost-of-Fraud-Prediction-Errors
 status: stable
 description: 公司分析方法卡：基于 Sloan (1996) 应计持续性、Dechow–Dichev (2002)
   营运资本应计模型与反向保理/费用自然属性拆解新规（IAS 7.44H / ASU 2022-04 / DISE / IFRS
@@ -33,8 +37,8 @@ aliases:
   - accrual-earnings-quality
   - profit-cash-conversion
 volatility: low
-review_by: 2027-11-15
-verified_at: 2026-11-15
+review_by: 2027-12-02
+verified_at: 2026-12-02
 ---
 
 # 盈利质量与现金转化
@@ -60,6 +64,7 @@ verified_at: 2026-11-15
 - **中国现金流量表补充资料核对**：对照 [《企业会计准则第 31 号——现金流量表》应用指南](https://cas.xmu.edu.cn/info/2083/4954.htm)，一般企业在附注补充资料中按间接法披露从净利润到经营现金流净额的调节明细。以下定性检查为**本页推论**，不是直接实施原回归模型。
 - **Brina（2026）大盘股横截面对照**：2026-11-21 读取 Fabio Brina（2026-06-12，[Zenodo:20650537](https://zenodo.org/records/20650537)）《Which Stock Screens Actually Work?》全文，核对表 1 与 §5.10 中 2010–2024 年标普 500 非金融子样本上 Sloan 应计（`n = 1,906`）与 Piotroski F-score（`n = 946`）的秩相关结果；未在本地复跑随附代码与数据集。
 - **供应链金融与费用自然属性拆解披露新规核对**：2026-11-25 在线核对 [IASB 供应商融资安排项目页](https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/)、[IAS 7 汇编版 §44F–44H](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html)（2024-01-01 生效）与 [FASB ASU 2022-04（Subtopic 405-50）](https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations) 的反向保理披露要求，以及 [FASB ASU 2024-03（DISE 损益表费用拆解）](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses.html)、[FASB ASU 2025-01（生效日澄清：2026-12-15 后开始的年度报告期及 2027-12-15 后的中期报告期生效）](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html) 和 [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/)（2027-01-01 生效）按性质拆解关键经营费用的附注规则。
+- **盈余操纵与重大错报诊断模型边界核对**：2026-12-02 核对 Messod D. Beneish（1999，*Financial Analysts Journal*，[全文 PDF](https://www.tandfonline.com/doi/pdf/10.2469/faj.v55.n5.2296)）与 Beneish、Lee & Nichols（2013，*FAJ*，[全文 PDF](https://www.tandfonline.com/doi/pdf/10.2469/faj.v69.n2.1)）的 8 变量 M-Score，Patricia M. Dechow、Weili Ge、Chad R. Larson & Richard G. Sloan（2011，*Contemporary Accounting Research*，[SSRN 工作稿 PDF](https://gyanresearch.wdfiles.com/local--files/alpha/SSRN-id997483.pdf)）基于 2,190 份 SEC AAER 的 F-Score，以及 Beneish & Vorst（2022，*The Accounting Review*，[AAAHQ](https://publications.aaahq.org/accounting-review/article/97/6/91/338/The-Cost-of-Fraud-Prediction-Errors)）样本外假阳性/真阳性比率评估。
 
 ## 适用条件
 
@@ -118,6 +123,13 @@ verified_at: 2026-11-15
 
 不新增自动舞弊分数、统一现金转化阈值或机械淘汰线。高 CFO 也可能来自占用供应商或预收，并不自动优质。
 
+### 4.1 错报诊断指标拆解边界（Beneish M-Score 与 Dechow F-Score）
+
+上述“不做自动舞弊打分”的原则与学术界对经典舞弊检测模型的样本外评估高度一致，但模型的**核心构成变量**适合作为定位“待核查异常”的诊断拆解指针：
+- **Beneish M-Score（1999 / 2013）**：8 变量未加权 Probit 模型（`DSRI` 应收周转天数指数、`GMI` 毛利率指数、`AQI` 资产质量/软资产指数、`SGI` 销售增长指数、`DEPI` 折旧率指数、`SGAI`、`LVGI`、`TATA` 总应计占总资产比；1999 原文仅 `DSRI/GMI/AQI/SGI/TATA` 统计显著）。以 `-1.78` 为阈值时，1989–1992 年保留样本检出率 `50.0%`、误报率 `7.2%`；[Beneish 等（2013）](https://www.tandfonline.com/doi/pdf/10.2469/faj.v69.n2.1) 在 1998–2002 年 17 起著名舞弊案中平均提前 1.5 年预警 `12` 家（`71%`），但 SOX 法案后（2002–2010）横截面收益差从 `14.57%` 明显收窄至 `2.67%`。
+- **Dechow F-Score（2011）**：基于 1982–2005 年 2,190 份 SEC AAER（先验错报率仅 `0.37%`），Model 1 将营运资本应计升级为全资产负债表 **RSST 应计**，并纳入**软资产比例（`SOFT ASSETS`）**、**现金销售变化**与**当期证券发行虚拟变量（`ISSUE`）**（错报年份融资比例与筹资现金流显著偏高）。在 `F-Score > 1.00` 阈值下，保留样本灵敏度为 `73.8%`，但误报率高达 `38.3%`。
+- **极低基率下的“高误报率宿命”与术语反转警告**：[Beneish & Vorst（2022）](https://publications.aaahq.org/accounting-review/article/97/6/91/338/The-Cost-of-Fraud-Prediction-Errors) 的样本外横向评估显示，由于真实重大舞弊基率极低，即便是集成机器学习模型，各模型的**假阳性与真阳性比率仍高达 `168:1` 至 `324:1`**。同时须警惕两篇论文的错误术语恰好相反（Beneish 1999 将漏报称为 Type I Error、误报称为 Type II Error；Dechow 2011 与现代审计口径相反）。因此，这两类模型**严禁作为一键定罪或机械淘汰线**，仅在 `DSRI`、`SOFT ASSETS`、`RSST/TATA` 或 `ISSUE`（再融资窗口）触发红旗时，用于引导追查对应附注并联动 [corporate-governance-and-agency-risk](/concepts/company-analysis/corporate-governance-and-agency-risk) 核查审计师与内控信号（金融股均不适用）。
+
 ### 5. 研究有效性的边界
 
 Dechow–Dichev 原模型含未来 CFO：在 t 时点尚不知道 CFO(t+1)，直接拿事后估计的质量值当 t 期信号会造成前视偏差。只用截至当时信息的变体属于**另一个待验证模型**，不能沿用原文有效性结论。
@@ -138,5 +150,5 @@ Sloan 的历史美股研究线索及 Dechow–Dichev 的外部实证，均不能
 
 ## Relations
 
-- related: [company-analysis-decision-map](/queries/company-analysis-decision-map), [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk), [free-cash-flow-and-valuation-basis](/concepts/company-analysis/free-cash-flow-and-valuation-basis), [growth-reinvestment-and-return-on-capital](/concepts/company-analysis/growth-reinvestment-and-return-on-capital), [investment-risk-control-framework](/concepts/investment-risk-control-framework), [ordinary-investor-investment-system](/concepts/ordinary-investor-investment-system)
+- related: [company-analysis-decision-map](/queries/company-analysis-decision-map), [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk), [corporate-governance-and-agency-risk](/concepts/company-analysis/corporate-governance-and-agency-risk), [free-cash-flow-and-valuation-basis](/concepts/company-analysis/free-cash-flow-and-valuation-basis), [growth-reinvestment-and-return-on-capital](/concepts/company-analysis/growth-reinvestment-and-return-on-capital), [investment-risk-control-framework](/concepts/investment-risk-control-framework), [ordinary-investor-investment-system](/concepts/ordinary-investor-investment-system)
 

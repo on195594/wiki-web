@@ -1,7 +1,7 @@
 ---
 title: Leontraveller vs Ordinary Investor Investment System
 created: 2026-04-17
-updated: 2026-11-29
+updated: 2026-12-02
 type: comparison
 tags:
   - investment
@@ -14,6 +14,8 @@ sources:
   - docs:https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/behavioral-portfolio-theory/87E1D1AE8C8A8365B38CEA952EC28DF6
   - https://web.stanford.edu/class/msande348/papers/PeroldSharpe.pdf
   - https://people.duke.edu/~charvey/Research/Published_Papers/P145_Strategic_rebalancing.pdf
+  - https://www.pa-pers.org/assets/docs/Falll%202021%20-%20Man%20Group%20full%20research%20paper.pdf
+  - https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking-Q3-2026---Inflation-Redux.pdf?sc_lang=en
 status: stable
 description: 结合行为投资组合理论（BPT-MA）与 Perold-Sharpe 恒定混合凹性/趋势凸性对偶，比较两套投资系统的心理账户分工、参数矩阵和冲突边界。
 aliases:
@@ -138,7 +140,7 @@ Hersh Shefrin 与 Meir Statman 在 [《Behavioral Portfolio Theory》（JFQA, 20
 
 从资产定价几何结构看，两套框架恰好对应 André F. Perold 与 William F. Sharpe（1988，[*Dynamic Strategies for Asset Allocation*](https://web.stanford.edu/class/msande348/papers/PeroldSharpe.pdf)）定义的风险资产持有额方程 $E_{\text{risk}} = m(A - F)$（$A$ 为总资产，$F$ 为底线，$m$ 为乘数；下标区分风控契约中的账户净值 $E$）中两类对偶策略：
 - **Ordinary Investor（恒定混合 Constant-Mix，$F = 0, 0 < m < 1$）具有凹性收益曲线（Concave Payoff）**：通过逆势再平衡（涨卖跌买）向市场提供流动性，在均值回归与宽幅震荡行情（两期相对超额收益异号 $\kappa_1\kappa_2 < 0$）中赚取再平衡溢价，但在跨月持续单边崩盘中会因逆势加仓风险资产而承受额外回撤损耗（[Rattray 等, 2020](https://people.duke.edu/~charvey/Research/Published_Papers/P145_Strategic_rebalancing.pdf)）。
-- **Leontraveller（趋势跟随与止损保护，近似 CPPI 结构 $F > 0, m > 1$）具有凸性收益曲线（Convex Payoff）**：通过“顺势持有/加码、跌破止损砍仓”向市场购买流动性，在无趋势震荡市中持续支付小额止损磨损（Whipsaw Cost），换取在极端单边趋势与持续危机中的截断保护与正偏态右尾爆发。
+- **Leontraveller（趋势跟随与止损保护，近似 CPPI 结构 $F > 0, m > 1$）具有凸性收益曲线（Convex Payoff）**：通过“顺势持有/加码、跌破止损砍仓”向市场购买流动性，在无趋势震荡市中持续支付小额止损磨损（Whipsaw Cost），换取在极端单边趋势与持续危机中的截断保护与正偏态右尾爆发。跨世纪通胀实证亦印证了该互补结构：[Neville 等 (2021)](https://www.pa-pers.org/assets/docs/Falll%202021%20-%20Man%20Group%20full%20research%20paper.pdf) 与 [AQR Q3 2026](https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking-Q3-2026---Inflation-Redux.pdf?sc_lang=en) 显示，在高通胀冲破股债负相关阶段（美股 60/40 年化实际回报 `-6%`），全资产趋势跟踪呈现双向“微笑曲线（Smile）”凸性（年化实际回报 `+25%`，`100%` 胜率），具体常态机会成本与跟踪误差取舍见 [portfolio-construction-and-multi-asset-diversification](/concepts/portfolio-construction-and-multi-asset-diversification)。
 
 **[推论]** 将大资金底盘交给恒定混合凹性系统收集长期风险溢价，将严格受 `G_max / R_cluster / R_open / D_max` 隔离的小比例进攻资金交给趋势凸性系统，实质是在“均值回归状态”与“持续趋势/危机状态”之间做了跨制度收益结构对冲；但若在同一个仓位上“盈利时按恒定混合早早卖掉、亏损时放弃趋势止损死扛摊平”，就会把两套系统最坏的一侧拼成负期望的倒置凹曲线。
 
@@ -152,5 +154,5 @@ Hersh Shefrin 与 Meir Statman 在 [《Behavioral Portfolio Theory》（JFQA, 20
 
 ## Relations
 - depends_on: [leontraveller-trading-and-investment-system](/concepts/leontraveller-trading-and-investment-system), [ordinary-investor-investment-system](/concepts/ordinary-investor-investment-system)
-- related: [investment-risk-control-framework](/concepts/investment-risk-control-framework), [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks), [household-fund-layering-model](/concepts/household-fund-layering-model)
+- related: [investment-risk-control-framework](/concepts/investment-risk-control-framework), [portfolio-construction-and-multi-asset-diversification](/concepts/portfolio-construction-and-multi-asset-diversification), [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks), [household-fund-layering-model](/concepts/household-fund-layering-model)
 

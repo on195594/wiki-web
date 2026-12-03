@@ -1,7 +1,7 @@
 ---
 title: Family Education Operating Model
 created: 2026-04-21
-updated: 2026-11-29
+updated: 2026-12-03
 type: concept
 tags:
   - lifeos
@@ -10,18 +10,22 @@ tags:
 sources:
   - concepts/lifeos-overview.md
   - concepts/hermes-lifeos-executable-architecture.md
+  - concepts/ai-assistance-cognitive-substitution-and-skill-formation.md
   - docs:https://selfdeterminationtheory.org/SDT/documents/2000_DeciRyan_PIWhatWhy.pdf
+  - https://selfdeterminationtheory.org/wp-content/uploads/2019/11/2016_VasquezPatallFongCorriganPine_EPR.pdf
   - docs:https://pubmed.ncbi.nlm.nih.gov/14979759/
   - docs:https://onlinelibrary.wiley.com/doi/10.1207/s15516709cog1202_4
   - docs:https://research.utwente.nl/en/publications/cognitive-architecture-and-instructional-design/
+  - https://www.pnas.org/doi/10.1073/pnas.2422633122
 status: stable
-description: 提供可跨家庭复用的教育决策变量、基本心理需要（自主/胜任/归属）、发展性工作记忆边界与可持续性原则。
+description: 提供可跨家庭复用的教育决策变量、基本心理需要（自主/胜任/归属）与父母自主支持元分析、发展性工作记忆边界、生成式 AI 学习护栏实证及可持续性原则。
 volatility: low
 aliases:
   - family-education-model
   - education-operating-model
   - 家庭教育运行模型
   - 教育自主胜任与工作记忆边界
+verified_at: 2026-12-03
 ---
 
 # Family Education Operating Model
@@ -33,7 +37,7 @@ aliases:
 
 ## Core objective
 家庭教育系统的核心目标不是单点名校最大化，而是：
-- 让孩子在小学阶段获得稳定成长环境
+- 让孩子在各成长学段（学前至 K–12 及长期发展轨迹）获得稳定、匹配其节奏的成长环境
 - 让家庭保留足够的选择权和兜底能力
 - 让教育决策与孩子个体发展相匹配，而不是只追外部标签
 - 让父母的时间、财务与心理负担保持可持续
@@ -64,6 +68,8 @@ aliases:
 ### 1. Child fit and basic psychological needs over label fit
 优先判断“适不适合孩子”，再判断“名不名”。按 Edward L. Deci 与 Richard M. Ryan（1985；2000，*Psychological Inquiry* 11(4): 227–268，[*The "What" and "Why" of Goal Pursuits* PDF](https://selfdeterminationtheory.org/SDT/documents/2000_DeciRyan_PIWhatWhy.pdf)；2017）的**自我决定论（Self-Determination Theory，SDT）**及其有机整合理论（OIT），儿童与青少年的持续内驱力、学业投入与心理健康依赖于三项基本心理需要的满足：**自主感（Autonomy）**、**胜任感（Competence）**与**归属/联结感（Relatedness）**。为外部规则与学业要求提供清晰价值理由（Jang，2008）、匹配当前能力梯度的正向反馈以及稳定的亲子/师生安全联结（Grolnick & Ryan，1989；Ryan, Stiller & Lynch，1994），有助于促进自主认同调节（Identified Regulation），但这些支持措施并非内化发生的充要条件；反之，依赖高压控制或条件性自尊驱动（Introjected Regulation）虽能换取短期顺从，却容易造成心理需要受挫与长期倦怠（需注意跨文化情境下自主性表达形式存在个体差异）。
 
+[Vasquez、Patall、Fong、Corrigan & Pine（2016，*Educational Psychology Review*）](https://selfdeterminationtheory.org/wp-content/uploads/2019/11/2016_VasquezPatallFongCorriganPine_EPR.pdf) 对涵盖学前至大学阶段的 `36` 项研究进行元分析（注：全部纳入研究均为**相关性设计**，不直接证明单向因果），进一步量化了父母自主支持的梯度效应：与**心理健康**相关性最强（$k=21$，固定效应 $r=0.38$ / 随机效应 $r=0.36$，其中幸福感 $r=0.44$），其次为**自主激励**（$k=22, r=0.19/0.20$）与**胜任感知**（$k=10, r=0.21/0.20$），与**学业成绩**呈温和正相关（$k=29, r=0.11/0.12$，剪补法校正后 $r=0.08$）。关键调节特征在于**双亲协同自主支持显著强于单亲**（自主激励：双亲 $r=0.26$ vs. 仅母亲 $r=0.20$、仅父亲 $r=0.11$；心理健康：双亲 $r=0.40$ vs. 单亲 $0.25\text{–}0.26$），且学业领域定向支持（$r=0.28$）强于泛泛支持（$r=0.13\text{–}0.19$）；同时自主支持与外在激励亦呈正相关（$r=0.22/0.23$），反映父母适度学业参与会同步凸显学业目标。
+
 ### 2. Family sustainability and cognitive load bounds over one-shot optimization
 优先选能长期支撑的路径，而不是一次性看上去最强的路径。[Gathercole et al.（2004）](https://pubmed.ncbi.nlm.nih.gov/14979759/)研究了 4 至 15 岁儿童的工作记忆，发现从 6 岁起三成分结构较为稳定、容量随年龄增长；该研究未测量元认知自调节能力。**认知负荷理论**（John Sweller，1988，*Cognitive Science*，[DOI 10.1207/s15516709cog1202_4](https://onlinelibrary.wiley.com/doi/10.1207/s15516709cog1202_4)；Sweller, van Merriënboer & Paas，1998，*Educational Psychology Review* 10(3): 251–296，[*Cognitive Architecture and Instructional Design*](https://research.utwente.nl/en/publications/cognitive-architecture-and-instructional-design/)）强调减少由教学呈现与任务设计带来的**外在认知负荷（Extraneous Load）**，为图式建构保留工作记忆资源。[推论] 教育路径还应为睡眠、恢复与自主探索留出余量；通勤、睡眠剥夺与家庭焦虑可能消耗可用精力，但不能直接等同于外在认知负荷，亦非上述工作记忆研究的直接结论。
 
@@ -72,6 +78,14 @@ aliases:
 
 ### 4. Education is ecosystem design
 教育不是学校单点选择，而是学校、家庭氛围、居住安排、作息结构、父母参与方式的组合系统。
+
+### 5. Guard against generative AI learning crutches
+当家庭学习引入生成式 AI 工具时，必须严格区分**辅助练习表现**与**撤除工具后的独立掌握**（通用认知替代机制见 [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)）。[Bastani 等（2025，*PNAS* 122(26): e2422633122）](https://www.pnas.org/doi/10.1073/pnas.2422633122) 在土耳其高中开展近千名学生参与的随机对照实验（约 50 个班级、9–11 年级，主样本 `2,848` 人次课堂观测）表明：
+- **无护栏 AI 充当“拐杖”**：标准 GPT-4 组（GPT Base）在有辅助练习时成绩提升 **`+48%`**（$+0.137, p<0.01$），但在随后的闭卷无辅助考试中成绩反较对照组**下降 `17%`**（$-0.054, p<0.05$），原因是学生直接索要并抄录答案；
+- **元认知盲区**：课后问卷显示，学生**完全没有感知到**抄录 AI 答案削弱了自身学习；
+- **护栏版的真实边界**：配备教师题解、常见错误库并限制只给提示的 GPT Tutor 组将练习分拉高 `+127%`（$+0.361, p<0.01$）并消除了撤除后的负向伤害（$-0.004$，与对照组无统计学差异），但**并未产生超越传统教材与笔记练习的净迁移增益**。
+
+`[推论]` 家庭教育中引入 AI 辅导时，应默认禁止无护栏直出答案，并定期保留闭卷无辅助练习验证真实吸收，不以“作业完成更快或练习正确率更高”替代独立迁移检验。
 
 ## Parameterized decision variables
 [推论] 以下是基于本页原则的可选决策参数，不是来源验证过的量表，也不能替代孩子适配判断。参数无仓库默认值，由家庭在私有载体中维护：
@@ -121,5 +135,5 @@ aliases:
 
 ## Relations
 - depends_on: [lifeos-overview](/concepts/lifeos-overview), [hermes-lifeos-executable-architecture](/concepts/hermes-lifeos-executable-architecture)
-- related: [household-fund-layering-model](/concepts/household-fund-layering-model), [work-and-career-operating-model](/concepts/work-and-career-operating-model), [personal-growth-operating-model](/concepts/personal-growth-operating-model), [system-governance-operating-model](/concepts/system-governance-operating-model)
+- related: [household-fund-layering-model](/concepts/household-fund-layering-model), [work-and-career-operating-model](/concepts/work-and-career-operating-model), [personal-growth-operating-model](/concepts/personal-growth-operating-model), [system-governance-operating-model](/concepts/system-governance-operating-model), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)
 

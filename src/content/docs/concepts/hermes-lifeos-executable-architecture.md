@@ -1,7 +1,7 @@
 ---
 title: AI Agent LifeOS Executable Architecture
 created: 2026-04-21
-updated: 2026-12-01
+updated: 2026-12-03
 type: concept
 tags:
   - agent
@@ -18,6 +18,9 @@ sources:
   - https://www.infraculture.org/2020-09-10-text-notes-architecture-of-complexity/
   - https://pages.gseis.ucla.edu/faculty/agre/simon.html
   - https://9p.io/sys/doc/names.html
+  - https://www.trychroma.com/research/context-rot
+  - https://arxiv.org/abs/2608.08253
+  - https://arxiv.org/abs/2403.16971
 status: stable
 description: 结合 Simon 近可分解系统（快慢时间尺度解耦与稳定中间形态）与进程级命名空间隔离思想，定义 AI Agent LifeOS
   将知识、记忆、技能、工具、调度和隔离环境组织为可执行系统的参考架构。
@@ -27,8 +30,8 @@ aliases:
   - LifeOS可执行参考架构
   - 快慢时间尺度解耦架构
 volatility: medium
-review_by: 2027-02-28
-verified_at: 2026-11-02
+review_by: 2027-06-03
+verified_at: 2026-12-03
 ---
 
 # AI Agent LifeOS Executable Architecture
@@ -37,9 +40,11 @@ verified_at: 2026-11-02
 
 本页将“LifeOS 统一语义层在上、AI Agent 执行原语在下、独立 `profile` 仅承担高摩擦运行时隔离”整理为可移植的参考架构。它规定各层职责、越界禁令、渐进式演进顺序（Phase 0–5）与验收判据，不表示任何具体 AI Agent 实例已按此部署或默认启用相关外部连接。
 
+章节路由：`能力与术语边界` · `理论与系统根基：近可分解系统、快慢时间尺度解耦与稳定中间形态` · `核心架构决策` · `分层边界契约摘要` · `参考部署形态（合成示例）` · `分阶段演进路径（Phase 0–5：基于稳定中间形态构建）` · `运行与治理策略` · `架构健康度与退化信号` · `Relations`
+
 ## 能力与术语边界
 
-文中的 `memory / skill / cron / MCP / profile` 是职责层的通用简称，在不同宿主中可分别由受控偏好存储、标准作业程序（SOP）、系统定时调度器、授权 API/CLI/连接器以及独立运行环境承担；目标系统缺少某项原生原语时无需强行补齐。`profile` 名称本身不证明凭证、权限或状态已经隔离，真实隔离必须由目标系统的进程命名空间、配置与验证测试证实。定时任务（`cron`）应保持输入自包含，但是否在独立会话（fresh session）中启动取决于具体调度器实现。
+文中的 `memory / skill / cron / MCP / profile` 是职责层的通用简称（逐层准入、越界禁令与保护域矩阵以子页 [hermes-lifeos-layer-boundary-contract](/concepts/hermes-lifeos-layer-boundary-contract) 为单一事实源）。不同宿主可分别由受控偏好存储、标准作业程序（SOP）、系统定时调度器、授权 API/CLI/连接器以及独立运行环境承担；缺少某项原生原语时无需强行补齐，`profile` 隔离与 `cron` 独立会话能力均须由目标宿主实测证实。
 
 ## 理论与系统根基：近可分解系统、快慢时间尺度解耦与稳定中间形态
 
@@ -64,6 +69,12 @@ Simon 在同文中用钟表匠 **Hora 与 Tempus 的寓言**说明稳定子组�
 **[推论]** 这一类比支持先建立可验证组件、再扩大自动化范围，但不证明 Phase 0–5 是不可调整的线性依赖。实时连接器可能是验证工作流的前提，安全隔离更不能推迟到高风险接入之后：
 - 在 AI Agent 系统中，**正式领域知识页（`wiki`）**与**经人工多轮验证的技能（`skill`）**正是 Hora 的**稳定中间形态（Stable Intermediate Forms）**；
 - 只有当上一阶段的子组件具备明确的回滚边界与验收证据后，下一阶段的调度与外部连接才不会把未收敛的提示词噪声成倍放大。
+
+### 3. 2025–2026 实证支撑：上下文腐烂、本地治理控制面与 Agent OS 分层
+
+近年关于长上下文与本地智能体系统的实证，为“分层检索 + 本地治理控制面 + 调度与资源管理分层”提供了工程约束：
+- **上下文腐烂（Context Rot）**：[Hong、Troynikov & Huber（Chroma，2025-07-14）](https://www.trychroma.com/research/context-rot)评测了 18 个前沿模型（含 GPT-4.1、Claude 4、Gemini 2.5、Qwen3），在 LongMemEval（306 条提示）中，聚焦约 300 Token 的精准上下文在各类模型与思考模式下均稳定优于塞入约 113k Token 完整历史，且干扰项与语意连贯的无关长文会放大检索与推理失误。这直接印证 LifeOS 必须依靠 `wiki / memory / skill` 检索卫生与会话压缩，而非寄希望于超长窗口全量灌入。
+- **本地治理控制面与 Agent OS 分层**：[SuperLocalMemory 4.0（Bhardwaj 等，2026-08；v2 修订）](https://arxiv.org/abs/2608.08253)在本地优先记忆层叠加代际围栏准入、可验证记忆事务与哈希完成清单（治理机制详见 [system-governance-operating-model](/concepts/system-governance-operating-model)）；v2 撤回了 v1 的受治理写入开销数字，原位计时下单次受治理写入约 `11.0 ms`，其中代际围栏仅约 `1.9 µs`、义务账本约 `42 µs`，作者结论是成本主要来自持久化而非治理逻辑。[AIOS（Mei 等，COLM 2025）](https://arxiv.org/abs/2403.16971)把调度、上下文、记忆、存储与访问控制从 Agent 应用中抽离为共享的 Agent OS 内核层（软件服务层，不是进程或内核级安全隔离），在多代理并发服务场景下报告最高约 `2.1x` 执行加速。
 
 ## 核心架构决策
 
@@ -97,18 +108,9 @@ LifeOS 不是由多个按主题切碎的 `profile` 拼凑而成的，而是由**
 
 ### LifeOS 专属边界准则
 
-- 将 LifeOS 的主语义层保持在**主协调上下文**中统一维护；
-- 优先使用 `wiki / memory / skill / cron / MCP` 完成领域知识与执行方法解耦，最后才评估是否需要拆分 `profile`；
-- 仅当运行时状态（`memory`、凭证、定时任务、外部网关身份或实验性模型/提示词表面）若不隔离会产生真实污染或安全代价时，才新建 `profile`；
-- **严禁为每个人生领域（如家庭、投资、健身、阅读）分别新建一个 `profile`**。
-
-### 反越界速查底线
-
-- 不把长篇领域背景或策略塞进 `memory`；
-- 不把未验证的复杂业务逻辑硬塞进 `cron` 提示词；
-- 不把概念百科直接写成 `skill`；
-- 不把 `profile` 当作主题分类文件夹；
-- 不因为某次会话结论“看起来很重要”就直接跳过验证晋升到持久层。
+- 将 LifeOS 的主语义层保持在**主协调上下文**中统一维护，优先用 `wiki / memory / skill / cron / MCP` 完成领域与方法解耦；
+- 仅当运行时状态、凭证、调度或实验表面存在真实污染或合规隔离代价时，才启用独立 `profile`——**严禁按人生领域（家庭、投资、健身、阅读）分别新建 `profile`**；
+- 逐层越界禁令与一屏裁决矩阵见 [hermes-lifeos-layer-boundary-contract](/concepts/hermes-lifeos-layer-boundary-contract)，本页不再重复展开。
 
 ## 参考部署形态（合成示例）
 
@@ -190,5 +192,5 @@ LifeOS 不是由多个按主题切碎的 `profile` 拼凑而成的，而是由**
 ## Relations
 
 - depends_on: [companyos-to-lifeos-filesystem-philosophy](/concepts/companyos-to-lifeos-filesystem-philosophy), [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture), [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)
-- related: [lifeos-overview](/concepts/lifeos-overview), [hermes-lifeos-layer-boundary-contract](/concepts/hermes-lifeos-layer-boundary-contract), [hermes-knowledge-base-operating-flow](/concepts/hermes-knowledge-base-operating-flow), [hermes-layer-routing-edge-cases](/queries/hermes-layer-routing-edge-cases)
+- related: [lifeos-overview](/concepts/lifeos-overview), [hermes-lifeos-layer-boundary-contract](/concepts/hermes-lifeos-layer-boundary-contract), [system-governance-operating-model](/concepts/system-governance-operating-model), [hermes-knowledge-base-operating-flow](/concepts/hermes-knowledge-base-operating-flow), [hermes-layer-routing-edge-cases](/queries/hermes-layer-routing-edge-cases)
 

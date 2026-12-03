@@ -1,7 +1,7 @@
 ---
 title: Agent Experience Consolidation Loops
 created: 2026-05-11
-updated: 2026-12-01
+updated: 2026-12-02
 type: concept
 tags:
   - agent
@@ -26,16 +26,13 @@ sources:
   - https://pmc.ncbi.nlm.nih.gov/articles/PMC4588064/
   - https://arxiv.org/html/2611.21648v1
   - https://arxiv.org/abs/2602.16313
-  - https://arxiv.org/html/2602.16313v1
   - https://arxiv.org/abs/2504.19413
   - https://arxiv.org/html/2502.12110v11
   - https://wal.sh/research/2026-agent-memory-systems/
   - https://arxiv.org/abs/2410.10813
-  - https://arxiv.org/html/2410.10813v1
   - https://arxiv.org/html/2602.17692v2
   - https://arxiv.org/html/2608.28978v1
   - https://arxiv.org/abs/2606.24322
-  - https://arxiv.org/html/2606.24322
   - https://arxiv.org/html/2609.25054v1
   - https://arxiv.org/abs/2610.30698
   - docs:https://www.langchain.com/blog/knowledge-factory
@@ -64,14 +61,14 @@ Agent experience consolidation loop 是让 Agent 从历史任务、失败、成�
 章节路由：`Source anchor` · `Online capture and offline consolidation` · `Core pattern` · `Anti-patterns` · `[推论] 参数化经验固化与技能治理裁决矩阵（B_act / P_skill / G_promo / I_rev / I_taint / I_retract）` · `Relations`
 
 ## Source anchor
-- **离线文本复盘（Dreaming）**：[venturebeat-anthropic-dreaming-ai-agents-2026-05-07](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/venturebeat-anthropic-dreaming-ai-agents-2026-05-07.md) 报道的 Claude Managed Agents `dreaming` 并非权重训练，而是离线回顾历史 session 与 memory，提炼 plain-text notes / playbooks 供后续会话复用。
-- **区分经验归档与知识演化**：[microsoft-research-evolib-evolving-knowledge-2026-07-30](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/microsoft-research-evolib-evolving-knowledge-2026-07-30.md)（EvoLib）从成功轨迹提炼技能、从失败提炼反思，经整合与动态加权持续演化知识库；[xudong-han-self-evolving-agent-alloomi-2026-08-13](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/xudong-han-self-evolving-agent-alloomi-2026-08-13.md)（Alloomi）提供筛选轨迹做 LoRA、回放与教师蒸馏的权重后训练对照（CL-Bench 基线与核验块归口 [agent-knowledge-evolution-and-meta-skills](/concepts/agent-knowledge-evolution-and-meta-skills)）。
-- **状态可逆与证据保留分离**：[arxiv-2608-27454-wikiskill](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/papers/arxiv-2608-27454-wikiskill.md)（WikiSkill）区分不可变执行轨迹、持续累积的 Wiki 知识与可回滚 Skill 状态——回滚候选 Skill 时保留支撑后续搜索的证据与拒绝原因。
-- **PR 控制面文件化闭环**：[claude-warp-self-improving-agent-skills-2026-08-26](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/claude-warp-self-improving-agent-skills-2026-08-26.md)（Warp）由内层 Base Skill 执行任务，外层 Improver Skill 对照 PR/Issue 人工反馈生成小粒度 Skill diff 交由人类 PR 审批合并（无准确率或审核工时定量数据，仅作企业实践证据；本地演化动作须允许 `add / delete / replace / merge / move / split / retire / keep`，`[推论]` 不改变既有层间路由与审批边界）。
+- **离线文本复盘（Dreaming）**：[venturebeat-anthropic-dreaming-ai-agents-2026-05-07](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/venturebeat-anthropic-dreaming-ai-agents-2026-05-07.md) 报道的 Claude Managed Agents `dreaming` 并非权重训练，而是离线回顾历史 session 与 memory，提炼 plain-text notes / playbooks 供后续会话复用。
+- **区分经验归档与知识演化**：[microsoft-research-evolib-evolving-knowledge-2026-07-30](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/microsoft-research-evolib-evolving-knowledge-2026-07-30.md)（EvoLib）从成功轨迹提炼技能、从失败提炼反思，经整合与动态加权持续演化知识库；[xudong-han-self-evolving-agent-alloomi-2026-08-13](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/xudong-han-self-evolving-agent-alloomi-2026-08-13.md)（Alloomi）提供筛选轨迹做 LoRA、回放与教师蒸馏的权重后训练对照（CL-Bench 基线与核验块归口 [agent-knowledge-evolution-and-meta-skills](/concepts/agent-knowledge-evolution-and-meta-skills)）。
+- **状态可逆与证据保留分离**：[arxiv-2608-27454-wikiskill](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/papers/arxiv-2608-27454-wikiskill.md)（WikiSkill）区分不可变执行轨迹、持续累积的 Wiki 知识与可回滚 Skill 状态——回滚候选 Skill 时保留支撑后续搜索的证据与拒绝原因。
+- **PR 控制面文件化闭环**：[claude-warp-self-improving-agent-skills-2026-08-26](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/claude-warp-self-improving-agent-skills-2026-08-26.md)（Warp）由内层 Base Skill 执行任务，外层 Improver Skill 对照 PR/Issue 人工反馈生成小粒度 Skill diff 交由人类 PR 审批合并（无准确率或审核工时定量数据，仅作企业实践证据；本地演化动作须允许 `add / delete / replace / merge / move / split / retire / keep`，`[推论]` 不改变既有层间路由与审批边界）。
 
 ## Online capture and offline consolidation
 
-[anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 明确了跨会话知识（广义 memory，不含权重更新）的时间分工：在线执行时轻量捕获显著观察；离线 dreaming 再回看原始记录以纠偏、重组知识表示或调整后续注入。其理论与计算映射包括三层：
+[anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 明确了跨会话知识（广义 memory，不含权重更新）的时间分工：在线执行时轻量捕获显著观察；离线 dreaming 再回看原始记录以纠偏、重组知识表示或调整后续注入。其理论与计算映射包括三层：
 
 - **互补学习系统（CLS）**：McClelland、McNaughton & O'Reilly（1995，[论文 PDF](https://stanford.edu/~jlmcc/papers/McCMcNaughtonOReilly95.pdf)，[PubMed 7624455](https://pubmed.ncbi.nlm.nih.gov/7624455/)）指出海马体以快速稀疏正交表征完成单次情景编码防覆盖，新皮层通过慢速交错回放提取跨样本语义与程序规律；单次轨迹大步长直写共享层会触发灾难性干扰（见 [agent-knowledge-evolution-and-meta-skills](/concepts/agent-knowledge-evolution-and-meta-skills)）。
 - **离线睡眠计算（Sleep-time Compute）**：Lin、Snell 等（2025，[arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）在交互间隙预整理上下文，于 Stateful GSM-Symbolic / AIME 上将同准确率测试期推理算力削减约 `5×`，在 Multi-Query GSM-Symbolic（单上下文 10 查询、测试期单价按睡眠期 10 倍计）下将题均成本降低 `2.5×`（至约 `40%`），收益取决于**未来查询可预测性**（测试期节省不等于含离线预计算的总成本同幅下降）。
@@ -79,7 +76,7 @@ Agent experience consolidation loop 是让 Agent 从历史任务、失败、成�
 
 ### Hypothesis testing and rule verification across model generations (CL-Bench 1.0)
 
-[anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md)（Figure 3 & 5）在 CL-Bench 1.0 数据库长程问答（30 道连续独立会话题，共享持久记忆目录）中对比了无状态基线与启用记忆目录的均值奖励：
+[anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md)（Figure 3 & 5）在 CL-Bench 1.0 数据库长程问答（30 道连续独立会话题，共享持久记忆目录）中对比了无状态基线与启用记忆目录的均值奖励：
 - **仅存未验证猜测（`Sonnet 4.6`：`0.330` $\to$ `0.364`）**：模型答错后散落未检验猜想且主动读记忆不足半数回合；显式提示“先读记忆并验证假设”后升至 `0.641`（`+76%`）。
 - **确认标记与状态区分（`Sonnet 5`：`0.306` $\to$ `0.610`；`Opus 4.7`：`0.383` $\to$ `0.700`）**：`Sonnet 5` 约 `9/10` 回合主动读记忆并按判分器确认纠错；`Opus 4.7` 聚合成单一参考文档并区分 `checked` 与 `unconfirmed`。
 - **规则+证据+陷阱闭环与刚性禁令反噬（`Opus 5`：`0.564` $\to$ `0.828`；`Sonnet 5.5`：`0.644` $\to$ `0.833`；`Opus 5.5`：`0.655` $\to$ `0.838`）**：高分条目同时记录可复用规则、如何确认规则成立的依据、历史答案与陷阱警告；人为强制“只准记失败（`record only failures`）”反而使 `Opus 5` / `Opus 4.7` / `Sonnet 4.6` 增益变化 `-0.234` / `-0.150` / `-0.020`。

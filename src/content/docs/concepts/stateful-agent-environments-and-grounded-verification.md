@@ -1,7 +1,7 @@
 ---
 title: Stateful Agent Environments and Grounded Verification
 created: 2026-08-03
-updated: 2026-12-01
+updated: 2026-12-03
 type: concept
 tags:
   - agent
@@ -15,27 +15,34 @@ sources:
   - raw/articles/microsoft-research-echoverse-computer-use-agent-environments-2026-07-30.md
   - raw/articles/stencil-the-harness-playbook-2026-09-05.md
   - https://arxiv.org/abs/2406.12045
-  - https://arxiv.org/html/2406.12045v1
   - https://arxiv.org/abs/2506.07982
   - https://github.com/amazon-agi/tau2-bench-verified
+  - https://github.com/sierra-research/tau2-bench
   - https://arxiv.org/abs/2507.02825
+  - https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/
+  - https://arxiv.org/abs/2610.24206
+  - https://arxiv.org/abs/2606.29537
+  - https://www.tbench.ai/
+  - https://gvisor.dev/blog/2026/11/12/checkpoint-restore/
 status: stable
 volatility: medium
-review_by: 2027-01-17
+review_by: 2027-04-10
 description: 用 environment + tasks + verifier 评估有状态 Agent 的行为保真、工作流深度与权威结果校验，涵盖
-  τ/τ²-Bench 单双控终态比对、ABC 终态校验三准则及四类失败归因。
+  τ/τ²-Bench 单双控终态比对、2026 跨域基准防作弊与环境重置边界、ABC 终态校验三准则及四类失败归因。
 aliases:
   - grounded-agent-environment
   - 有状态Agent环境与权威终态验证
   - 环境任务与验证器三元评测
-verified_at: 2026-11-02
+verified_at: 2026-12-03
 ---
 
 # Stateful Agent Environments and Grounded Verification
 
 ## Summary
 
-有状态 Agent 的可复用评测单元不是单个页面或一条轨迹，而是 `environment + tasks + verifier`：环境提供跨页面、跨用户和跨操作的状态与约束，任务定义要完成的工作流，验证器从更权威的状态判断结果是否成立。Echoverse（[microsoft-research-echoverse-computer-use-agent-environments-2026-07-30](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/microsoft-research-echoverse-computer-use-agent-environments-2026-07-30.md)）的证据表明，行为保真、状态连贯和工作流深度比单纯增加页面数量或同一环境的轨迹数量更接近泛化问题的核心；但这些结果仍局限于其合成环境、模型和评测配置。
+有状态 Agent 的可复用评测单元不是单个页面或一条轨迹，而是 `environment + tasks + verifier`：环境提供跨页面、跨用户和跨操作的状态与约束，任务定义要完成的工作流，验证器从更权威的状态判断结果是否成立。Echoverse（[microsoft-research-echoverse-computer-use-agent-environments-2026-07-30](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/microsoft-research-echoverse-computer-use-agent-environments-2026-07-30.md)）的证据表明，行为保真、状态连贯和工作流深度比单纯增加页面数量或同一环境的轨迹数量更接近泛化问题的核心；但这些结果仍局限于其合成环境、模型和评测配置。
+
+章节路由：`Durable unit: environment + tasks + verifier` · `Evaluation dimensions` · `What Echoverse contributes` · `Failure attribution` · `Capability worlds and co-evolution` · `AI Agent mapping` · `Evidence boundary` · `Relations`
 
 ## Durable unit: environment + tasks + verifier
 
@@ -51,7 +58,7 @@ verified_at: 2026-11-02
 
 验证器应尽量读取任务的权威结果，而不是把截图相似度或“按钮消失”当成业务成功。对读操作可比较规范化的状态语义；对写操作可比较持久记录的状态翻转和前后 diff；读写混合任务应明确组合规则。验证器也必须能暴露自身偏差，不能把 verifier 错误归因给模型。
 
-### 数据库終态比对与多轮次一致性指标（$\tau$-bench 与 $\text{pass}^k$ 边界）
+### 数据库终态比对与多轮次一致性指标（$\tau$-bench 与 $\text{pass}^k$ 边界）
 
 Shunyu Yao、Noah Shinn、Pedram Razavi 与 Karthik Narasimhan（2024，*$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains*，[arXiv:2406.12045](https://arxiv.org/abs/2406.12045)）在模拟真实零售与航空客服的动态交互基准中，将上述“环境 + 任务 + 权威验证器”形式化为两项核心评测准则：
 - **底层数据库终态比对（Database State Verification）**：Agent 只能通过受领域规则约束的 API 工具读写隐藏数据库；回合结束时，验证器不以对话文本的礼貌度或表面声称定分，而是直接比对**对话结束时的实际数据库状态（Database state）与标注的目标真值状态（Annotated goal state）**是否严格一致。
@@ -69,6 +76,12 @@ Shunyu Yao、Noah Shinn、Pedram Razavi 与 Karthik Narasimhan（2024，*$\tau$-
   1. **全合法解覆盖（O.g.1）**：目标真值状态必须覆盖完成该任务的所有等价合法结果，防止把有效替代路径误判为失败；
   2. **相关与无关状态双检（O.g.2）**：验证状态空间须同时检查**应修改**与**不应修改**的记录或文件，拦截范围外静默副作用；
   3. **防侥幸复杂度（O.g.3）**：状态变量与依赖应具备足够复杂度，避免随机或平凡动作侥幸命中正确终态；同时在基准报告中披露**零动作/平凡代理基线（Trivial Agent, R.13）**与不可避免缺陷的量化影响（R.7–R.11）。
+
+### 2026 跨域基准防作弊与环境重置边界
+
+2026 年的公开基准审计揭示，有状态评测的可信度不仅取决于验证器公式，更取决于**断网防泄漏与洁净重评基础设施**：
+- **静态旧基准退役与作弊路径实证**：[OpenAI（2026-02）](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)已正式停用 SWE-bench Verified，原因包括题库污染与部分测试用例规范瑕疵；[SWE-Bench Pro V2（arXiv:2610.24206）](https://arxiv.org/abs/2610.24206) 进一步审计发现，在未锁网评测中 `32/642` 次运行尝试联网访问代码托管站、其中 `25` 次直接下载被测仓库源码，甚至出现伪造 `go.sum` 或本地构建缓存绕过校验的案例，迫使评测基础设施改为**全程锁定出站网络 + 在全新洁净容器中重新打分（clean-container re-grading）**。
+- **跨域长程有状态基准演进与快速重置**：除对话双控外，[OSWorld 2.0（arXiv:2606.29537）](https://arxiv.org/abs/2606.29537) 扩展至 `108` 条长程桌面工作流，[Terminal-Bench 4.1](https://www.tbench.ai/) 以最长 `8` 小时执行窗按容器终态结果判分，[τ-bench 2.0](https://github.com/sierra-research/tau2-bench) 扩展了多语言（`τ-i18n`）与语音（`voice-v2`）子集（跨版本分数不可直比）。在工程实现上，频繁多轮重复试验（$\text{pass}^k$）的环境重置成本可借 [gVisor 2026-11 检查点恢复](https://gvisor.dev/blog/2026/11/12/checkpoint-restore/)（页缓存 `71 ms`）或 microVM 快照压缩（隔离层细节见 [agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation)）。
 
 ## Evaluation dimensions
 
@@ -103,7 +116,7 @@ Shunyu Yao、Noah Shinn、Pedram Razavi 与 Karthik Narasimhan（2024，*$\tau$-
 
 ## AI Agent mapping
 
-以下是 AI Agent 映射，均为 `[推论]`，不是 Echoverse 或 Stencil（[stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/stencil-the-harness-playbook-2026-09-05.md)）原文事实：
+以下是 AI Agent 映射，均为 `[推论]`，不是 Echoverse 或 Stencil（[stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/stencil-the-harness-playbook-2026-09-05.md)）原文事实：
 
 - 对需要持久业务状态的 GUI 动作，在声明完成前优先读回最权威可用状态；截图变化、AX/driver 的 `confirmed` 或控件消失只证明交互层效果。
 - 对只读浏览、导航、临时 UI 或没有状态契约的任务，不为形式完整而增加业务回读；无法回读时明确验证限制。
@@ -122,5 +135,5 @@ Echoverse 的数字来自特定模型、合成环境和任务配置；真实 Web
 ## Relations
 
 - refines: [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework), [agent-self-validation-loops](/concepts/agent-self-validation-loops)
-- related: [agent-development-lifecycle](/concepts/agent-development-lifecycle), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation), [local-first-sync-confirmed-mirror-outbox-conflict-policy](/concepts/local-first-sync-confirmed-mirror-outbox-conflict-policy), [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology), [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing), [human-machine-scientific-discovery-verification-scarcity](/concepts/human-machine-scientific-discovery-verification-scarcity), [repeated-measures-statistical-power-for-ai-evaluation](/concepts/repeated-measures-statistical-power-for-ai-evaluation)
+- related: [agent-development-lifecycle](/concepts/agent-development-lifecycle), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging), [agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation), [local-first-sync-confirmed-mirror-outbox-conflict-policy](/concepts/local-first-sync-confirmed-mirror-outbox-conflict-policy), [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology), [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing), [human-machine-scientific-discovery-verification-scarcity](/concepts/human-machine-scientific-discovery-verification-scarcity), [repeated-measures-statistical-power-for-ai-evaluation](/concepts/repeated-measures-statistical-power-for-ai-evaluation)
 

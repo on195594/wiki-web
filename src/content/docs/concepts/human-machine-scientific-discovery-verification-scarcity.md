@@ -1,7 +1,7 @@
 ---
 title: Human-Machine Scientific Discovery and Verification Scarcity
 created: 2026-08-18
-updated: 2026-12-01
+updated: 2026-12-02
 type: concept
 tags:
   - agent
@@ -39,7 +39,9 @@ verified_at: 2026-11-02
 
 这不是“AI 已经自动化科学发现”的结论，而是一条更窄的工作原则：**实验产量增加不会自动增加可信知识；验证器、形式化工具和同行评审各自只覆盖不同的证明义务。**
 
-原有数学案例来自 Sean Moran 的个人实验 [towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15.md)：原文不是同行评审研究，其 Hadamard 搜索范围和四平衡点 Maxwell 候选均保留为作者自述，不能升级为数学事实。下文另以 ScientistTwo 预印本提供机器学习研究闭环的实证案例，同样区分作者报告与独立验证。
+原有数学案例来自 Sean Moran 的个人实验 [towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15.md)：原文不是同行评审研究，其 Hadamard 搜索范围和四平衡点 Maxwell 候选均保留为作者自述，不能升级为数学事实。下文另以 ScientistTwo 预印本提供机器学习研究闭环的实证案例，同样区分作者报告与独立验证。
+
+章节路由：`Core distinction: abundance is not acceptance` · `Verification is a coverage lattice, not one score` · `Negative results are bounded knowledge assets` · `Status ledger before narrative confidence` · `Human role moves upstream and downstream` · `Skill formation and reviewer supply` · `Knowledge infrastructure implications` · `Empirical case: ScientistTwo and the cost of closing the loop` · `EVA：基准、结构相似度与功能验证` · `Evidence boundary` · `Layer routing` · `Relations`
 
 ## Core distinction: abundance is not acceptance
 

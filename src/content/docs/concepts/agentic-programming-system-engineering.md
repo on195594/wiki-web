@@ -1,7 +1,7 @@
 ---
 title: Agentic Programming as System Engineering
 created: 2026-05-21
-updated: 2026-12-01
+updated: 2026-12-03
 type: concept
 tags:
   - agent
@@ -21,6 +21,7 @@ sources:
   - concepts/agent-production-harness-and-cloud-runtime-boundaries.md
   - concepts/agent-pre-deploy-regression-and-trace-debugging.md
   - concepts/hermes-python-engineering-capability-checklist.md
+  - concepts/agent-execution-sandboxing-and-browser-isolation.md
   - https://arxiv.org/abs/2406.12045
   - https://www.cs.princeton.edu/techreports/1987/070.pdf
   - https://www.vldb.org/cidrdb/2026/consistency-and-correctness-in-data-oriented-workflow-systems.html
@@ -28,7 +29,8 @@ sources:
   - https://github.com/open-telemetry/semantic-conventions-genai
 status: stable
 description: 定义把 Agentic programming
-  作为确定性宿主控制面包裹有界随机推理算子的软件系统工程原则，并路由持久化重放、预落盘幂等对账、带外语义追踪、取消清理背压与递归严格解析五项运行时契约。
+  作为确定性宿主控制面包裹有界随机推理算子的软件系统工程原则，并路由持久化重放、预落盘幂等对账、带外语义追踪、取消清理背压、递归严格解析与执行沙箱/GUI
+  隔离六项运行时契约。
 aliases:
   - agentic-programming
   - 智能体编程系统工程
@@ -42,9 +44,9 @@ verified_at: 2026-11-02
 
 ## Summary
 
-Agentic programming 的长期价值不在于“更会写 prompt”，而在于把 Agent 视为**由确定性宿主状态机包裹有界非确定性模型算子**的软件工程系统。可靠 Agent 需要分层工程边界：窄工具与递归严格解析（`S_strict`）、最小上下文、受控取消与内存背压（`C_cancel`）、确定性重放或超步检查点（`D_replay`）、预落盘幂等与崩溃后对账（`I_idem`），以及带外可观测追踪与人类审批治理（`T_otel`）。
+Agentic programming 的长期价值不在于“更会写 prompt”，而在于把 Agent 视为**由确定性宿主状态机包裹有界非确定性模型算子**的软件工程系统。可靠 Agent 需要分层工程边界：窄工具与递归严格解析（`S_strict`）、最小上下文、受控取消与内存背压（`C_cancel`）、确定性重放或超步检查点（`D_replay`）、预落盘幂等与崩溃后对账（`I_idem`）、内核级执行沙箱与浏览器语义隔离（`I_iso / S_gui`），以及带外可观测追踪与人类审批治理（`T_otel`）。
 
-本页来自 [machinelearningmastery-agentic-programming-roadmap-2026-05-20](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/machinelearningmastery-agentic-programming-roadmap-2026-05-20.md)，并与 [agent-context-engineering](/concepts/agent-context-engineering)、[typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)、[agent-development-lifecycle](/concepts/agent-development-lifecycle) 衔接。原文中的市场数字、框架生态判断和“2026 视角”只作为作者背景，不作为 AI Agent 的事实基线或选型标准。
+本页来自 [machinelearningmastery-agentic-programming-roadmap-2026-05-20](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/machinelearningmastery-agentic-programming-roadmap-2026-05-20.md)，并与 [agent-context-engineering](/concepts/agent-context-engineering)、[typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)、[agent-development-lifecycle](/concepts/agent-development-lifecycle) 衔接。原文中的市场数字、框架生态判断和“2026 视角”只作为作者背景，不作为 AI Agent 的事实基线或选型标准。
 
 ## Core principle
 
@@ -60,7 +62,7 @@ Agentic programming 的长期价值不在于“更会写 prompt”，而在于�
 
 ### Built backwards anti-pattern: model-as-orchestrator
 
-Benjamin Nweke 的 Towards Data Science 文章 [towardsdatascience-most-ai-agents-built-backwards-2026-05-27](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/towardsdatascience-most-ai-agents-built-backwards-2026-05-27.md) 给这类失败补了一个好用的诊断标签：**built backwards**。它指的是从“想让 Agent 做什么”出发，挂工具、写 prompt，然后假设模型推理会自动补齐上下文准备、状态同步、重试、工具失败恢复和验证归因。
+Benjamin Nweke 的 Towards Data Science 文章 [towardsdatascience-most-ai-agents-built-backwards-2026-05-27](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/towardsdatascience-most-ai-agents-built-backwards-2026-05-27.md) 给这类失败补了一个好用的诊断标签：**built backwards**。它指的是从“想让 Agent 做什么”出发，挂工具、写 prompt，然后假设模型推理会自动补齐上下文准备、状态同步、重试、工具失败恢复和验证归因。
 
 AI Agent 映射：模型可以负责“在已准备好的上下文里决定下一步”，但不应拥有整个 workflow 架构。上下文准备、状态同步、工具执行、重试、可观测性、验证和回滚都应有显式归属；如果一个 workflow 说不清这些职责分别在哪一层，它就不适合进入 active skill、cron、runtime 或 gateway。
 
@@ -121,11 +123,11 @@ AI Agent 映射：这类风险应由 [agent-failure-closed-loop-evaluation](/con
 
 ## Control pattern: reasoning, action, and observation
 
-ReAct ([arxiv-2210-03629-react](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/papers/arxiv-2210-03629-react.md)) provides primary evidence for interleaving language reasoning with task-specific actions and environment observations. Its benchmark results are mixed rather than universal: external interaction can reduce unsupported internal reasoning, but search failures, wrong subgoals and repeated steps create new error paths. AI Agent should therefore treat ReAct as an optional trajectory shape for tasks that need iterative environment evidence, not as a default for deterministic, low-risk or already well-specified work. See [agent-architecture-primary-paper-map](/queries/agent-architecture-primary-paper-map).
+ReAct ([arxiv-2210-03629-react](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/papers/arxiv-2210-03629-react.md)) provides primary evidence for interleaving language reasoning with task-specific actions and environment observations. Its benchmark results are mixed rather than universal: external interaction can reduce unsupported internal reasoning, but search failures, wrong subgoals and repeated steps create new error paths. AI Agent should therefore treat ReAct as an optional trajectory shape for tasks that need iterative environment evidence, not as a default for deterministic, low-risk or already well-specified work. See [agent-architecture-primary-paper-map](/queries/agent-architecture-primary-paper-map).
 
-## [推论] 确定性宿主与有界随机算子分层及五参数运行时契约路由
+## [推论] 确定性宿主与有界随机算子分层及六参数运行时契约路由
 
-`[推论]` 从系统工程视角消除“built backwards”反模式的公理化做法，是将大语言模型严格建模为**有界随机推理算子** $M_\theta: \mathcal{C}_{\text{min}} \to \mathcal{Y}_{\text{schema}}$，而将所有状态持久化、外部写操作账本（[arXiv:2611.23353v2](https://arxiv.org/html/2611.23353v2)）、并发任务生命周期及跨协议遥测（[OpenTelemetry GenAI Semantic Conventions](https://github.com/open-telemetry/semantic-conventions-genai)）保留在**确定性宿主状态机** $(S, \Sigma, \delta_{\text{det}})$ 内。具体工程落地由以下五个正交运行时契约参数在各自单一事实源（SSOT）页面主维护，本页负责顶层架构路由而不重复展开细则：
+`[推论]` 从系统工程视角消除“built backwards”反模式的公理化做法，是将大语言模型严格建模为**有界随机推理算子** $M_\theta: \mathcal{C}_{\text{min}} \to \mathcal{Y}_{\text{schema}}$，而将所有状态持久化、外部写操作账本（[arXiv:2611.23353v2](https://arxiv.org/html/2611.23353v2)）、并发任务生命周期、不可信代码/浏览器隔离边界及跨协议遥测（[OpenTelemetry GenAI Semantic Conventions](https://github.com/open-telemetry/semantic-conventions-genai)）保留在**确定性宿主状态机** $(S, \Sigma, \delta_{\text{det}})$ 内。具体工程落地由以下六个正交运行时契约参数在各自单一事实源（SSOT）页面主维护，本页负责顶层架构路由而不重复展开细则：
 
 | 契约参数 | 系统职责分层与核心不变量 | 违背时的典型退化现象 | 规则主维护页（SSOT） |
 | :--- | :--- | :--- | :--- |
@@ -134,6 +136,7 @@ ReAct ([arxiv-2210-03629-react](https://github.com/on195594/wiki/blob/43b732495e
 | `T_otel` | **带外语义追踪与载荷隔离**：默认 `CAPTURE_CONTENT=NO_CONTENT`；MCP 经 `params._meta` 传 `traceparent` | 将 `traceparent` 塞入工具业务参数触发严格 Schema 报错，或敏感载荷直泄遥测后端 | [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging) |
 | `C_cancel` | **取消安全与队列内存背压**：保护 `CancelledError` 传播、电平触发有界屏蔽清理、有界队列背压及自由线程构建导入生产依赖后的 GIL 状态检查 | 吞取消损坏 `TaskGroup`，仅用 `Semaphore` 撑爆待执行内存，或 C 扩展静默重开 GIL | [hermes-python-engineering-capability-checklist](/concepts/hermes-python-engineering-capability-checklist) |
 | `S_strict` | **递归严格解析与 $O(1)$ 分派**：共享 `strict=True, extra='forbid'` 基类、判别联合、单例 `TypeAdapter` 与截断完整性校验 | 子模型退回 Lax 吞掉幻觉字段，无标签联合报错冲垮上下文，或静默摄取 HTTP 200 截断载荷编造结论 | [hermes-python-engineering-capability-checklist](/concepts/hermes-python-engineering-capability-checklist), [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) |
+| `I_iso / S_gui` | **执行面强隔离与凭据外置**：不可信代码运行于 V8/Wasm/gVisor/microVM 隔离层，强制网络层出口过滤与沙箱外代理凭据注入；浏览器/GUI 高敏写操作按独立 Profile 与语义层授权 | 共享内核容器逃逸、`HTTP_PROXY` 被直连套接字绕过、注入后凭据外泄或视觉提示注入劫持已登录会话 | [agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation), [agent-security-architecture-and-prompt-injection-defense](/concepts/agent-security-architecture-and-prompt-injection-defense) |
 
 ## AI Agent layer routing
 
@@ -155,5 +158,5 @@ ReAct ([arxiv-2210-03629-react](https://github.com/on195594/wiki/blob/43b732495e
 ## Relations
 
 - depends_on: [agent-context-engineering](/concepts/agent-context-engineering), [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries), [agent-development-lifecycle](/concepts/agent-development-lifecycle)
-- related: [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs), [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation), [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-architecture-primary-paper-map](/queries/agent-architecture-primary-paper-map), [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging), [hermes-python-engineering-capability-checklist](/concepts/hermes-python-engineering-capability-checklist)
+- related: [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs), [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation), [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-architecture-primary-paper-map](/queries/agent-architecture-primary-paper-map), [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging), [hermes-python-engineering-capability-checklist](/concepts/hermes-python-engineering-capability-checklist), [agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation)
 

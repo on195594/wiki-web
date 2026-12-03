@@ -35,13 +35,13 @@ verified_at: 2026-11-02
 # AI Agent Context Engineering Design Priorities
 
 ## Summary
-基于 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)（及 [tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md)）的结论，AI Agent 若要提升长对话、复杂任务与多步工作流的稳定性，重点不该只放在“再接更多检索源”，而应优先建设一层可度量的 context engineering：明确决定哪些信息进入上下文、如何按边际效用排序、在不破坏前缀缓存与关键约束的前提下如何压缩，以及何时将长期知识写回外部载体。执行面总纲见 [agent-context-engineering](/concepts/agent-context-engineering)，单屏装配清单见 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)。
+基于 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)（及 [tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md)）的结论，AI Agent 若要提升长对话、复杂任务与多步工作流的稳定性，重点不该只放在“再接更多检索源”，而应优先建设一层可度量的 context engineering：明确决定哪些信息进入上下文、如何按边际效用排序、在不破坏前缀缓存与关键约束的前提下如何压缩，以及何时将长期知识写回外部载体。执行面总纲见 [agent-context-engineering](/concepts/agent-context-engineering)，单屏装配清单见 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)。
 
 ## Diagnose before adding controls
 
 先在目标任务中确认是否存在上下文超限、重复回读、旧状态污染或关键约束丢失，再检查宿主已有的压缩、检索和预算能力。下面列出候选改进方向，不声称任何 Agent 当前缺少这些组件，也不要求新增统一调度器。
 
-GitHub Copilot 的公开工程案例 [github-copilot-cost-efficient-coding-2026-09-02](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/github-copilot-cost-efficient-coding-2026-09-02.md) 提供了一个关键校准：上下文优化的目标应是任务端到端总成本和结果质量，而不是单次 tool result 的 Token 数。压缩后若触发回读、重跑或额外交互，便是失败信号；源码和任意脚本结果应优先保真，搜索结果应无损重排，只有重复性噪声适合选择性压缩。
+GitHub Copilot 的公开工程案例 [github-copilot-cost-efficient-coding-2026-09-02](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/github-copilot-cost-efficient-coding-2026-09-02.md) 提供了一个关键校准：上下文优化的目标应是任务端到端总成本和结果质量，而不是单次 tool result 的 Token 数。压缩后若触发回读、重跑或额外交互，便是失败信号；源码和任意脚本结果应优先保真，搜索结果应无损重排，只有重复性噪声适合选择性压缩。
 
 ## Improvement priorities when a gap is observed
 优先级建议按收益 / 实施难度排序，而不是按概念完整度排序。
@@ -73,7 +73,7 @@ GitHub Copilot 的公开工程案例 [github-copilot-cost-efficient-coding-2026-
 
 ## 参数化上下文预算与总成本评估模型（`B_ctx / U_blk / C_total / R_probe`）
 
-**[推论]** 本节作为上下文集群四参数评估模型的唯一主维护位置（SSOT），结合位置退化（[Liu et al., TACL 2024](https://arxiv.org/abs/2307.03172)）、信息瓶颈（[Tishby et al., 1999](https://arxiv.org/abs/physics/0004057)）与总成本校准（[github-copilot-cost-efficient-coding-2026-09-02](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/github-copilot-cost-efficient-coding-2026-09-02.md)），定义四个可选治理变量（具体配额由目标项目实测标定，不预设硬编码默认值）：
+**[推论]** 本节作为上下文集群四参数评估模型的唯一主维护位置（SSOT），结合位置退化（[Liu et al., TACL 2024](https://arxiv.org/abs/2307.03172)）、信息瓶颈（[Tishby et al., 1999](https://arxiv.org/abs/physics/0004057)）与总成本校准（[github-copilot-cost-efficient-coding-2026-09-02](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/github-copilot-cost-efficient-coding-2026-09-02.md)），定义四个可选治理变量（具体配额由目标项目实测标定，不预设硬编码默认值）：
 
 | 参数 | 定义与形式化关系 | 越界信号与治理动作 |
 | :--- | :--- | :--- |

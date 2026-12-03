@@ -1,7 +1,7 @@
 ---
 title: AI Agent LifeOS Layer Boundary Contract
 created: 2026-05-18
-updated: 2026-12-01
+updated: 2026-12-02
 type: concept
 tags:
   - agent
@@ -38,6 +38,8 @@ verified_at: 2026-11-02
 本页定义 AI Agent LifeOS 七类核心原语——`wiki`、`memory`、`skill`、`cron`、`MCP`、`profile` 与 `session`——之间的职责边界、准入条件与越界裁决契约。
 
 与通用上下文路由检查表不同，本页的核心差异点在于 **LifeOS 的拓扑不变量**：默认将完整的跨领域语义层保留在**主协调上下文**中，优先通过知识（`wiki`）、稳定事实（`memory`）、方法（`skill`）、调度（`cron`）和外部工具接入（`MCP`）实现功能解耦，仅在确有**运行时状态与权限保护域隔离**需求时才引入独立的 `profile`。上下文窗口预算与项目状态规则见 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)；总体演进阶段见 [hermes-lifeos-executable-architecture](/concepts/hermes-lifeos-executable-architecture)。
+
+章节路由：`能力与术语边界` · `理论与安全根基：Lampson 保护域、访问控制矩阵与命名空间视图` · `核心拓扑契约` · `七层职责与越界契约详解` · `[推论] 七层契约一屏裁决矩阵` · `LifeOS 典型反模式清单` · `与相邻规范页面的关系` · `Relations`
 
 ## 能力与术语边界
 

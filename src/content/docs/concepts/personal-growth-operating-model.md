@@ -1,7 +1,7 @@
 ---
 title: Personal Growth Operating Model
 created: 2026-04-21
-updated: 2026-11-29
+updated: 2026-12-03
 type: concept
 tags:
   - lifeos
@@ -21,6 +21,10 @@ sources:
   - docs:https://store.hbr.org/product/double-loop-learning-in-organizations/77502
   - docs:https://doi.org/10.1016/j.chb.2024.108386
   - docs:https://doi.org/10.1093/pnasnexus/pgaf316
+  - https://pubmed.ncbi.nlm.nih.gov/12683469/
+  - https://pubmed.ncbi.nlm.nih.gov/12603781/
+  - https://pubmed.ncbi.nlm.nih.gov/38759474/
+  - https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.02072/full
 status: stable
 description: 定义个人成长在 LifeOS 中的目标、刻意练习边界、认知负荷管理、单双环复盘与压力下迁移验证系统。
 volatility: low
@@ -29,6 +33,7 @@ aliases:
   - growth-operating-model
   - 个人成长运行模型
   - 刻意练习边界与双环复盘
+verified_at: 2026-12-03
 ---
 
 # Personal Growth Operating Model
@@ -64,6 +69,12 @@ aliases:
 
 ### 4. Identity should stay evolvable via double-loop learning
 成长系统必须保留自我更新能力，避免被既有标签或阶段性成功锁死。借鉴 Chris Argyris（1977，*Harvard Business Review* 55(5): 115–125，[*Double Loop Learning in Organizations* 官方记录](https://store.hbr.org/product/double-loop-learning-in-organizations/77502)，付费墙摘要）与 Chris Argyris & Donald Schön（1978，《Organizational Learning》）的**单环与双环学习（Single-Loop vs. Double-Loop Learning）**区分：单环复盘是在既有目标与假设不变的前提下修正执行动作；双环复盘则在偏差反复出现时重新审视底层的目标设定、价值排序与心智模型本身。
+
+### 5. Protect sleep-duration floors and off-job psychological detachment
+高质刻意练习与双环复盘高度依赖生理与认知恢复底座，且人脑对自身睡眠债存在系统性主观误判：
+- **慢性睡眠限制与主观困倦失准**：[Van Dongen 等（2003，*Sleep*）](https://pubmed.ncbi.nlm.nih.gov/12683469/)对 48 名成人进行 14 天受控实验（每晚卧床 4/6/8 小时）发现，连续每晚 4 小时或 6 小时睡眠会导致警觉性与工作记忆缺陷持续线性累积（清醒超过 $15.84\text{ h}$，$\text{SE}=0.73\text{ h}$ 后失误率近线性上升），最终相当于连续 1–2 夜完全剥夺睡眠；但受试者的主观困倦评分在头几晚后即趋于平台，且无法区分 6 小时与 4 小时组。[Belenky 等（2003，*J. Sleep Res.*）](https://pubmed.ncbi.nlm.nih.gov/12603781/)（$N=66$，7 天限制 + 3 晚 8 小时恢复）进一步表明，5 小时与 7 小时限制组的客观反应速度在连续 3 晚 8 小时补觉后仍未完全恢复基线。[Wüst 等（2024，*Sleep Med. Rev.*）](https://pubmed.ncbi.nlm.nih.gov/38759474/)对 44 项单夜睡眠限制（2–6 小时）研究的元分析则界定了短期边界：单夜限制会显著拉升主观困倦（$\text{SMD}=0.986$）并损害持续注意力（反应时 $\text{SMD}=0.512$、失误 $\text{SMD}=0.489$，存在发表偏倚提示 $t(24)=2.80, p=0.01$），但对工作记忆与抑制控制多保持相对豁免——真正危险的是多日累积后“自以为适应了”的认知盲区。
+- **下班心理脱离与恢复边界**：[Wendsche & Lohmann-Haislah（2017）](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.02072/full)元分析（$k=91, N=38,124$）显示，下班后在心理上脱离工作与较低的情绪耗竭和疲劳、较好的睡眠与幸福感相关（相关性证据，异质性高）；效应量、纵向证据及与创造力/情境绩效的负向边界由 [work-and-career-operating-model](/concepts/work-and-career-operating-model) 主维护。
+- **[推论] 对 `P` 的硬约束**：安排成长净投入 $H_P$ 时，不能以“感觉还不困”作为压缩睡眠的依据，应以客观睡眠时长底线和工作收尾后的脱离缓冲为前置硬约束。
 
 ## Parameterized review variables
 [推论] 以下是基于本页原则的可选回顾参数，不是经验证的成长评分量表。参数无仓库默认值，具体记录留在私有系统：

@@ -1,7 +1,7 @@
 ---
 title: Trend-Following Trading System (Summary of Leontraveller Public Notes)
 created: 2026-04-17
-updated: 2026-11-29
+updated: 2026-12-02
 type: concept
 tags:
   - investment
@@ -34,9 +34,11 @@ volatility: low
 ## Summary
 这两篇笔记可以压缩成一套很鲜明的交易框架：放弃抄底、预测和复杂花活，转向顺势、止损、控回撤、尊重价格行为，并把主动交易限制在自己真正能执行的系统内。
 
-来源：leontraveller.com 公开投资笔记（[leontraveller-investment-notes-1-2026-04-17](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/leontraveller-investment-notes-1-2026-04-17.md)、[leontraveller-investment-notes-2-2026-04-17](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/leontraveller-investment-notes-2-2026-04-17.md)，含原文 URL 与署名）。
+来源：leontraveller.com 公开投资笔记（[leontraveller-investment-notes-1-2026-04-17](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/leontraveller-investment-notes-1-2026-04-17.md)、[leontraveller-investment-notes-2-2026-04-17](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/leontraveller-investment-notes-2-2026-04-17.md)，含原文 URL 与署名）。
 
 证据边界：本页是对公开来源观点的教育性整理，不构成投资建议，也不包含 Wiki 作者的真实账户、持仓或交易记录。
+
+章节路由：`Core thesis` · `What the author is really optimizing for` · `From cheapness to strength` · `Stop arguing with the market` · `Trend following as the practical answer` · `Why new highs matter in this framework` · `Risk control is the actual edge` · `Simplicity over complexity` · `Market structure and the role of TA` · `The author’s view of alpha` · `Practical rules distilled from the two essays` · `Limits and caveats` · `Takeaway` · `Relations`
 
 ## Core thesis
 如果把作者观点压成一句话，就是：

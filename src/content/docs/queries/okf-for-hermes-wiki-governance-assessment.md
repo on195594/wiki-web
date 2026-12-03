@@ -1,7 +1,7 @@
 ---
 title: OKF Concepts for AI Agent Wiki Governance Assessment
 created: 2026-06-18
-updated: 2026-12-01
+updated: 2026-12-03
 type: query
 tags:
   - agent
@@ -100,7 +100,7 @@ OKF 对 AI Agent wiki 有用，但只应作为机器可读治理增强参考，�
 
 ## 企业规模化实现证据：Google Cloud Knowledge Catalog
 
-Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-26](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 表明，OKF bundle 可以在不改变其 Markdown/YAML 交付形态的前提下映射到企业 Catalog，但这是供应商特定的规模化方案，不改变 AI Agent 当前的本地架构裁决。
+Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-26](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 表明，OKF bundle 可以在不改变其 Markdown/YAML 交付形态的前提下映射到企业 Catalog，但这是供应商特定的规模化方案，不改变 AI Agent 当前的本地架构裁决。
 
 ### 来源中的实现事实
 
@@ -143,9 +143,9 @@ Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-2
 
 ## Pilot scope and current rollout status
 
-知识对象增强最早在首批 5 个治理核心页完成试点（[Human and AI Agent Shared Knowledge Architecture](/concepts/hermes-knowledge-architecture)、[Wiki Ingestion Workflow](/concepts/wiki-ingestion-workflow)、[Wiki Page Writing Standards](/concepts/hermes-wiki-page-writing-standards)、[Wiki Lint and Health Check Standards](/concepts/hermes-wiki-lint-and-health-check-standards)、[AI Agent Memory Skills Wiki Boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）。经日常任务触达下的渐进维护，截至 2026-12-01，`_meta/catalog.json` 收录的全部 **139 篇正式页**已覆盖一句话 `description`、受控 `aliases`、`volatility` 与仅指向正式页的 `## Relations`。
+知识对象增强最早在首批 5 个治理核心页完成试点（[Human and AI Agent Shared Knowledge Architecture](/concepts/hermes-knowledge-architecture)、[Wiki Ingestion Workflow](/concepts/wiki-ingestion-workflow)、[Wiki Page Writing Standards](/concepts/hermes-wiki-page-writing-standards)、[Wiki Lint and Health Check Standards](/concepts/hermes-wiki-lint-and-health-check-standards)、[AI Agent Memory Skills Wiki Boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）。经日常任务触达下的渐进维护，截至 2026-12-03，`_meta/catalog.json` 与[主题目录](/topics)收录的全部 **141 篇正式页**（实时总数以主题目录头部 `Indexed pages` 为唯一事实源）已覆盖一句话 `description`、受控 `aliases`、`volatility` 与仅指向正式页的 `## Relations`。
 
-后续维护继续遵循按需最小补丁原则：新建或触达页面时保持 YAML 1.2 兼容写法、简洁路由 `description` 与正式页关系边界，不为追求原生 OKF 字段外观而启动破坏性格式迁移。每次修改后同步 catalog、运行门禁并更新 `log`；结构元数据齐备不代表页面事实已获全面核验。
+后续维护继续遵循按需最小补丁原则：新建或触达页面时保持 YAML 1.2 兼容写法、简洁路由 `description` 与正式页关系边界，不为追求原生 OKF 字段外观而启动破坏性格式迁移。每次修改后同步 catalog、运行门禁并更新 [log.md](https://github.com/on195594/wiki/blob/main/log.md)；结构元数据齐备不代表页面事实已获全面核验。
 
 ## Governance risks
 

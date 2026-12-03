@@ -1,7 +1,7 @@
 ---
 title: Loop Engineering for AI Agent Workflows
 created: 2026-06-10
-updated: 2026-12-01
+updated: 2026-12-03
 type: concept
 tags:
   - agent
@@ -22,6 +22,8 @@ sources:
   - https://www.inf.u-szeged.hu/~akiss/pub/fulltext/hodovan2016modernizing.pdf
   - https://www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/single-server-queue-in-heavy-traffic/81C55BC00A68FE6D5385638AA0B0AF37
   - https://academic.oup.com/jrsssb/article/24/2/383/7035157
+  - https://arxiv.org/html/2610.29147
+  - https://arxiv.org/html/2606.14589v1
 status: stable
 description: 定义 AI Agent 工作流中计划、执行、验证和修正的 loop engineering 方法，含离散控制 Lyapunov
   变体收敛判据及阶段自主度、首次编辑经济性、循环势函数熔断与人类审查队列利用率四维裁决矩阵。
@@ -41,13 +43,15 @@ verified_at: 2026-11-02
 
 Loop engineering 是把 coding agent 从“一轮 prompt → 一轮回答”的交互，提升为可审计的工作闭环：发现任务、隔离执行、验证结果、记录状态，并决定下一步。对 AI Agent 来说，它不是立即新增 cron/daemon/runtime 的理由，而是按目标宿主已有的委派、方法、产物记录与工作区能力组织验证闭环；缺少子代理时可由单 Agent 与工具顺序完成。
 
+章节路由：`Durable principle` · `Task-level efficiency evidence` · `Minimal executable landing` · `Deterministic dispatcher inside bounded loops` · `从一个可复现缺陷验证交付闭环` · `Source idea` · `LangChain loop-stack extension` · `Article-summary workflow application` · `AI Agent mapping` · `Adoption rule` · `Operating rules` · `[推论] 参数化编码工作流与循环控制裁决矩阵（L_auto / E_first / V_loop / ρ_rev）` · `What not to promote` · `Relations`
+
 ## Durable principle
 
 AI Agent 中的 agent loop 应被设计为可审计闭环：自动或半自动发现任务，隔离执行，独立验证，外部记录状态，并在人类确认点前停止。任何 runtime、cron、MCP、gateway、wrapper 或生产侧自动改动都必须另走 active-layer 审批、备份、验证和回滚。
 
 ## Task-level efficiency evidence
 
-GitHub Copilot 的工程案例 [github-copilot-cost-efficient-coding-2026-09-02](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/github-copilot-cost-efficient-coding-2026-09-02.md) 补充了一条可复用但需本地验证的规则：优化完整任务交付，而不是孤立的单次工具调用。压缩某次输出如果导致 Agent 回读原文、重跑命令、增加轮次或携带更多历史上下文，局部 Token 节省可能转化为更高的总成本。
+GitHub Copilot 的工程案例 [github-copilot-cost-efficient-coding-2026-09-02](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/github-copilot-cost-efficient-coding-2026-09-02.md) 补充了一条可复用但需本地验证的规则：优化完整任务交付，而不是孤立的单次工具调用。压缩某次输出如果导致 Agent 回读原文、重跑命令、增加轮次或携带更多历史上下文，局部 Token 节省可能转化为更高的总成本。
 
 可复用的最小控制集：
 - 源代码、`git diff`、`git show` 和任意脚本结果默认保持原样；搜索结果可无损重排但不得丢匹配项；只对可预测的安装、构建、测试和进度噪声做选择性压缩。
@@ -65,7 +69,7 @@ GitHub Copilot 的工程案例 [github-copilot-cost-efficient-coding-2026-09-02]
 
 ## Deterministic dispatcher inside bounded loops
 
-当循环面对多个可能动作时（参见 [towardsdatascience-rag-workflow-loop-dispatcher-2026-08-14](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/towardsdatascience-rag-workflow-loop-dispatcher-2026-08-14.md)），优先采用“模型提信号、代码控流程”的非对称控制面，而不是让模型自由决定工具序列和循环长度：
+当循环面对多个可能动作时（参见 [towardsdatascience-rag-workflow-loop-dispatcher-2026-08-14](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/towardsdatascience-rag-workflow-loop-dispatcher-2026-08-14.md)），优先采用“模型提信号、代码控流程”的非对称控制面，而不是让模型自由决定工具序列和循环长度：
 
 - 模型只产生类型化诊断信号；程序化校验与外部验证可提供更强信号，确定性 dispatcher 根据显式规则选择下一步。
 - 每类 trigger 映射到一个命名、可测试的 action；每轮保留 `trigger / action / state delta / verifier result`，便于审计和定位错误规则。
@@ -85,9 +89,14 @@ GitHub Copilot 的工程案例 [github-copilot-cost-efficient-coding-2026-09-02]
    $$\text{Stop}(t) \iff \big(V(s_t) = 0\big) \;\lor\; \big(t \ge T_{\max}\big) \;\lor\; \big(h(s_t) \in \mathcal{H}_t\big) \;\lor\; \left(\min_{j \in [t - K_{\text{stall}} + 1,\, t]} \Delta V_j \ge 0\right)$$
    这一确定性熔断机制从数学上保证了有界循环不会因模型“盲目自信地重复同一失败动作”而耗尽 Token 预算或破坏工作区基线。
 
+由此引出有界循环的三项工程契约：
+- **执行停止 $\neq$ 有效终止**：[推论] 上式中 $V(s_t) = 0$ 是经验证达成终态，其余三项只是停止执行；报告时必须区分两者，耗尽轮次、命中重复状态或停滞熔断都不能报告为“完成”。
+- **显式代理状态与周期预算**：多代理演绎验证框架 Verdict（*Multi-Agent Parallel Modular Verification*，[arXiv:2610.29147](https://arxiv.org/html/2610.29147)，§VI-A）的编排器把每个代理建模为 `WORK / IDLE / WAIT / TERM` 四态状态机，并为每个代理设周期预算（`max_cycles`）。[推论] 把等待外部反馈、空闲与终止显式分开，可避免挂起轮次被误计为进展或掩盖真实停滞。
+- **静默失败与接缝缩减**：*When Errors Become Narratives: A Longitudinal Taxonomy of Silent Failures in a Production LLM Agent Runtime*（[arXiv:2606.14589v1](https://arxiv.org/html/2606.14589v1)）提出五类（A–E）静默失败分类，其中 D 类是模型把错误改写成流畅可信叙事的链式幻觉与编造。作者主张可靠性工程优先缩减接缝（seam reduction），而不是不断叠加防御；其“日落法则”（Sunset Law）规定退役既有复杂度优先于新增保护。
+
 ## 从一个可复现缺陷验证交付闭环
 
-Alice Moore 在 Builder.io 的 [builderio-agentic-software-factory-one-bug-2026-09-29](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/builderio-agentic-software-factory-one-bug-2026-09-29.md)（2026-09-29）给出了一条窄范围实践路径：先让一个缺陷走通“报告 → 复现 → 修复 → 核验 → 人工审查”，再复用到下一份报告。它补充本页的交付案例，不是新的 Agent 架构，也不证明应该立即扩大自主权限。
+Alice Moore 在 Builder.io 的 [builderio-agentic-software-factory-one-bug-2026-09-29](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/builderio-agentic-software-factory-one-bug-2026-09-29.md)（2026-09-29）给出了一条窄范围实践路径：先让一个缺陷走通“报告 → 复现 → 修复 → 核验 → 人工审查”，再复用到下一份报告。它补充本页的交付案例，不是新的 Agent 架构，也不证明应该立即扩大自主权限。
 
 - **先检查输入与范围**：初期限定一个仓库、一个反馈源和无需产品裁决的可复现缺陷；用干跑核对候选选择与复现方案。若把排序复位扩成看板重设计，先收敛范围；若行为预期含糊，先澄清，而不是盲目改代码。
 - **让新会话能独立到达故障现场**：从干净检出开始，能登录有正确权限的测试账号、使用含代表性记录和关系的数据、进入目标页面，并观察浏览器错误与服务端日志。云端预览和本地运行都可以；构建成功不代表产品行为可验证。把具体启动、数据准备和登录步骤放在目标项目文档，而不是依赖人类口传或本页提供通用命令。
@@ -101,7 +110,7 @@ Alice Moore 在 Builder.io 的 [builderio-agentic-software-factory-one-bug-2026-
 
 ## Source idea
 
-Addy Osmani 的 [addyosmani-loop-engineering-2026-06-08](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/addyosmani-loop-engineering-2026-06-08.md) 把 loop 拆成几个构件：
+Addy Osmani 的 [addyosmani-loop-engineering-2026-06-08](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/addyosmani-loop-engineering-2026-06-08.md) 把 loop 拆成几个构件：
 
 - automations：周期性发现、分发、triage 任务；
 - worktrees：隔离并行 agent 的修改，避免互相覆盖；
@@ -118,7 +127,7 @@ LangChain 的《The Art of Loop Engineering》把 loop engineering 进一步拆�
 
 1. **Agent Loop**：让 Agent 调用工具完成任务，但不把单次执行视为质量保证。
 2. **Verification Loop**：用测试、CI、规则检查、LLM-as-judge 或人工审查把输出送回修正。
-3. **Event-driven Loop**：用 Cron、Webhook、频道监听或 Telegram 指令把 Agent 接入真实工作流。
+3. **Event-driven Loop**：用 Cron、Webhook、频道监听或消息通道指令把 Agent 接入真实工作流。
 4. **Hill Climbing Loop**：从 traces、失败案例、用户纠正和复盘中反向改进 prompt、skills、grader、项目规则或知识层。
 
 对 AI Agent 来说，这篇文章的价值不是 LangChain API，而是为模型执行、方法复用与共享知识的协作提供统一框架：**执行本身不是完成，必须有验证回路；事故不是噪音，而是 hill-climbing 的输入。**
@@ -212,5 +221,5 @@ LangChain 的《The Art of Loop Engineering》把 loop engineering 进一步拆�
 ## Relations
 
 - depends_on: [agent-self-validation-loops](/concepts/agent-self-validation-loops), [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist), [hermes-lifeos-layer-boundary-contract](/concepts/hermes-lifeos-layer-boundary-contract)
-- related: [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows), [first-edit-economy-for-coding-agents](/concepts/first-edit-economy-for-coding-agents), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-context-engineering](/concepts/agent-context-engineering), [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary), [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules), [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow), [ai-code-review-governance-and-convergence](/concepts/ai-code-review-governance-and-convergence)
+- related: [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows), [first-edit-economy-for-coding-agents](/concepts/first-edit-economy-for-coding-agents), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-context-engineering](/concepts/agent-context-engineering), [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary), [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules), [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow), [ai-code-review-governance-and-convergence](/concepts/ai-code-review-governance-and-convergence), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)
 

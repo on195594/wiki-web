@@ -1,7 +1,7 @@
 ---
 title: AI Task Delegation Patterns from Local-Cloud Hybrid LLMs
 created: 2026-07-03
-updated: 2026-12-01
+updated: 2026-12-03
 type: concept
 tags:
   - agent
@@ -16,6 +16,9 @@ sources:
   - concepts/subagent-orchestration-patterns.md
   - concepts/agent-context-engineering.md
   - https://arxiv.org/abs/2605.26128
+  - https://arxiv.org/html/2502.15964
+  - https://arxiv.org/html/2510.08439v1
+  - https://arxiv.org/abs/2609.32917
 status: stable
 volatility: medium
 review_by: 2027-02-28
@@ -33,9 +36,11 @@ verified_at: 2026-11-02
 
 ## Summary
 
-Towards Data Science 的 `Stop Choosing Between Local and Cloud LLMs`（[towardsdatascience-local-cloud-llm-hybrid-patterns-2026-07-02](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/towardsdatascience-local-cloud-llm-hybrid-patterns-2026-07-02.md)）表面讨论本地模型与云端模型的混合架构，但对 AI Agent 更可迁移的结论是：**父 Agent / PM 不应把完整上下文无差别交给一个强模型，而应根据任务方向、触发条件、风险和目的，把最小任务包交给合适的 AI 执行者，并保留本地 grounding、复核和验收权。**
+Towards Data Science 的 `Stop Choosing Between Local and Cloud LLMs`（[towardsdatascience-local-cloud-llm-hybrid-patterns-2026-07-02](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/towardsdatascience-local-cloud-llm-hybrid-patterns-2026-07-02.md)）表面讨论本地模型与云端模型的混合架构，但对 AI Agent 更可迁移的结论是：**父 Agent / PM 不应把完整上下文无差别交给一个强模型，而应根据任务方向、触发条件、风险和目的，把最小任务包交给合适的 AI 执行者，并保留本地 grounding、复核和验收权。**
 
 本页把原文 5 种 local-cloud 模式抽象为 AI Agent 的 PM/subagent/coding-agent delegation 模式。它补充 [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows)：后者先判断自治级别，本页进一步说明任务包如何构造、何时升级、何时精修或交叉审查。
+
+章节路由：`Core mapping and three-axis coordinate space` · `Pattern 1: Sanitize-and-Solve → task packet delegation` · `Pattern 2: Plan-then-Ground → external plan, local execution` · `Pattern 3: Escalate-on-Hard → thresholded delegation` · `Pattern 4: Draft-then-Refine → fast draft, bounded refinement` · `Pattern 5: Cross-Check → independent review with parent arbitration` · `Relation to existing AI Agent workflows` · `What not to promote blindly` · `Operating rule` · `Relations`
 
 ## Core mapping and three-axis coordinate space
 
@@ -52,6 +57,13 @@ Towards Data Science 的 `Stop Choosing Between Local and Cloud LLMs`（[towards
 | Draft-then-Refine | `Local-First` / `Conditional` / `Cost & Latency` | fast parent draft + external refinement/review | AI Agent 先产出低延迟可用草稿，再在高收益场景异步或按需引入外部 AI 精修（**概念架构图**：须验证合并开销是否低于质量增益） |
 | Cross-Check | `Bidirectional` / `Always` / `Trust & Reliability` | independent read-only review + parent arbitration | 一个执行者产出，另一个独立审查，父 Agent 最终裁决（**概念架构图**：须隔离上下文以防 [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes) 中的同源相关错误 $c_{\text{err}}$） |
 
+### 2025–2026 端云混合与多模型委派经济学一手实证
+
+除概念架构外，2025–2026 年一手基准实证为端云分解、动态路由与异构交叉校验提供了量化边界（不作为全局硬编码常数）：
+- **端云协作分解与长上下文退化**：Minion / MinionS（Narayan 等，2025，[arXiv:2502.15964](https://arxiv.org/html/2502.15964)）让端侧小模型与云端强模型协作处理长文档：朴素的 Minion 协议让两者自由往返对话，远端成本降低 `30.4×`，但只恢复前沿模型 `87%` 的性能；由云端分解、端侧并行处理分片的 MinionS 平均降本 `5.7×`，恢复 `97.9%` 的性能（Llama-8B + GPT-4o：`0.709` vs `0.724`）。论文同时观测到，在简单抽取任务上上下文从 `<1K` 增至 `>65K` token 时，小模型性能下降约 `13%`。[推论] 本地分片窗口仍须设上限。
+- **动态路由与规划即路由的成本—精度权衡**：xRouter（[arXiv:2510.08439v1](https://arxiv.org/html/2510.08439v1)）以学习型路由器调度多模型池，在 $\lambda = 2$ 设置下推理成本最多降低约 `80%`；与 GPT-5 等大型闭源系统相比，通常达到其 `80–90%` 的准确率。Planner-as-Router（PaR，[arXiv:2609.32917](https://arxiv.org/abs/2609.32917)）在 EntBench 的 `54` 项企业任务上，相对全前沿模型路由降低成本 `44%`，准确率下降 `2.9` 分；论文提醒，`54` 题规模的置信区间约 `±6` 分，若干准确率差距落在其中。[推论] 这说明规划器按子任务分配模型档位值得试验，但小样本不足以证明非劣效。
+- **强弱混配与同构交叉校验的反面边界**：Kim 等预印本 v3 的强弱混配退化与 Chen 等的同构协作低于单代理实证见 [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs) 与 [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)。[推论] Cross-Check 应依赖异构模型或独立确定性验证器，而不是同构模型互评。
+
 ## Pattern 1: Sanitize-and-Solve → task packet delegation
 
 原文模式是“本地脱敏 → 云端求解 → 本地还原”。AI Agent 对应为：
@@ -59,12 +71,12 @@ Towards Data Science 的 `Stop Choosing Between Local and Cloud LLMs`（[towards
 ```text
 AI Agent 父 Agent 提取最小任务包
 → 去除敏感、无关或会污染判断的上下文
-→ 交给 AGY/Codex/Claude/subagent
+→ 交给外部编码/评审 Agent 或 subagent
 → AI Agent 复核证据、还原到真实项目语境、决定是否采纳
 ```
 
 适用场景：
-- AGY/Codex/Claude 只读审查，只需要 diff、目标、风险边界和问题清单；
+- 外部编码或评审 Agent 只读审查，只需要 diff、目标、风险边界和问题清单；
 - subagent 负责局部调研、测试失败分析、候选方案比较；
 - 外部 AI 做抽象架构建议，但不需要完整用户偏好、历史对话或敏感项目状态。
 
@@ -89,8 +101,8 @@ AI Agent 父 Agent 提取最小任务包
 ```
 
 适用场景：
-- Claude Code plan mode 或 AGY 做只读方案审查；
-- Codex/Claude 给出 refactor plan；
+- 外部编码 Agent 的 plan mode 或独立评审 Agent 做只读方案审查；
+- 外部编码 Agent 给出 refactor plan；
 - 外部 AI 分析通用技术选型；
 - AI Agent 结合 `CLAUDE.md`、`AGENTS.md`、项目测试、用户偏好和安全红线裁剪。
 
@@ -103,7 +115,7 @@ AI Agent 父 Agent 提取最小任务包
 ```text
 AI Agent 先用直接工具/自身推理处理
 → 触发复杂度、风险、失败或不确定性阈值
-→ 升级给 AGY/Codex/Claude/subagent
+→ 升级给更强外部编码/评审 Agent 或 subagent
 ```
 
 好触发条件：
@@ -131,7 +143,7 @@ AI Agent 先给可用草稿 / plan / patch
 
 适用场景：
 - 写计划、prompt、文章、架构方案；
-- 初步实现后交给 AGY/Codex review；
+- 初步实现后交给独立外部编码/评审 Agent review；
 - 用户需要快反馈，但最终质量仍重要。
 
 边界：refine 不是默认步骤；只有质量收益大于延迟、成本和上下文负担时触发。
@@ -151,7 +163,7 @@ AI Agent 先给可用草稿 / plan / patch
 - runtime/config 风险；
 - wiki 重要概念入库；
 - 复杂方案决策；
-- 代码审查或用户显式要求 AGY/Codex/Claude 审查。
+- 代码审查或用户显式要求外部独立编码/评审 Agent 审查。
 
 边界：Cross-check 必须有父级仲裁和真实证据；两个模型意见不同不会自动提升可靠性。
 
@@ -165,7 +177,7 @@ AI Agent 先给可用草稿 / plan / patch
 ## What not to promote blindly
 
 - 不把 5 种模式变成固定步骤链。
-- 不默认每个任务都派 subagent、AGY 或 Codex。
+- 不默认每个任务都派 subagent 或外部编码/评审 Agent。
 - 不把 Cross-Check 变成普通小任务默认审查。
 - 不把外部 AI 的计划当成执行授权。
 - 不把完整父上下文交给子 Agent，只因为“它更强”。
@@ -183,5 +195,5 @@ AI Agent 先给可用草稿 / plan / patch
 
 - refines: [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows)
 - depends_on: [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-context-engineering](/concepts/agent-context-engineering)
-- related: [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management), [codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering), [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow), [agent-resource-optimization](/concepts/agent-resource-optimization), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes), [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)
+- related: [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management), [codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering), [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow), [agent-resource-optimization](/concepts/agent-resource-optimization), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes), [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs)
 

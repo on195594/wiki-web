@@ -1,7 +1,7 @@
 ---
 title: Public Info Monitoring Automation Methodology
 created: 2026-05-06
-updated: 2026-12-01
+updated: 2026-12-02
 type: concept
 tags:
   - monitoring
@@ -40,6 +40,8 @@ verified_at: 2026-11-02
 ## Summary
 
 本页总结**免登录公开信息只读监控自动化**从信号定义、信息源建模、fixture 驱动采集、LKG 状态演进、变点与低基率告警降噪到健康隔离和知识沉淀的最小可审计流程（价格监控等仅作合成示例，不代表任何站点、通道或 Cron 已部署，真实采用须经目标项目 fixture、测试、回读与权限审批）。
+
+章节路由：`Decision card & 适用边界` · `1–3. 信号契约、信息源建模与 Fixture 先行` · `4–5. 最小分层架构与可审计状态保存` · `6. 变化判断与形式化检测（LKG / 迟滞去重 / CUSUM）` · `7. 低噪通知契约、贝叶斯基率边界与四维验证矩阵` · `8–10. Runtime 包装器、独立健康隔离与知识沉淀` · `网页价格监控示例的关键教训` · `更高风险监控的边界` · `新监控项目启动 checklist` · `Relations`
 
 ## Decision card & 适用边界
 

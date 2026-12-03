@@ -1,7 +1,7 @@
 ---
 title: Ordinary Investor Investment System
 created: 2026-04-16
-updated: 2026-11-29
+updated: 2026-12-02
 type: concept
 tags:
   - investment
@@ -19,6 +19,16 @@ sources:
   - https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/A-Changing-Stock-Bond-Correlation_JPM.pdf?sc_lang=en
   - https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking-Q3-2026---Inflation-Redux.pdf?sc_lang=en
   - https://cpflueger.github.io/carolinpflueger_repository/CampbellPfluegerViceira_ARFE_20260529.pdf
+  - https://www.morningstar.com/business/insights/research/mind-the-gap
+  - https://www.morningstar.com/funds/winning-formula-fund-investors-why-others-left-money-table
+  - https://advisoranalyst.com/2026/08/10/the-gap-that-keeps-growing-what-morningstars-2026-investor-return-study-tells-advisors.html/
+  - https://www.spglobal.com/spdji/en/documents/spiva/spiva-us-mid-year-2026.pdf
+  - https://www.spglobal.com/spdji/en/documents/spiva/spiva-europe-mid-year-2026.pdf
+  - https://www.spglobal.com/spdji/en/documents/spiva/spiva-asia-ex-japan-mid-year-2026.pdf
+  - https://www.spglobal.com/spdji/en/documents/spiva/persistence-scorecard-year-end-2025.pdf
+  - https://r.jordan.im/download/investing/bessembinder2023.pdf
+  - https://www.vanguard.com.au/adviser/learn/insights/portfolio-construction/equity-market-skewness-case-for-diversification
+  - https://usecache.com/companion/bessembinder-100-year-study
 status: stable
 description: 整理普通投资者适用的长期资产配置、恒定混合再平衡凹性与战略缓冲边界、股债相关性通胀制度切换、摩擦控制和制度化投资系统。
 aliases:
@@ -26,14 +36,17 @@ aliases:
   - 普通投资者长期配置体系
   - 恒定混合再平衡与制度化投资
 volatility: low
-verified_at: 2026-11-02
+verified_at: 2026-12-02
+review_by: 2027-12-02
 ---
 
 # Ordinary Investor Investment System
 
 ## Summary
-这篇文章（[dtdt666-ordinary-investor-how-to-invest-2026-03-10](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/dtdt666-ordinary-investor-how-to-invest-2026-03-10.md)）的核心观点是：普通人投资最重要的不是预测市场和寻找神股，而是建立一套长期、自洽、可执行的投资系统。
+这篇文章（[dtdt666-ordinary-investor-how-to-invest-2026-03-10](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/dtdt666-ordinary-investor-how-to-invest-2026-03-10.md)）的核心观点是：普通人投资最重要的不是预测市场和寻找神股，而是建立一套长期、自洽、可执行的投资系统。
 这套系统的底层不是技巧，而是对自身条件、资产配置、行为纪律、成本控制和复利逻辑的理解。
+
+章节路由：`Core thesis` · `Start from the investor, not the market` · `Investment is a full system` · `Three cycles: sentiment, earnings, economy` · `Long-term return comes from fundamentals and compounding` · `Asset allocation and rebalancing matter more than most people think` · `Stocks dominate in the very long run` · `What matters most: behavior, allocation, cost` · `Why ordinary investors lose money` · `Practical decision rules` · `Takeaway` · `Relations`
 
 ## Core thesis
 文章可以压缩成一句话：
@@ -115,9 +128,9 @@ verified_at: 2026-11-02
 
 ### 从宽基指数底盘到个股基本面分析的路由边界（本页推论）
 
-对大多数缺乏深度财报研究时间与信息优势的普通投资者，核心仓的长期价值生成机制默认通过广泛分散的低成本宽基指数基金承接，无需自行给单家公司估值。若投资者选择在能力圈内研究或配置个别公司，则不能仅凭表面“低市盈率”或“高利润增速”做长期持有决策，而应通过 [company-analysis-decision-map](/queries/company-analysis-decision-map) 路由七张公司分析方法卡逐项核验基本面质量、生存底线与估值要求：
+对大多数缺乏深度财报研究时间与信息优势的普通投资者，核心仓的长期价值生成机制默认通过广泛分散的低成本宽基指数基金承接，无需自行给单家公司估值。若投资者选择在能力圈内研究或配置个别公司，则不能仅凭表面“低市盈率”或“高利润增速”做长期持有决策，而应通过 [company-analysis-decision-map](/queries/company-analysis-decision-map) 路由八张公司分析方法卡逐项核验基本面质量、生存与治理底线及估值要求：
 
-1. **盈利含金量、偿债底线与周期位置核查**：先按 [earnings-quality-and-cash-conversion](/concepts/company-analysis/earnings-quality-and-cash-conversion) 在同期间、同合并范围对齐净利润与经营现金流（CFO），排查应收与存货积压，并按 [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk) 核查债务到期墙、下行利息保障与财务困境截断风险；若公司受大宗商品或供需周期驱动，按 [cyclical-earnings-normalization](/concepts/company-analysis/cyclical-earnings-normalization) 区分“真实低估”与“周期顶点高利润带来的低市盈率陷阱”。
+1. **盈利含金量、偿债底线、治理排雷与周期位置核查**：先按 [earnings-quality-and-cash-conversion](/concepts/company-analysis/earnings-quality-and-cash-conversion) 在同期间、同合并范围对齐净利润与经营现金流（CFO），排查应收与存货积压；按 [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk) 核查债务到期墙、下行利息保障与财务困境截断风险；按 [corporate-governance-and-agency-risk](/concepts/company-analysis/corporate-governance-and-agency-risk) 排查控股股东两权分离掏空、高比例股权质押、薪酬短期主义及审计师主动辞任/公司层面内控重大缺陷红旗；若公司受大宗商品或供需周期驱动，按 [cyclical-earnings-normalization](/concepts/company-analysis/cyclical-earnings-normalization) 区分“真实低估”与“周期顶点高利润带来的低市盈率陷阱”。
 2. **内生增长质量、护城河持续期与资本配置核查**：按 [growth-reinvestment-and-return-on-capital](/concepts/company-analysis/growth-reinvestment-and-return-on-capital) 检验投入资本回报率（ROIC/ROC）是否高于资本成本（WACC），核算增长所需的净资本开支与非现金营运资本再投资率（在资本回报稳定且口径一致的简化下，$g = \text{Reinvestment Rate} \times \text{ROC}$），并结合 [competitive-advantage-period-and-capital-allocation](/concepts/company-analysis/competitive-advantage-period-and-capital-allocation) 评估超额回报持续期（CAP）与管理层资本配置质量，识别新增资本回报低于资本成本的扩张。
 3. **现金流索取权与价格隐含预期核查**：按 [free-cash-flow-and-valuation-basis](/concepts/company-analysis/free-cash-flow-and-valuation-basis) 区分企业自由现金流（FCFF）、股东自由现金流（FCFE）与所有者盈余（Owner Earnings）并匹配折现率；再用 [price-implied-expectations-analysis](/concepts/company-analysis/price-implied-expectations-analysis) 从当前市值反推市场隐含的收入增速、利润率与预测期要求，检查有依据的经营情景是否支持价值高于当前价格并留有安全边际；不能把预期必须正向上修当作所有价值机会的必要条件（个股仓位与核心底盘的风险隔离见 [investment-risk-control-framework](/concepts/investment-risk-control-framework) 与 [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks)）。
 
@@ -163,7 +176,7 @@ verified_at: 2026-11-02
 ### 跨世纪真实回报基线与股债相关性通胀制度切换（外部研究补充）
 
 - **126 年跨国真实复利基线与长期债券实际购买力风险**：Elroy Dimson、Paul Marsh 与 Mike Staunton 在 [《UBS Global Investment Returns Yearbook 2026》公开摘要](https://www.ubs.com/content/dam/assets/wm/static/cio/documents/giry2026-summary-public.pdf) 中统计了 1900–2025 年（126 年）跨国实际年化回报率：美国股票实际年化回报为 `6.6%`，长期国债为 `1.6%`，短期国库券仅 `0.5%`；除美国外的全球股票实际年化回报为 `4.5%`、债券为 `1.9%`。这印证了权益资产承担长期购买力增长的统计基础，但也揭示名义长期国债在通胀冲击期（如 1970 年代及 2022–2024 年加息周期）可能经历深度且持续数年的实际购买力回撤。
-- **股债负相关并非自然常数，而是宏观通胀制度的函数**：2000–2021 年间投资者习以为常的“股跌债涨（$\rho_{sb} < 0$）”在 2022 年全球通胀飙升期转为显著正相关（股债双杀）。Brixton 等人（2023，*The Journal of Portfolio Management* 49(4), 64–81，[*A Changing Stock–Bond Correlation: Drivers and Implications*](https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/A-Changing-Stock-Bond-Correlation_JPM.pdf?sc_lang=en)）、[AQR 2026 年第三季报告《Inflation Redux?》](https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking-Q3-2026---Inflation-Redux.pdf?sc_lang=en) 以及 John Y. Campbell、Carolin Pflueger 与 Luis M. Viceira（2026，*Annual Review of Financial Economics* Vol. 18，[*Macroeconomic Drivers of Bond and Equity Risks*](https://cpflueger.github.io/carolinpflueger_repository/CampbellPfluegerViceira_ARFE_20260529.pdf)）共同阐明了底层定价机制：当宏观波动由**经济增长/需求冲击**主导且通胀预期锚定良好时，衰退压低盈利的同时伴随央行降息，股债呈负相关对冲；当**供给冲击、财政赤字或通胀不确定性**主导（AQR 实证显示增长不确定性、通胀不确定性及其协方差解释了十年尺度股债相关性变动的 `71%`），且货币政策被迫激进加息抗通胀时，折现率跳升同时打击股票与长久期名义债券，使 $\rho_{sb}$ 翻正。AQR 测算表明，在资产自身波动率不变的前提下，仅 $\rho_{sb}$ 从 `-0.5` 切换至 `+0.5` 就会使传统 `60/40` 组合的年化波动率抬升约 `20%`。**[推论]** 设计长期核心仓时，不应把 2000–2020 年的名义长债对冲效果当作永久保证；在通胀不确定性抬升的宏观制度下，需控制长久期名义债集中度、保留短久期流动性安全垫或适度纳入抗通胀实物/通胀挂钩工具，并在 [household-fund-layering-model](/concepts/household-fund-layering-model) 中按正相关压力情景校准最大可接受回撤 `D`。
+- **股债负相关并非自然常数，而是宏观通胀制度的函数**：2000–2021 年间投资者习以为常的“股跌债涨（$\rho_{sb} < 0$）”在 2022 年全球通胀飙升期转为显著正相关（股债双杀）。Brixton 等人（2023，*The Journal of Portfolio Management* 49(4), 64–81，[*A Changing Stock–Bond Correlation: Drivers and Implications*](https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/A-Changing-Stock-Bond-Correlation_JPM.pdf?sc_lang=en)）、[AQR 2026 年第三季报告《Inflation Redux?》](https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking-Q3-2026---Inflation-Redux.pdf?sc_lang=en) 以及 John Y. Campbell、Carolin Pflueger 与 Luis M. Viceira（2026，*Annual Review of Financial Economics* Vol. 18，[*Macroeconomic Drivers of Bond and Equity Risks*](https://cpflueger.github.io/carolinpflueger_repository/CampbellPfluegerViceira_ARFE_20260529.pdf)）共同阐明了底层定价机制：当宏观波动由**经济增长/需求冲击**主导且通胀预期锚定良好时，衰退压低盈利的同时伴随央行降息，股债呈负相关对冲；当**供给冲击、财政赤字或通胀不确定性**主导（AQR 实证显示增长不确定性、通胀不确定性及其协方差解释了十年尺度股债相关性变动的 `71%`），且货币政策被迫激进加息抗通胀时，折现率跳升同时打击股票与长久期名义债券，使 $\rho_{sb}$ 翻正。AQR 测算表明，在资产自身波动率不变的前提下，仅 $\rho_{sb}$ 从 `-0.5` 切换至 `+0.5` 就会使传统 `60/40` 组合的年化波动率抬升约 `20%`。**[推论]** 设计长期核心仓时，不应把 2000–2020 年的名义长债对冲效果当作永久保证；在通胀不确定性抬升的宏观制度下，需控制长久期名义债集中度、保留短久期流动性安全垫或按 [portfolio-construction-and-multi-asset-diversification](/concepts/portfolio-construction-and-multi-asset-diversification) 的跟踪误差边界适度纳入通胀挂钩债/实物/趋势分散工具，并在 [household-fund-layering-model](/concepts/household-fund-layering-model) 中按正相关压力情景校准最大可接受回撤 `D`（跨国分散的股债汇率对冲不对称性与因子衰减边界亦见 [portfolio-construction-and-multi-asset-diversification](/concepts/portfolio-construction-and-multi-asset-diversification)）。
 
 ## What matters most: behavior, allocation, cost
 文章用金字塔排序影响投资业绩的因素：
@@ -185,6 +198,11 @@ verified_at: 2026-11-02
 - 有没有错误加杠杆或集中重仓
 - 有没有被费用和频繁交易慢慢磨损
 
+### 主动管理跑输基线与个股收益偏态（外部研究补充）
+
+- **主动基金长期跑输率与零持续性（SPIVA 2026 中报 & 2025 持续性报告）**：[SPIVA U.S. Mid-Year 2026](https://www.spglobal.com/spdji/en/documents/spiva/spiva-us-mid-year-2026.pdf)（截至 `2026-06-30`，扣费后无幸存者偏差）显示，10 年 / 15 年 / 20 年美国主动权益基金跑输 S&P Composite 1500 的比例达 **`88.19%` / `93.25%` / `94.89%`**（风险调整后 15 年达 `98.66%`，15 年存活率仅 `52.18%`），大盘成长 15 年跑输率 `100.00%`；一般投资级债与高收益债 15 年跑输率分别为 `94.17%` 与 `88.12%`。[SPIVA Europe Mid-Year 2026](https://www.spglobal.com/spdji/en/documents/spiva/spiva-europe-mid-year-2026.pdf) 亦录得 10 年股基 `94%`、债基 `76%` 跑输；[SPIVA Asia Ex-Japan Mid-Year 2026](https://www.spglobal.com/spdji/en/documents/spiva/spiva-asia-ex-japan-mid-year-2026.pdf)（仅覆盖 5 年期，注意部分区域基准含回测段且中国基金缺资产加权序列）显示中国大盘股基 5 年跑输率 `54.4%`、企业债 `70.6%`、国债及政金债 `92.9%`。更关键的是，[U.S. Persistence Scorecard Year-End 2025](https://www.spglobal.com/spdji/en/documents/spiva/persistence-scorecard-year-end-2025.pdf) 表明，2021 年底排名前四分位的 `505` 只美国主动股基中，连续 5 年（2021–2025）稳居前四分位的比例为 **`0.00%`**（大盘股连续 5 年稳居前半区比例仅 `4.49%`，低于纯随机概率 `6.25%`）。
+- **个股收益极度正偏态（Bessembinder, 2018 / 2023 / 2026）**：[Bessembinder 等 (2023, *FAJ*)](https://r.jordan.im/download/investing/bessembinder2023.pdf) 统计 1990–2020 年全球 43 个市场 `64,738` 只股票发现，`56.8%` 全生命周期跑输 1 个月期美债，仅 **`2.4%`**（1,526 家，美股外仅 `1.41%`）贡献了全部 `75.66` 万亿美元净财富创造；自助抽样下即使持有 100 只股票，美国组合 31 年跑赢市值加权大盘的概率仍仅 `39.6%`。2026 年百年美股更新（1926–2025，`29,754` 只股票；见 [Vanguard Australia 2026](https://www.vanguard.com.au/adviser/learn/insights/portfolio-construction/equity-market-skewness-case-for-diversification) 与 [UseCache 摘要](https://usecache.com/companion/bessembinder-100-year-study)）显示 `58.8%` 跑输国库券（中位数 `-6.9%`），仅 `3.7%`（1,082 家）贡献全部净财富、`46` 家贡献一半，且 2017–2025 年前 30 大财富创造者中有 `19` 家不在 2016 年前榜单内。**[推论]** 多期复利导致的极度右偏使集中选股在扣费前即面临低胜率结构，这构成了普通投资者默认以宽基指数承接核心权益底盘的统计基础。
+
 ## Why ordinary investors lose money
 文章最后把上述原则落到一个最常见的现实模式：
 - 市场涨起来后，基民大量申购
@@ -195,6 +213,13 @@ verified_at: 2026-11-02
 - 情绪化跟随市场热度
 - 没有预设的资产配置和再平衡制度
 - 把短期波动转化成永久性亏损
+
+### 投资者行为差距量化基线（Morningstar *Mind the Gap US 2026*）
+
+[Morningstar *Mind the Gap US 2026*](https://www.morningstar.com/business/insights/research/mind-the-gap)（2026-08 发布，覆盖 2016–2025 十年期美国开放式基金与 ETF）对比资金加权回报（投资者实际到手）与时间加权回报（买入持有）发现：全市场平均资金加权年化回报 **`8.7%`** 低于基金总回报 **`9.9%`**，年化行为差距 **`-1.2` 个百分点**（损失约 `12%` 总回报，合计约 `3.8` 万亿美元，[AdvisorAnalyst 2026](https://advisoranalyst.com/2026/08/10/the-gap-that-keeps-growing-what-morningstars-2026-investor-return-study-tells-advisors.html/)）。实证揭示三条关键机制：
+- **波动率放大追涨杀跌**：低波动五分位基金差距仅 `-0.4 pp/年`，高波动五分位超 **`-2.0 pp/年`**；极端如美国现货比特币 ETF（2024-01 至 2026-06）总回报年化 `+8.5%`，但资金加权回报 **`-5.8%`**（差距超 `14 pp/年`，[Morningstar 2026-08](https://www.morningstar.com/funds/winning-formula-fund-investors-why-others-left-money-table)）。
+- **交易便利度悖论（ETF Paradox）**：ETF 资金加权回报高于传统开放式基金（`9.5%` vs `8.5%`），但行为差距更宽（**`-1.6 pp`** vs **`-1.2 pp`**），因盘中实时交易助长了临时择时；其中应税债券 ETF 差距达 `-1.4 pp`（损失近一半收益），国际股票 ETF 达 `-2.5 pp`。相比之下，依托自动化定投的配置型/目标日期基金（`-0.7 pp`，捕获 `92%` 回报）与美国大盘混合类（`0.0 pp`）差距最小。
+- **方法论边界**：作者明确指出，资金加权差距既含情绪化追涨杀跌，也含规律定投（DCA）或再平衡在单边行情下产生的机械性时间权重差异，不可将全部差距机械归咎于恐慌交易。
 
 ## Practical decision rules
 如果把全文压缩成普通人可执行的几条规则，大致是：
@@ -217,5 +242,5 @@ verified_at: 2026-11-02
 ## Relations
 
 - depends_on: [money-as-tool-and-investment-vs-consumption-framework](/concepts/money-as-tool-and-investment-vs-consumption-framework)
-- related: [household-fund-layering-model](/concepts/household-fund-layering-model), [investment-risk-control-framework](/concepts/investment-risk-control-framework), [leontraveller-vs-ordinary-investor-investment-system](/comparisons/leontraveller-vs-ordinary-investor-investment-system), [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks), [company-analysis-decision-map](/queries/company-analysis-decision-map), [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk), [competitive-advantage-period-and-capital-allocation](/concepts/company-analysis/competitive-advantage-period-and-capital-allocation), [cyclical-earnings-normalization](/concepts/company-analysis/cyclical-earnings-normalization), [earnings-quality-and-cash-conversion](/concepts/company-analysis/earnings-quality-and-cash-conversion), [free-cash-flow-and-valuation-basis](/concepts/company-analysis/free-cash-flow-and-valuation-basis), [growth-reinvestment-and-return-on-capital](/concepts/company-analysis/growth-reinvestment-and-return-on-capital), [price-implied-expectations-analysis](/concepts/company-analysis/price-implied-expectations-analysis)
+- related: [household-fund-layering-model](/concepts/household-fund-layering-model), [investment-risk-control-framework](/concepts/investment-risk-control-framework), [portfolio-construction-and-multi-asset-diversification](/concepts/portfolio-construction-and-multi-asset-diversification), [leontraveller-vs-ordinary-investor-investment-system](/comparisons/leontraveller-vs-ordinary-investor-investment-system), [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks), [company-analysis-decision-map](/queries/company-analysis-decision-map), [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk), [competitive-advantage-period-and-capital-allocation](/concepts/company-analysis/competitive-advantage-period-and-capital-allocation), [corporate-governance-and-agency-risk](/concepts/company-analysis/corporate-governance-and-agency-risk), [cyclical-earnings-normalization](/concepts/company-analysis/cyclical-earnings-normalization), [earnings-quality-and-cash-conversion](/concepts/company-analysis/earnings-quality-and-cash-conversion), [free-cash-flow-and-valuation-basis](/concepts/company-analysis/free-cash-flow-and-valuation-basis), [growth-reinvestment-and-return-on-capital](/concepts/company-analysis/growth-reinvestment-and-return-on-capital), [price-implied-expectations-analysis](/concepts/company-analysis/price-implied-expectations-analysis)
 

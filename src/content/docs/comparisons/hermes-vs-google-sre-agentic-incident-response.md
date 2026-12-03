@@ -1,7 +1,7 @@
 ---
 title: Agent 事故响应接入：职责与安全边界
 created: 2026-04-16
-updated: 2026-12-01
+updated: 2026-12-02
 type: comparison
 tags:
   - agent
@@ -59,6 +59,8 @@ verified_at: 2026-11-02
 评估任意 AI Agent 是否适合接入生产事故响应，不能看品牌宣传、接入的 MCP 工具数量或单次静态问答得分，而必须逐层核验**有界遥测取证、诊断到动作的有效性转换、不可信日志污点隔离、失败动作事务回退与持续负载浸泡验收**五项硬职责。本页对照 [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response) 的设计模式、2025–2026 年实时云运维基准（AIOpsLab、ITBench、OpenRCA 2.0、SREGym、R2Act、STRATUS、SRE-Marathon、Incident-Arena）及真实基础设施 MCP 安全公告，沉淀与特定产品解耦的准入裁决框架。
 
 本页源于 2026-04-16 的产品对照讨论；文中产品与基准名称仅作证据溯源，不构成任何当前产品的生产能力背书或执行授权。
+
+章节路由：`1. 证据范围与历史断言清理` · `2. 2025–2026 有状态 SRE 基准揭示的两道能力断崖` · `3. 运维遥测流的间接提示注入与 MCP 困惑副手攻击面（I_log）` · `4. 按设计职责对照与四阶段参数化准入矩阵` · `5. 接入前最小核对步骤` · `证据边界与不推广事项` · `Relations`
 
 ## 1. 证据范围与历史断言清理
 

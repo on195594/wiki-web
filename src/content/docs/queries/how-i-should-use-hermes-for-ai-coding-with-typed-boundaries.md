@@ -1,7 +1,7 @@
 ---
 title: Using AI Agent for AI Coding with Typed Boundaries
 created: 2026-05-01
-updated: 2026-12-01
+updated: 2026-12-02
 type: query
 aliases:
   - how-i-should-use-agent-for-ai-coding-with-typed-boundaries
@@ -55,6 +55,8 @@ verified_at: 2026-11-02
 Public boundary: this is a version-sensitive method guide. Examples do not prove that a profile, provider, tool or policy is deployed or authorized.
 
 以下是本 wiki 综合 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)、[first-edit-economy-for-coding-agents](/concepts/first-edit-economy-for-coding-agents) 与 [entropy-and-entropy-increase](/concepts/entropy-and-entropy-increase) 的实践建议，不是对效果的数学保证。类型边界与验证可减少接口错误，但不保证实际信息熵降低或业务正确；按任务风险和项目约定选择流程，保留权限、凭据与高风险写入的安全边界。
+
+章节路由：`Default workflow` · `Gotchas & Anti-rationalization interceptors` · `Best-practice prompt templates` · `Decision checklist` · `Anti-patterns` · `Promotion path` · `Relations`
 
 ## Default workflow
 

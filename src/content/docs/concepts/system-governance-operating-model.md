@@ -1,7 +1,7 @@
 ---
 title: System Governance Operating Model
 created: 2026-04-21
-updated: 2026-12-01
+updated: 2026-12-03
 type: concept
 tags:
   - agent
@@ -11,18 +11,24 @@ tags:
 sources:
   - concepts/lifeos-overview.md
   - concepts/hermes-lifeos-executable-architecture.md
+  - concepts/hermes-lifeos-layer-boundary-contract.md
   - concepts/hermes-knowledge-architecture.md
   - concepts/hermes-memory-skills-wiki-boundaries.md
+  - https://ashby.info/Ashby-Introduction-to-Cybernetics.pdf
+  - https://theisticscience.com/papers/tree/BioRegulation/Conant-IJSS1970.pdf
+  - https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/
+  - https://arxiv.org/abs/2608.08253
 status: stable
-description: 定义 LifeOS 和 AI Agent 系统治理中的层级边界、变更控制和长期维护模型。
+description: 结合 Ashby 必要多样性定律、Conant-Ashby 良调节器定理、Meadows 杠杆点层级与本地受控治理实证，定义
+  LifeOS 和 AI Agent 系统治理中的层级边界、变更控制和长期维护模型。
 volatility: low
-review_by: 2027-10-31
+review_by: 2027-12-03
 aliases:
   - system-governance-model
   - lifeos-governance-model
   - 系统治理运行模型
   - 分层边界与长期维护治理
-verified_at: 2026-11-02
+verified_at: 2026-12-03
 ---
 
 # System Governance Operating Model
@@ -54,6 +60,16 @@ system governance 的核心目标是：
 5. AI Agent 当前的自动化和外部接入，是否已经超过治理能力？
 
 ## Decision principles
+
+### 理论与工程根基：控制论多样性、前置调节与系统杠杆点
+
+本域的治理边界并非经验直觉，而是对应三条经典系统理论与 2026 年本地受控内存治理实证：
+
+- **必要多样性定律（Law of Requisite Variety）**：W. Ross Ashby（1956，[*An Introduction to Cybernetics*，Ch. 11](https://ashby.info/Ashby-Introduction-to-Cybernetics.pdf)）形式化指出，调节器 $R$ 将关键结果控制在目标区间内时，结果多样性下界受限于 $V(D) - V(R)$（“唯有足够的多样性才能吸收多样性”）。`[推论]` 在 LifeOS 中，每新增一个外部 MCP 连接器、定时 `cron` 或自主 Agent 都会抬高环境扰动多样性 $V(D)$；若治理侧仍停留在粗粒度人工巡检或二元开关，未吸收的扰动会直接外溢为权限蔓延、静默漂移与过时写入。因此治理必须同步**放大调节多样性**（强类型 Schema、分层策略、自动门禁）或**衰减扰动多样性**（最小权限、读写分离）。
+- **良调节器定理与原因控制优先**：Roger C. Conant 与 W. Ross Ashby（1970，*International Journal of Systems Science* 1(2): 89–97，[*Every Good Regulator of a System Must Be a Model of That System*](https://theisticscience.com/papers/tree/BioRegulation/Conant-IJSS1970.pdf)）证明，最简最优调节器必须是被调节系统的同态模型，并区分**误差控制（error-controlled）**与**原因控制（cause-controlled）**——前者只能在错误已经发生后再修补，无法将结果熵降至零；后者在扰动传播前即依据显式状态模型拦截。`[推论]` 依赖“Agent 犯错后由用户在聊天中事后纠偏”属于典型的误差控制；LifeOS 必须通过显式领域模型、层级准入契约与执行前门禁转向原因控制。
+- **高杠杆干预层级**：Donella Meadows（1999，[*Leverage Points: Places to Intervene in a System*](https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/)）将 12 类系统干预按效力排序：调数字/常量/参数（**第 12 级**，如微调 prompt 措辞或温度）杠杆最低，而**负反馈环强度（第 8 级）**、**信息流结构（第 6 级）**、**系统规则与约束（第 5 级）**及**自组织演化边界（第 4 级）**杠杆显著更高。LifeOS 优先冻结七层语义边界、验证门禁与审计回流，正是将工程投入放在高杠杆层。
+- **本地受控治理的实证与“实现 ≠ 有效”教训（SLM 4.0，2026）**：[SuperLocalMemory 4.0（arXiv:2608.08253，2026-08；v2 修订）](https://arxiv.org/abs/2608.08253)在本地优先记忆层实现了不可变 `ActorContext`、声明式策略注册表、代际围栏准入、HMAC-SHA256 完成清单及受限技能演化闭环（`screen → confirm → mutate → blind-verify → quarantine`）。v2 撤回了 v1 的受治理写入开销数字（两条对比路径不可比），原位计时下单次受治理写入约 `11.0 ms`，其中代际围栏约 `1.9 µs`、义务账本约 `42 µs`，成本主要来自持久化而非治理判定；`2,200` 次组件级故障注入中 `2,199` 项性质成立，端到端与多进程故障注入仍属未来工作。更值得治理借鉴的是其负面结果：10 个已实现且在调用路径上可达的机制在最终连接处并未生效，作者据此区分“已实现、可达、有效”三个问题，并指出第三个需要独立于被测机制的判据。`[推论]` LifeOS 的门禁与审计不能以“代码存在、日志有记录”代替效果验证。
+
 ### 1. Architecture before convenience
 先守结构，再追求省事。短期看方便的混放，长期一定增加系统摩擦。
 
@@ -122,6 +138,6 @@ system governance 的核心目标是：
 - wiki 的 index/log/related links 能持续支撑导航和审计
 
 ## Relations
-- depends_on: [lifeos-overview](/concepts/lifeos-overview), [hermes-lifeos-executable-architecture](/concepts/hermes-lifeos-executable-architecture), [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture), [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)
-- related: [family-education-operating-model](/concepts/family-education-operating-model), [household-fund-layering-model](/concepts/household-fund-layering-model), [work-and-career-operating-model](/concepts/work-and-career-operating-model), [personal-growth-operating-model](/concepts/personal-growth-operating-model), [hermes-active-surface-lifecycle-governance](/concepts/hermes-active-surface-lifecycle-governance)
+- depends_on: [lifeos-overview](/concepts/lifeos-overview), [hermes-lifeos-executable-architecture](/concepts/hermes-lifeos-executable-architecture), [hermes-lifeos-layer-boundary-contract](/concepts/hermes-lifeos-layer-boundary-contract), [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture), [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)
+- related: [family-education-operating-model](/concepts/family-education-operating-model), [household-fund-layering-model](/concepts/household-fund-layering-model), [work-and-career-operating-model](/concepts/work-and-career-operating-model), [personal-growth-operating-model](/concepts/personal-growth-operating-model), [hermes-active-surface-lifecycle-governance](/concepts/hermes-active-surface-lifecycle-governance), [hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards)
 

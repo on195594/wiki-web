@@ -1,7 +1,7 @@
 ---
 title: Combining Two Investment Frameworks
 created: 2026-04-17
-updated: 2026-11-29
+updated: 2026-12-02
 type: query
 tags:
   - investment
@@ -181,7 +181,7 @@ Leontraveller 主要防我：
 
 **[推论]** 在日常执行中，可将三大高频场景转化为结合 [household-fund-layering-model](/concepts/household-fund-layering-model)（`T / H / L / D`）与 [investment-risk-control-framework](/concepts/investment-risk-control-framework)（`r / G_max / R_cluster / R_open / D_max / δ`）的可核验门禁（见 [pre-trade-risk-checklist](/queries/pre-trade-risk-checklist) 与 [tactical-trading-execution-decision-map](/queries/tactical-trading-execution-decision-map)；以下以日历+阈值混合再平衡为例，不替换采用者已预定的其他合法方案）：
 - **场景 1（核心仓配置/再平衡）**：必须先确认家庭流动性储备 `L` 与近期刚性支出桶未受侵蚀，且资产权重偏离已触及预设重平衡带宽 `δ` 或属于既定周期的新增现金流定投；不得用进攻仓的短线技术指标去推迟或篡改制度化配置动作。
-- **场景 2（进攻仓趋势开仓）**：必须确认资金完全来自进攻仓预算，单笔计划风险不超过 $B = E \times r$（据此核算初始 $1R$），加上本笔后按当前净值计算的总名义敞口不超过 `G_max`、所属共同驱动簇风险不超过 `R_cluster`、组合在途总风险严格低于 `R_open`，且账户总回撤未触及停手红线 `D_max`；一旦触发止损，严禁将该头寸就地划转为“核心仓长期持有”。
+- **场景 2（进攻仓趋势开仓）**：必须确认资金完全来自进攻仓预算，单笔计划风险不超过 $B = E \times r$（据此核算初始 $1R$），加上本笔后按当前净值计算的总名义敞口不超过 `G_max`、所属共同驱动簇风险不超过 `R_cluster`、组合在途总风险严格低于 `R_open`，且账户总回撤未触及停手红线 `D_max`；一旦触发止损——即便遭遇隔夜跳空或涨跌停流动性锁死导致实际亏损超过计划 `1R`（微观结构边界见 [investment-risk-control-framework](/concepts/investment-risk-control-framework)）——仍须按进攻仓退出纪律在首个可成交窗口执行止损，严禁以“已经亏太多”为由将该头寸就地划转为“核心仓长期持有”。
 - **场景 3（下跌加仓 vs 情绪摊平鉴别）**：若头寸原本登记为进攻仓，下跌后追加资金一律按违规摊平阻断；若头寸登记为核心仓，只能依据既定定投/新增现金流分配，或在检查窗口达到带宽 `δ` 时按计划调仓；不得仅因单个标的浮亏而追加资金。任何临时上调目标权重上限来合理化买入的操作均应拦截。
 
 ## Takeaway

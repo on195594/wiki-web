@@ -1,7 +1,7 @@
 ---
 title: LifeOS Overview
 created: 2026-04-21
-updated: 2026-11-29
+updated: 2026-12-03
 type: concept
 tags:
   - lifeos
@@ -12,6 +12,7 @@ sources:
   - concepts/companyos-to-lifeos-filesystem-philosophy.md
   - concepts/hermes-lifeos-executable-architecture.md
   - concepts/household-fund-layering-model.md
+  - concepts/money-as-tool-and-investment-vs-consumption-framework.md
   - concepts/work-and-career-operating-model.md
   - concepts/family-education-operating-model.md
   - concepts/personal-growth-operating-model.md
@@ -25,6 +26,7 @@ aliases:
   - LifeOS个人操作系统总览
   - 跨域参数耦合与治理模板
 volatility: low
+verified_at: 2026-12-03
 ---
 
 # LifeOS Overview
@@ -92,7 +94,7 @@ AI Agent 在当前 LifeOS 里不是替代你做人生决策的主体，而是执
 1. **周时间预算（`E / T_c / P`）**：
    通勤与陪伴预算为单程通勤上限与周陪伴最低承诺元组 $T_c = (t_{\text{commute\_max}} \in \mathbb{R}_{\ge 0}\text{ min},\; H_{\text{accompany\_min}} \in \mathbb{R}_{\ge 0}\text{ h/wk})$；成长参数为周期与非职业向净工时元组 $P = (\Delta t_{\text{cycle}} \in \mathbb{Z}^+\text{ days},\; H_P \in \mathbb{R}_{\ge 0}\text{ h/wk})$。按同一人的单周时间轴、互斥活动口径核算：
    $$H_{\text{sleep+recovery}} + (H_{\text{work}} + H_{\text{growth\_career}}) + H_{\text{commute\_total}} + H_{\text{accompany\_plan}} + H_P + H_{\text{other}} \le 168\text{ h/wk}, \quad H_{\text{work}} + H_{\text{growth\_career}} \le E$$
-   其中 $H_{\text{accompany\_plan}} \ge H_{\text{accompany\_min}}$，$H_{\text{other}}$ 包含用餐、家务、个人照护及其他未列活动。按实际通勤次数另算总通勤时长，并逐次检查单程上限；多人家庭分别核算，不将父母合计陪伴小时塞入一个人的 168 小时。重叠活动只扣一次，计入 $E$ 的职业向深度学习不再计入 $H_P$。时间可行不代表认知负荷可承受；实际投入长期超出 $E$ 或工作持续侵入家庭与成长时间时，应复盘，而非假定会产生固定幅度的能力损失。
+   其中 $H_{\text{accompany\_plan}} \ge H_{\text{accompany\_min}}$，$H_{\text{other}}$ 包含用餐、家务、个人照护及其他未列活动。按实际通勤次数另算总通勤时长，并逐次检查单程上限；多人家庭分别核算，不将父母合计陪伴小时塞入一个人的 168 小时。重叠活动只扣一次，计入 $E$ 的职业向深度学习不再计入 $H_P$。时间可行不代表认知负荷可承受；实际投入长期超出 $E$ 或工作持续侵入家庭与成长时间时，应复盘，而非假定会产生固定幅度的能力损失。$H_{\text{sleep+recovery}}$ 应以客观睡眠时长与下班心理脱离为约束，而不是主观困倦感：慢性睡眠限制下主观困倦会失准（证据见 [personal-growth-operating-model](/concepts/personal-growth-operating-model)），脱离与恢复的实证边界见 [work-and-career-operating-model](/concepts/work-and-career-operating-model)。`[推论]` 真实且持续的财务担忧可能挤占认知余量，但稀缺实证在控制教育后效应明显缩小，纯文本稀缺提示也未诱发真实担忧（见 [money-as-tool-and-investment-vs-consumption-framework](/concepts/money-as-tool-and-investment-vs-consumption-framework)）；因此资金缓冲 `L / B` 与 `E / T_c / P` 的耦合按待观察假设处理，不作为固定参数。
 2. **存量安全垫与流量预算（`L / T / D / B / F_e`）**：
    最低流动性储备 $L$ 与教育目标资金 $T$ 为非负本币存量；职业缓冲期 $B$ 为月数。应急储备、近期教育专款与职业缓冲资金按用途互斥记账，同一笔资金不得重复支撑多个承诺，不要求必须存于不同银行账户。在收入中断、月支出近似稳定的保守情景下：
    $$B = \frac{L_{\text{career\_buffer}}}{\text{Burn}_{\text{base}} + \text{Spend}_{\text{education+housing}}}$$
@@ -145,5 +147,5 @@ LifeOS 当前按以下层次运行：
 
 ## Relations
 - depends_on: [companyos-to-lifeos-filesystem-philosophy](/concepts/companyos-to-lifeos-filesystem-philosophy), [hermes-lifeos-executable-architecture](/concepts/hermes-lifeos-executable-architecture)
-- related: [family-education-operating-model](/concepts/family-education-operating-model), [household-fund-layering-model](/concepts/household-fund-layering-model), [work-and-career-operating-model](/concepts/work-and-career-operating-model), [personal-growth-operating-model](/concepts/personal-growth-operating-model), [system-governance-operating-model](/concepts/system-governance-operating-model), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation), [coping-skill-application-and-imaginal-exposure](/concepts/coping-skill-application-and-imaginal-exposure)
+- related: [family-education-operating-model](/concepts/family-education-operating-model), [household-fund-layering-model](/concepts/household-fund-layering-model), [money-as-tool-and-investment-vs-consumption-framework](/concepts/money-as-tool-and-investment-vs-consumption-framework), [work-and-career-operating-model](/concepts/work-and-career-operating-model), [personal-growth-operating-model](/concepts/personal-growth-operating-model), [system-governance-operating-model](/concepts/system-governance-operating-model), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation), [coping-skill-application-and-imaginal-exposure](/concepts/coping-skill-application-and-imaginal-exposure)
 

@@ -1,7 +1,7 @@
 ---
 title: Agent 工具与跨边界互操作范式对照
 created: 2026-11-25
-updated: 2026-12-01
+updated: 2026-12-03
 type: comparison
 tags:
   - agent
@@ -33,8 +33,11 @@ sources:
   - https://arxiv.org/pdf/2610.30157
   - https://www.scalekit.com/blog/mcp-vs-cli-use
   - https://stacklok.com/blog/mcp-vs-cli-tools-why-security-changes-the-answer/
-  - https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling
+  - https://arxiv.org/abs/2402.01030
+  - https://blog.cloudflare.com/code-mode/
   - https://blog.cloudflare.com/code-mode-mcp/
+  - https://www.anthropic.com/research/advanced-tool-use
+  - https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling
   - https://www.infoq.com/news/2026/11/claude-code-mode/
   - https://arxiv.org/html/2602.00933v1
   - https://arxiv.org/html/2512.24565v5
@@ -85,7 +88,7 @@ aliases:
 
 直觉上“按需动态搜索工具能按削减的 Schema Token 比例等额省钱”，但 [Arcade 工具推荐研究（arXiv:2610.23707v1）](https://arxiv.org/html/2610.23707v1) 对真实企业编码工作流的计费审计推翻了这一线性假设：
 - **前缀缓存折扣效应**：固定在系统提示前缀中的静态工具列表拥有 `85%–87%` 的 KV 前缀缓存命中率（缓存命中部分按基础输入单价约 `10%` 计费），而动态按轮替换工具子集可能打破前缀连续性或引入额外检索轮次。因此，`17.2%–39.6%` 的账面输入 Token 降幅折算为真实账单后仅净省 **`5.5%–21.8%`（池化均值 `13.6%`）**；在该实验计费模型下，工具数低于约 `25–28` 个，或平均每次工具调用的搜索次数超过约 `0.63` 时，静态预载反而更便宜（衔接 [agent-resource-optimization](/concepts/agent-resource-optimization) 的 $K_{\text{cache}}$ 前缀经济学）。
-- **真正昂贵的是未缓存的工具输出载荷**：每轮新追加到消息历史末尾的大体积 JSON 返回值在首次进入上下文时完全无法命中前缀缓存，且在后续每轮持续累加。[Anthropic Programmatic Tool Calling (PTC)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling) 通过在沙箱内过滤中间返回，在多步检索聚合场景节省 `24%–38%` 输入 Token，但在仅需 `1–2` 次顺序调用且每步依赖语义判断的 $\tau^2$-Bench 上，因容器初始化与代码生成开销反而净增约 **`8%`** Token 成本（详见 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management) 与 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)）。
+- **真正昂贵的是未缓存的工具输出载荷**：每轮新追加到消息历史末尾的大体积 JSON 返回值在首次进入上下文时完全无法命中前缀缓存，且在后续每轮持续累加。将动作空间收敛为可执行代码（[CodeAct，ICML 2024，arXiv:2402.01030](https://arxiv.org/abs/2402.01030)，跨 17 个模型在 M3ToolEval 82 项多工具任务上最高提升 `+20%` 成功率并减少至多 `30%` 交互轮次）后，[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/) 与 [MCP 续篇](https://blog.cloudflare.com/code-mode-mcp/)报告将 `2,500+` API 端点约 `117 万` tok 全量 Schema 压降至 `search() + execute()` 约 `1,000` tok；[Anthropic Advanced Tool Use](https://www.anthropic.com/research/advanced-tool-use) 与 [PTC 文档](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling)报告在沙箱内先行过滤中间明细可使复杂研究任务平均消耗由 `43,588` 降至 `27,297` tok（`-37%`，消除 `19+` 次逐轮推理往返，内部检索与 GIA 准确率分别由 `25.6% → 28.5%`、`46.5% → 51.2%`），常规多工具大输出过滤省 `24%–38%` 输入 Token，但在仅需 `1–2` 次顺序调用且每步依赖语义判断的 $\tau^2$-Bench 上，因容器初始化与代码生成开销反而净增约 **`8%`** Token 成本（二次方累积成本不等式与上下文预算边界见 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order) 与 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)）。
 
 ### 2.2 多工具集合完备召回、分层网关门槛与描述异味
 

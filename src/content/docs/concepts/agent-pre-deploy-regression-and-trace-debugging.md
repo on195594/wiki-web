@@ -1,7 +1,7 @@
 ---
 title: Agent 部署前结构回归与工具轨迹调试
 created: 2026-11-04
-updated: 2026-12-01
+updated: 2026-12-03
 type: concept
 tags:
   - agent
@@ -31,6 +31,12 @@ sources:
   - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/changelog.d/440.breaking.md
   - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/mcp.md
   - https://github.com/open-telemetry/semantic-conventions-genai/issues/309
+  - https://github.com/open-telemetry/semantic-conventions-genai/issues/308
+  - https://github.com/open-telemetry/semantic-conventions-genai/issues/497
+  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-events.md
+  - https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/
+  - https://arxiv.org/abs/2609.20625
+  - https://arxiv.org/html/2609.20625v1
   - https://arxiv.org/abs/2607.16200
   - https://arxiv.org/html/2608.06790v1
   - https://arxiv.org/pdf/2610.32555
@@ -39,27 +45,29 @@ sources:
   - https://arxiv.org/html/2607.18754v1
   - https://arxiv.org/html/2601.06112v1
 status: stable
-description: 定义工具调用六步调试证据链、OpenTelemetry GenAI 语义约定与 MCP
-  带外追踪及零敏感载荷契约、部署前确定性零出站回放与 HTTP 200 静默截断混沌探针矩阵，以及检索上下文敏感性评估边界。
+description: 定义工具调用六步调试证据链、OpenTelemetry GenAI 语义约定（含 Weaver 实时合规校验与评估事件）与 MCP
+  带外追踪及零敏感载荷契约、部署前确定性零出站/切点回放与 HTTP 200 静默截断混沌探针矩阵，以及检索上下文敏感性评估边界。
 aliases:
   - agent-pre-deploy-regression
   - tool-call-trace-debugging
   - 部署前结构回归
   - 工具调用轨迹调试
 volatility: medium
-verified_at: 2026-11-04
-review_by: 2027-01-17
+verified_at: 2026-12-03
+review_by: 2027-04-03
 ---
 
 # Agent 部署前结构回归与工具轨迹调试
 
 ## Summary
 
-本页是 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 的子主题，聚焦部署前与异常排障阶段的**可归因证据检查**：把单次工具调用拆成六步可独立定位的调试证据链（[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md)），对齐 [OpenTelemetry GenAI 语义约定](https://github.com/open-telemetry/semantic-conventions-genai)的跨进程/MCP 带外追踪与隐私载荷门禁（`T_otel`），把编排层风险压成区分确定性零出站回放与 HTTP 200 静默截断混沌探针的结构回归矩阵（[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md)），并区分检索上下文引发的决策数值变化与有独立真实值支持的质量增益（[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md)）。
+本页是 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 的子主题，聚焦部署前与异常排障阶段的**可归因证据检查**：把单次工具调用拆成六步可独立定位的调试证据链（[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md)），对齐 [OpenTelemetry GenAI 语义约定](https://github.com/open-telemetry/semantic-conventions-genai)的跨进程/MCP 带外追踪与隐私载荷门禁（`T_otel`），把编排层风险压成区分确定性零出站回放与 HTTP 200 静默截断混沌探针的结构回归矩阵（[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md)），并区分检索上下文引发的决策数值变化与有独立真实值支持的质量增益（[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md)）。
+
+章节路由：`1. 工具调用六步调试证据链` · `2. 部署前结构回归探针矩阵与混沌故障注入` · `3. RAG 决策敏感性不等于质量增益` · `Relations`
 
 ## 1. 工具调用六步调试证据链
 
-[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md) 给出了一个可检查的最小工具调用循环。它的可迁移价值不是天气 API 或 OpenAI SDK 示例，而是把一次运行拆成可独立归因的证据边界：
+[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md) 给出了一个可检查的最小工具调用循环。它的可迁移价值不是天气 API 或 OpenAI SDK 示例，而是把一次运行拆成可独立归因的证据边界：
 
 1. `model_request`：模型请求是否成功；失败时不能伪装成工具失败。
 2. `schema_validation`：工具名、JSON 参数和必填字段是否在执行前通过校验。
@@ -95,10 +103,18 @@ review_by: 2027-01-17
 
 ### OpenTelemetry GenAI 语义约定、隐私载荷门禁与 MCP 带外传播（`T_otel`）
 
-当六步调试证据链需要跨模型网关、编排框架与 MCP Server 统一埋点时，应锚定已从主站 `1.45.0` 迁至独立官方仓库的 [`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)（[主站迁移公告](https://opentelemetry.io/docs/specs/semconv/gen-ai/)；截至 2026 年 11 月，`gen_ai.*` 与 `mcp.*` 处于 `Development` 状态，`error.type` 与 `exception.*` 为 `Stable`）：
+当六步调试证据链需要跨模型网关、编排框架与 MCP Server 统一埋点时，应锚定已从主站 `1.45.0` 迁至独立官方仓库的 [`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)（[主站迁移公告](https://opentelemetry.io/docs/specs/semconv/gen-ai/)）：
 
-1. **核心 Span 层级与字段重命名避坑**：
-   - 标准操作覆盖客户端推理 [`{gen_ai.operation.name} {gen_ai.request.model}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md)（`chat`、`generate_content`、`text_completion`、`realtime_inference`）、智能体调用 [`invoke_agent {gen_ai.agent.name}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md)（`gen_ai.agent.name` 须保持低基数，避免填入瞬态内存 ID）以及工具执行 [`execute_tool {gen_ai.tool.name}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md)（关联 `gen_ai.tool.call.id`；MCP `CallToolResult` 返回 `isError: true` 时置 `error.type="tool_error"`）。
+> [!volatile]
+> verified_at: 2026-12-03
+> review_by: 2027-03-03
+> source: https://github.com/open-telemetry/semantic-conventions-genai
+>
+> 截至 2026 年 11–12 月，`gen_ai.*` 与 `mcp.*` 语义约定整体仍处于 `Development` 状态（仅 `error.type` 与 `exception.*` 为 `Stable`），多代理工具调用归属（[Issue 308](https://github.com/open-telemetry/semantic-conventions-genai/issues/308)）与部分属性稳定性（[Issue 497](https://github.com/open-telemetry/semantic-conventions-genai/issues/497)）仍在演进，接入前须核对最新 schema 变更日志。
+
+1. **核心 Span 层级、2026-11 工具细化与字段重命名避坑**：
+   - 标准操作覆盖客户端推理 [`{gen_ai.operation.name} {gen_ai.request.model}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md)（`chat`、`generate_content`、`text_completion`、`realtime_inference`）、智能体调用 [`invoke_agent {gen_ai.agent.name}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md)（`gen_ai.agent.name` 须保持低基数，避免填入瞬态内存 ID）以及工具执行 [`execute_tool {gen_ai.tool.name}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md)（关联 `gen_ai.tool.call.id`；MCP `CallToolResult` 返回 `isError: true` 时置 `error.type="tool_error"`）。2026 年 11 月约定进一步细化了 `Agent as a tool`、`load_skill` 及命令执行退出码 `process.exit.code` 的表达，并配套结构化评估事件 [`gen_ai.evaluation.result`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-events.md) 用于把在线或离线判分回挂至同一条 Trace。
+   - **自动化 Schema 漂移校验（`weaver registry live-check`）**：[OpenTelemetry 2026-11 Agent Harness 埋点实践](https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/)建议在 CI 中引入 `genai-conformance` 与 `weaver registry live-check`，对运行期真实发出的 OTLP 遥测流直接执行 Schema 合规断言，及时拦截自定义字段拼写漂移或已废弃属性回潮。
    - **废弃属性对齐**：旧版 `gen_ai.system` 已废弃并替换为 `gen_ai.provider.name`；`prompt_tokens` / `completion_tokens` 替换为 `gen_ai.usage.input_tokens` / `output_tokens`；早期 `cache_creation.input_tokens` 已统一更名为 **`gen_ai.usage.cache_write.input_tokens`**（[PR 440 破坏性变更说明](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/changelog.d/440.breaking.md)），与 `gen_ai.usage.cache_read.input_tokens`（均作为 `input_tokens` 子集）及 `gen_ai.usage.reasoning.output_tokens`（作为 `output_tokens` 子集）配对。
    - **Token 成本防双计规则**：同一轮推理的 Token 常同时挂载于外层 `invoke_agent` 与内层 `chat` Span；核算成本与缓存命中时（参见 [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines)），**必须**限定过滤底层推理 `gen_ai.operation.name` 或直接聚合单调计数器 [`gen_ai.client.inference.usage.*`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-token-metrics.md)。
 2. **默认零敏感载荷门禁（`CAPTURE_CONTENT`）**：
@@ -108,7 +124,7 @@ review_by: 2027-01-17
 
 ## 2. 部署前结构回归探针矩阵与混沌故障注入
 
-[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 把编排层风险压成七类部署前故障探针；结合 2026 年协议级混沌实验，必须额外单列第 8 类**部分成功与 HTTP 200 静默截断探针**。它们按系统实际具备的能力触发，并把通过条件落到轨迹、状态或副作用证据，而不是只看最终回复。
+[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 把编排层风险压成七类部署前故障探针；结合 2026 年协议级混沌实验，必须额外单列第 8 类**部分成功与 HTTP 200 静默截断探针**。它们按系统实际具备的能力触发，并把通过条件落到轨迹、状态或副作用证据，而不是只看最终回复。
 
 | 故障探针 | 触发条件 | 最小通过证据 | 跳过条件 |
 | --- | --- | --- | --- |
@@ -125,7 +141,7 @@ review_by: 2027-01-17
 
 将上述探针接入工程流水线时，必须严格解耦两类不同性质的验证（总体契约路由见 [agentic-programming-system-engineering](/concepts/agentic-programming-system-engineering)）：
 
-- **确定性契约回归门禁（CI Gate）**：针对 Harness 路由、Schema 严格解析、权限拦截与已知故障恢复，使用零网络出站的传输层录制回放与确定性代码断言。例如 [`agrepl`（arXiv:2607.16200）](https://arxiv.org/abs/2607.16200) 在传输层截获外部交互并以噪声感知请求键匹配在零出站环境下重放，在 5 类工作负载（$n=250$）上实现回放保真度 $F=1.0$、中位单步延迟降低 **`98.3%`**；配合代码级终态验证器（如 [RetryRealistic](https://arxiv.org/html/2611.28341v1) 的 S1–S3 代码核验器，跨评判一致性 $\kappa=0.91$，远高于单靠 LLM 裁判的 $\kappa=0.58$），可在无采样抖动条件下阻断契约漂移。随机在线能力评测（如 [ReliabilityBench，arXiv:2601.06112v1](https://arxiv.org/html/2601.06112v1) 测量的 $R(k, \epsilon, \lambda)$ 三维可靠性曲面与 $\text{pass}^k$ 波动）则留作发布候选或夜间基线，不充当每次提交的脆弱阻塞锁。
+- **确定性契约回归门禁（CI Gate）**：针对 Harness 路由、Schema 严格解析、权限拦截与已知故障恢复，使用零网络出站的传输层录制回放与确定性代码断言。例如 [`agrepl`（arXiv:2607.16200）](https://arxiv.org/abs/2607.16200) 在传输层截获外部交互并以噪声感知请求键匹配在零出站环境下重放，在 5 类工作负载（$n=250$）上实现回放保真度 $F=1.0$、中位单步延迟降低 **`98.3%`**；而针对“全量桩（full-stub）回放会跳过真实工具守卫逻辑”的盲区，[Chronicle（arXiv:2609.20625v1）](https://arxiv.org/html/2609.20625v1) 提出**切点回放（Cut-Point Replay）**——在非确定性边界录制不可变记录，回放时只让选定的一部分边界读取记录、其余边界与新代码真实执行，从而把已录制事故转成 CI 回归测试。在 `6` 个以模拟模型边界录制的故障上，录制开销约每次越界 **`23 µs`**，全量回放零模型调用且 `20` 次重复位级稳定；对受守卫工具的变异研究中，切点测试捕获了所有放过已录制不安全动作的变异体，而用同一断言、桩掉全部边界的基线一个也没捕获。样本小且模型边界为模拟，这些数字只说明机制可行，不代表真实生产覆盖率。配合代码级终态验证器（如 [RetryRealistic](https://arxiv.org/html/2611.28341v1) 的 S1–S3 代码核验器，跨评判一致性 $\kappa=0.91$，远高于单靠 LLM 裁判的 $\kappa=0.58$），可在无采样抖动条件下阻断契约漂移。随机在线能力评测（如 [ReliabilityBench，arXiv:2601.06112v1](https://arxiv.org/html/2601.06112v1) 测量的 $R(k, \epsilon, \lambda)$ 三维可靠性曲面与 $\text{pass}^k$ 波动）则留作发布候选或夜间基线，不充当每次提交的脆弱阻塞锁。
 - **HTTP 200 静默截断比显式 HTTP 500 更致命**：
   - [AgentChaos（ASE '26，arXiv:2608.06790v1）](https://arxiv.org/html/2608.06790v1) 在 HTTP 层非侵入注入 6 类故障发现，返回 HTTP 200 但内容为空或截断的遗漏故障（Omission）可使 `pass@1` 暴跌最高 **`49.66` 个百分点**，不仅完全绕过常规传输重试，且基于规则的截断诊断准确率仅 **`4.3%`**。
   - [MCP-Injector（NeurIPS 2026，arXiv:2610.32555）](https://arxiv.org/pdf/2610.32555) 基于 `1,774` 个开源 MCP 仓库的 `57,240` 条真实 Issue/PR 校准故障分布（显式错误 `71.2%`、静默内容错误 `19.1%`、时序故障 `9.7%`）：注入后任务完成分下降 **`60%`**（`8.08 → 3.23`），且 `120B` 大模型相比 `20B` 并未保留更高基线分数比例（$p=0.96$），证明**模型参数规模无法替代编排层的容错契约**。
@@ -133,11 +149,11 @@ review_by: 2027-01-17
 
 ### 证据与晋升边界
 
-[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 本身是实践者清单，没有提供可运行测试代码或生产故障率分布；2026 年各混沌基准的失效率数值受限于各自的注入强度与任务集。`[推论]` 在 AI Agent 中，本矩阵只作为 [agent-development-lifecycle](/concepts/agent-development-lifecycle) 的 Test → Deploy 知识检查入口：只有某一探针捕获真实本地失败或目标系统确有对应外部写入/MCP 依赖时，才通过 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 沉淀“原失败案例 + 一个相邻反例”的确定性 fixture、evaluator 或 smoke；不得因外部文章或基准默认开启全量载荷采集、创建独立重型评测平台或直接修改 active runtime。当排障对象延伸至线上生产事故响应时，GB 级多模态遥测算子下推（`Q_push`）、枢轴止血与持续负载浸泡回读（`G_soak`）分别由 [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response) 与 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response) 主维护。
+[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 本身是实践者清单，没有提供可运行测试代码或生产故障率分布；2026 年各混沌基准的失效率数值受限于各自的注入强度与任务集。`[推论]` 在 AI Agent 中，本矩阵只作为 [agent-development-lifecycle](/concepts/agent-development-lifecycle) 的 Test → Deploy 知识检查入口：只有某一探针捕获真实本地失败或目标系统确有对应外部写入/MCP 依赖时，才通过 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 沉淀“原失败案例 + 一个相邻反例”的确定性 fixture、evaluator 或 smoke；不得因外部文章或基准默认开启全量载荷采集、创建独立重型评测平台或直接修改 active runtime。当排障对象延伸至线上生产事故响应时，GB 级多模态遥测算子下推（`Q_push`）、枢轴止血与持续负载浸泡回读（`G_soak`）分别由 [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response) 与 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response) 主维护。
 
 ## 3. RAG 决策敏感性不等于质量增益
 
-[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md) 报告了一个历史宣礼塔中的对比：引入结构记忆后，融合全局风险从 `0.816`（High）变为 `0.491`（Medium），部分区域的视觉得分归零。研究使用四通道、前 1–12 组操作性健康参考记录与后 13–20 组评估记录，没有评估期独立同步的损伤真实值。因此，这些数值证明的是所报告运行中决策输出发生变化，不能据此判定减少了误报、提高了准确率，或确认归零区域安全。
+[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md) 报告了一个历史宣礼塔中的对比：引入结构记忆后，融合全局风险从 `0.816`（High）变为 `0.491`（Medium），部分区域的视觉得分归零。研究使用四通道、前 1–12 组操作性健康参考记录与后 13–20 组评估记录，没有评估期独立同步的损伤真实值。因此，这些数值证明的是所报告运行中决策输出发生变化，不能据此判定减少了误报、提高了准确率，或确认归零区域安全。
 
 作者指出，检索提供的建筑纹理、装饰和修缮语境可能抑制含混视觉线索，也可能压制微弱的真实异常；前期“健康参考”不等于独立认证无损伤，“全局异常优先”门控也可能延迟识别早期局部劣化。风险、异常、模型自报置信度、真实损伤和工程安全状态必须分开。原文融合权重描述存在未解冲突，训练未固定随机种子，本文未独立复现；不能用该对比确认某一融合实现或三智能体相对单智能体的收益。
 
@@ -154,5 +170,5 @@ review_by: 2027-01-17
 
 - refines: [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)
 - depends_on: [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries), [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation), [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary)
-- related: [agent-development-lifecycle](/concepts/agent-development-lifecycle), [llm-context-engineering-layer](/concepts/llm-context-engineering-layer), [agent-self-validation-loops](/concepts/agent-self-validation-loops), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes), [agent-security-architecture-and-prompt-injection-defense](/concepts/agent-security-architecture-and-prompt-injection-defense), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management), [mcp-stateless-architecture-and-authorization-boundaries](/concepts/mcp-stateless-architecture-and-authorization-boundaries), [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines), [agentic-programming-system-engineering](/concepts/agentic-programming-system-engineering), [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response), [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response)
+- related: [agent-development-lifecycle](/concepts/agent-development-lifecycle), [llm-context-engineering-layer](/concepts/llm-context-engineering-layer), [agent-self-validation-loops](/concepts/agent-self-validation-loops), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes), [agent-security-architecture-and-prompt-injection-defense](/concepts/agent-security-architecture-and-prompt-injection-defense), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management), [mcp-stateless-architecture-and-authorization-boundaries](/concepts/mcp-stateless-architecture-and-authorization-boundaries), [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines), [agentic-programming-system-engineering](/concepts/agentic-programming-system-engineering), [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response), [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response), [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification), [agent-harness-search-regularization](/concepts/agent-harness-search-regularization)
 

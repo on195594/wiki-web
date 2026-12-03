@@ -1,7 +1,7 @@
 ---
 title: Investment Risk Control Framework
 created: 2026-04-17
-updated: 2026-11-30
+updated: 2026-12-03
 type: concept
 tags:
   - investment
@@ -21,6 +21,17 @@ sources:
   - https://www.nobelprize.org/uploads/2018/06/markowitz-lecture.pdf
   - http://solnik.people.ust.hk/Articles/A6-JoFLongin.pdf
   - https://amoreira2.github.io/alan-moreira.github.io/VolPortfolios_published.pdf
+  - https://www.stat.berkeley.edu/~aldous/157/Papers/Good_Bad_Kelly.pdf
+  - https://arxiv.org/pdf/1110.6289
+  - https://ideas.repec.org/a/bla/mathfi/v19y2009i3p379-401.html
+  - https://arxiv.org/pdf/2407.21148
+  - https://ideas.repec.org/a/bla/jfinan/v79y2024i2p1405-1455.html
+  - https://academic.oup.com/rof/article/28/6/1953/7749880
+  - https://pmc.ncbi.nlm.nih.gov/articles/PMC10289463/
+  - https://www.researchgate.net/publication/366086109_Price_Limit_Change_and_Magnet_Effect_the_role_of_investor_attention
+  - https://www.econbiz.de/Record/the-overnight-return-puzzle-and-the-t-1-trading-rule-in-chinese-stock-markets-qiao-kenan/10012866848
+  - https://www.mdpi.com/1911-8074/15/11/534
+  - https://www.ecassets.com/learn/gap-risk
 status: stable
 description: 汇总可参数化的长期配置、主动交易、总名义敞口与同驱动簇风险上限门禁、回撤恢复双曲方程、杠杆 ETF 二次方方差损耗边界与行为纪律运行规则。
 aliases:
@@ -38,6 +49,8 @@ volatility: low
 
 核心原则：**先保本金再争收益，先做配置再做进攻，先定规则再做判断。** 本页仅供教育与流程设计，不构成投资建议，所有参数须由采用者按法规、期限与风险承受力自行设定验证。
 
+章节路由：`账户分层与不可破铁律（Account Structure & Non-Negotiables）` · `入场四问与退出契约（Entry, Exit & Thesis Stop）` · `风控优先级与强类型参数契约表（Single Source of Truth）` · `分散化、极端左尾相关性与波动率管理边界` · `分数凯利估计误差、回撤现金锁与微观结构滑点边界` · `行为防守与周度复盘清单（Behavioral & Weekly Review）` · `Relations`
+
 ## 账户分层与不可破铁律（Account Structure & Non-Negotiables）
 
 - **双层隔离**：**核心仓**以 ETF / 大类资产配置承担长期复利、控制大回撤与费用换手，按既定配置与再平衡执行；**进攻仓**仅用小比例隔离资金捕捉趋势或个股 alpha（少做、只做看懂的强势延续结构、胜率与盈亏比至少占一头、亏小拿住），从资金、心理与规则上彻底拆开（分层裁决见 [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks)）。
@@ -46,7 +59,7 @@ volatility: low
 ## 入场四问与退出契约（Entry, Exit & Thesis Stop）
 
 - **下单前必答四问**（任一答不出即不买）：（1）归属长期核心配置还是主动进攻交易？（2）依据客观趋势/系统还是情绪想象？（3）预设退出条件是什么（核心仓看再平衡或逻辑失效；进攻仓锁死价格止损、时间止损与结构破坏，盈利后上移止损禁让浮盈变亏损）？（4）若触发止损是否影响后续继续执行系统？
-- **`[推论]` 基本面个股的账户归属契约**（尽调顺序见 [company-analysis-decision-map](/queries/company-analysis-decision-map)）：划入**进攻仓**时基本面仅作筛选器，须无条件服从 `1R` 与价格/时间止损，严禁跌破止损后借“估值低、现金流好”就地变长线死扛；事前获准划入**核心仓**时受单票集中度约束，买入前须书面记录可证伪假设（如 ROIC 超 WACC 壁垒、FCF 转化率）并设**基本面失效退出（Thesis Stop）**——财报证伪护城河或盈利质量时按配置失效退出（同时区分正常周期回落与永久价值受损）。
+- **`[推论]` 基本面个股的账户归属契约**（尽调顺序见 [company-analysis-decision-map](/queries/company-analysis-decision-map)）：划入**进攻仓**时基本面仅作筛选器，须无条件服从 `1R` 与价格/时间止损，严禁跌破止损后借“估值低、现金流好”就地变长线死扛；事前获准划入**核心仓**时受单票集中度约束，买入前须书面记录可证伪假设（如 ROIC 超 WACC 壁垒、FCF 转化率）并设**基本面失效退出（Thesis Stop）**——若财报证伪护城河或盈利质量假设，按配置失效退出，注意区分正常周期回落与永久价值受损。年报前审计师主动辞任、披露公司层面内控重大缺陷或疑似强平式减持，是立即复核的信号，不是自动退出条件。按 [corporate-governance-and-agency-risk](/concepts/company-analysis/corporate-governance-and-agency-risk) 核查公告与审计意见；若证据确认已触及事前写明的治理底线（如控股股东违规占用上市公司资金），则执行退出。
 
 ### 杠杆 ETF 的路径依赖与二次方方差损耗（Cheng & Madhavan, 2009）
 
@@ -82,6 +95,14 @@ $$A_t = A_0 \left(\frac{S_t}{S_0}\right)^k \exp\!\left(-\frac{1}{2}k(k-1)\sigma^
 
 - **时变波动率缩放边界（[Moreira & Muir, 2017 JF PDF](https://amoreira2.github.io/alan-moreira.github.io/VolPortfolios_published.pdf)，2026-11-15 全文核对）**：按上月已实现方差倒数缩放敞口 $f_{t+1}^{\sigma} = \frac{c}{\hat{\sigma}_t^2(f)}f_{t+1}$（因 $\operatorname{cov}(\mu_t/\sigma_t^2, \sigma_t^2) < 0$），在 1926–2015 美股样本产生 `4.86%` 年化 alpha（评估比 `0.34`，夏普升约 `25%`，NBER 衰退期 beta 由 `0.83` 降至 `0.32`，1 标准差方差冲击当期最优敞口缩约 `50%`）。注意原文常数 $c$ 含全样本标准差归一化，且常数缩放本身不改变无约束、未计成本组合的夏普比率；`[推论]` 实时应用须仅凭当期可得数据并另验杠杆与交易成本，核心仓仍执守长期配置再平衡，进攻仓可在高波动期按 [position-sizing-method](/queries/position-sizing-method) Step 6 缩减风险预算（原文未直接检验本框架的止损定仓或回撤熔断规则）。
 
+## 分数凯利估计误差、回撤现金锁与微观结构滑点边界
+
+- **无杠杆方差拖累与分数凯利估计误差收缩（[Thorp, 2006 PDF](https://gwern.net/doc/statistics/decision/2006-thorp.pdf)；[MacLean, Thorp & Ziemba, 2010 PDF](https://www.stat.berkeley.edu/~aldous/157/Papers/Good_Bad_Kelly.pdf)，2026-12-02 核对）**：在连续扩散模型下 $g_\infty(f) = r + f(\mu - r) - \frac{1}{2}\sigma^2 f^2$，最优仓位 $f^* = (\mu - r)/\sigma^2$。令 $f = 1$ 即得**无杠杆组合方差拖累** $g \approx \mu - \frac{1}{2}\sigma^2$——在算术期望收益不变时，降低波动可提高对数增速。对分数凯利 $f = c f^*$：**半凯利（$c = 0.5$）保留 `75%` 最优超额对数增速、削减 `75%` 方差**（零利率下腰斩概率由全凯利的 `50%` 降至 `12.5%`）；过度下注至 $c = 2.0$ 会使超额对数增速归零，$c > 2.0$ 时对数增速低于无风险利率；这不等于财富会在有限时间内归零。更重要的是，组合优化中均值估计误差带来的确定性等价损失相对方差与协方差误差高达约 **`20:2:1`**（若真实超额漂移仅为估计值的一半且方差估计准确，按估计的全凯利仓位下注会使超额对数增速归零），因此实务上不得按点估计执行全凯利。
+
+- **回撤约束缓冲垫与 CPPI 跳空现金锁（[Grossman & Zhou, 1993](https://econpapers.repec.org/RePEc:bla:mathfi:v:3:y:1993:i:3:p:241-276)；[Cherny & Obłój, 2013 PDF](https://arxiv.org/pdf/1110.6289)；[Cont & Tankov, 2009](https://ideas.repec.org/a/bla/mathfi/v19y2009i3p379-401.html)；[Colaneri 等, 2024 PDF](https://arxiv.org/pdf/2407.21148)，2026-12-02 核对）**：Grossman & Zhou 证明连续时间下最大回撤约束（$W_t \ge \alpha M_t$）的最优风险敞口与超额缓冲垫 $W_t - \alpha M_t$ 成正比。但该连续解在离散调仓与价格跳空下失效：在 CPPI 规则 $E_t = m(V_t - F_t)^+$ 中，一旦单次向下跳空幅度 $d > 1/m$，净值即直接穿破底线 $F_t$，触发**现金锁（Cash-Lock / Monetization）**——组合被永久锁定在无风险资产中，彻底错失后续牛市反弹（如 2008 崩盘后错失 2009–2013 修复）。`[推论]` 进攻仓执行 `D_max` 熔断后，须事前约定复工验证条件（见 [tactical-trading-execution-decision-map](/queries/tactical-trading-execution-decision-map)），而核心仓不应机械套用高乘数 CPPI 底线。
+
+- **涨跌停流动性锁死与 T+1 隔夜跳空对 `1R` 止损的冲击（2026-12-02 核对）**：[Chen 等 (2024, *JF*)](https://ideas.repec.org/a/bla/jfinan/v79y2024i2p1405-1455.html) 与 [Bongaerts 等 (2024, *RoF*)](https://academic.oup.com/rof/article/28/6/1953/7749880) 证明下跌价格限制/熔断会放大条件波动率与负偏态，并在关键价格边界附近推高向下不连续跳空概率。在中国 A 股微观结构下，[Bao Qi (2023, *PLOS ONE*)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10289463/) 对比创业板 `10% → 20%` 改革发现，`10%` 跌停当日成交量萎缩至常态的 **`0.693` 倍**（流动性锁死致保护性止损无法成交），且次日平均异常续跌 **`-3.37%`**（改革后缩窄至 `-0.68%`）；注意磁吸效应存在口径分歧——日频分布未见显著磁吸（Bao Qi, 2023），而结合投资者关注度的研究报告放宽至 20% 后磁吸效应反而增强（[Zhang 等, 2023](https://www.researchgate.net/publication/366086109_Price_Limit_Change_and_Magnet_Effect_the_role_of_investor_attention)）。同时 [Qiao & Dam (2020)](https://www.econbiz.de/Record/the-overnight-return-puzzle-and-the-t-1-trading-rule-in-chinese-stock-markets-qiao-kenan/10012866848) 与 [An, Huang & Li (2022, *JRFM*)](https://www.mdpi.com/1911-8074/15/11/534) 显示 A 股 T+1 制度存在显著**非对称隔夜负收益**（`97.49%` 个股在日内下跌后次日开盘录得显著负隔夜收益）。`[推论]` `1R` 是按计划止损价和成本计算的亏损基准：提前退出可能亏损不足 `1R`，跳空或滑点也可能使亏损超过 `1R`（[EC Assets, 2026](https://www.ecassets.com/learn/gap-risk)）。`G_max` 限制总名义敞口，`R_cluster` 限制同一驱动簇按止损计算的合并在途风险，两者均不保证成交价格。
+
 ## 行为防守与周度复盘清单（Behavioral & Weekly Review）
 
 - **五条行为防线**：不用事后视角神化历史机会；不因“特别像机会”破例放大仓位；不拿“基本面好”为弱势破位股找借口；不因短期赚钱自认系统已证成，也不因短期亏钱连续改规则。
@@ -90,5 +111,5 @@ $$A_t = A_0 \left(\frac{S_t}{S_0}\right)^k \exp\!\left(-\frac{1}{2}k(k-1)\sigma^
 ## Relations
 
 - depends_on: [household-fund-layering-model](/concepts/household-fund-layering-model), [ordinary-investor-investment-system](/concepts/ordinary-investor-investment-system), [leontraveller-trading-and-investment-system](/concepts/leontraveller-trading-and-investment-system)
-- related: [money-as-tool-and-investment-vs-consumption-framework](/concepts/money-as-tool-and-investment-vs-consumption-framework), [leontraveller-vs-ordinary-investor-investment-system](/comparisons/leontraveller-vs-ordinary-investor-investment-system), [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks), [company-analysis-decision-map](/queries/company-analysis-decision-map), [tactical-trading-execution-decision-map](/queries/tactical-trading-execution-decision-map), [position-sizing-method](/queries/position-sizing-method), [pre-trade-risk-checklist](/queries/pre-trade-risk-checklist), [lifeos-overview](/concepts/lifeos-overview), [work-and-career-operating-model](/concepts/work-and-career-operating-model)
+- related: [money-as-tool-and-investment-vs-consumption-framework](/concepts/money-as-tool-and-investment-vs-consumption-framework), [portfolio-construction-and-multi-asset-diversification](/concepts/portfolio-construction-and-multi-asset-diversification), [leontraveller-vs-ordinary-investor-investment-system](/comparisons/leontraveller-vs-ordinary-investor-investment-system), [combining-two-investment-frameworks](/queries/combining-two-investment-frameworks), [company-analysis-decision-map](/queries/company-analysis-decision-map), [corporate-governance-and-agency-risk](/concepts/company-analysis/corporate-governance-and-agency-risk), [tactical-trading-execution-decision-map](/queries/tactical-trading-execution-decision-map), [position-sizing-method](/queries/position-sizing-method), [pre-trade-risk-checklist](/queries/pre-trade-risk-checklist), [lifeos-overview](/concepts/lifeos-overview), [work-and-career-operating-model](/concepts/work-and-career-operating-model)
 

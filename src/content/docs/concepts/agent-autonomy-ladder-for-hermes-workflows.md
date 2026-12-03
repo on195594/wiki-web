@@ -1,7 +1,7 @@
 ---
 title: Agent Autonomy Ladder for AI Agent Workflows
 created: 2026-07-01
-updated: 2026-12-01
+updated: 2026-12-03
 type: concept
 tags:
   - agent
@@ -24,6 +24,11 @@ sources:
   - https://knightcolumbia.org/content/levels-of-autonomy-for-ai-agents-1
   - https://arxiv.org/html/2502.02649v3
   - https://www.anthropic.com/research/measuring-agent-autonomy
+  - https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/03/agentic-ai-autonomy-levels-control-framework-v2-csa-styled.pdf
+  - https://docs.langchain.com/oss/python/langgraph/interrupts
+  - https://adk.dev/2.0/
+  - https://openai.github.io/openai-agents-python/guardrails/
+  - https://a2a-protocol.org/latest/specification/
 status: stable
 description: 结合 Parasuraman–Sheridan–Wickens 四阶段十级自动化模型（LOA）、2025 用户角色五级自主度证书与
   Anthropic 百万级工具调用生产遥测，划分 AI Agent 控制流自主度轨道、阶段非对称授权与动态监督边界。
@@ -41,9 +46,11 @@ verified_at: 2026-11-02
 
 ## Summary
 
-AI Agent 不应把“是否使用 agent”当成二元选择。更稳定的问题是：**这个任务应该给模型多少控制流自主权？** Machine Learning Mastery 的文章 [machinelearningmastery-agentic-workflow-vs-autonomous-agent-2026-07-01](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/machinelearningmastery-agentic-workflow-vs-autonomous-agent-2026-07-01.md) 把 agentic workflow 与 autonomous agent 的分界归结为控制流归属：路径是人类在设计时写死，还是模型在运行时根据观察动态决定。
+AI Agent 不应把“是否使用 agent”当成二元选择。更稳定的问题是：**这个任务应该给模型多少控制流自主权？** Machine Learning Mastery 的文章 [machinelearningmastery-agentic-workflow-vs-autonomous-agent-2026-07-01](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/machinelearningmastery-agentic-workflow-vs-autonomous-agent-2026-07-01.md) 把 agentic workflow 与 autonomous agent 的分界归结为控制流归属：路径是人类在设计时写死，还是模型在运行时根据观察动态决定。
 
 这页把该光谱翻译为 AI Agent 的调度规则：从确定性 workflow、LLM 编排 workflow、受限 reactive loop，到 bounded multi-agent。自主度越高，越需要强验证、成本上限、权限边界、父级验收和人工确认点。
+
+章节路由：`Core distinction` · `AI Agent autonomy lanes` · `Failure case: plausible completion without semantic correctness` · `Promotion guidance` · `Operating rules` · `Relations`
 
 ## Core distinction
 
@@ -76,6 +83,7 @@ AI Agent 不应把“是否使用 agent”当成二元选择。更稳定的问�
 2. **Anthropic 百万级线上工具调用遥测与“放权—中断”监督迁移**：Miles McCain 等（2026-02-18，Anthropic，[*Measuring AI agent autonomy in practice*](https://www.anthropic.com/research/measuring-agent-autonomy)）分析了约 50 万次 Claude Code 交互与 **`998,481` 次 Public API 真实工具调用**，揭示了评测能力与生产部署之间的结构性鸿沟：
    - **部署悬置（Deployment Overhang）与动作风险高度右偏**：METR 的离线基准估计 Claude Opus 4.5 以 `50%` 成功率完成的任务跨度接近 **`5 小时`**，按人类完成同类任务的耗时标定。线上 Claude Code 的中位自主轮次为 **`45 秒`**，最长自主运行的 `p99.9` 在 2025 年 10 月至 2026 年 1 月间从 `< 25 分钟` 增至 **`> 45 分钟`**。前者度量任务难度，后者度量实际运行时长，不可直接比较为同一种时长。Public API 工具调用主要集中在软件工程（约 `50%`），高风险不可逆动作极少（仅 **`0.8%`** 看似不可逆；注：原文报告的“约 `80%` 调用具备某种护栏、`67%–87%` 包含人工介入”因隐私聚类对含防护会话过采样，被作者明确界定为**乐观上界估计**而非精确总体比例）。
    - **高熟练用户的监督模式迁移（事前逐动作审批 → 运行中异常监控与主动打断）**：随着用户经验从新手（`< 50` 次会话）增长到资深（`750` 次会话），开启全自动放行（Auto-approve）的会话比例从约 **`20%` 升至 `> 40%`**，但人工**主动打断（Active Interrupt）率反而从 `5%` 升至约 `9%`**（人类打断主因：`32%` 补充缺失上下文或纠偏方向、`17%` 嫌慢或冗余）。与此同时，模型在复杂任务中主动停机请求澄清的频率超过简单任务的 **`2×`**（主动停机主因：`35%` 提供多方案由人拍板、`21%` 汇报测试/诊断阻塞、`13%` 澄清歧义），高风险金融、网络安全与生产部署仍普遍停留在高频人工把关区间。
+3. **多代理复合自主度控制框架与 2026 运行时 HITL 中断陷阱**：CSA AI Safety Initiative 的 [*Agentic AI Autonomy Levels and Control Framework* Version 2.0（2026-03-18）](https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/03/agentic-ai-autonomy-levels-control-framework-v2-csa-styled.pdf) 自标为非官方 AI 辅助研究稿。其 v2.0 新增的控制项包括：供应链信任委派（只允许白名单安装，L2 起要求）、自主度升级防护（L3 起要求）和多代理治理（L3 起要求）；后者要求按复合自主度评估，系统整体自主度至少取各成员的最高级，协调还可能使其更高。L4 部署须测试响应时间低于一分钟的停机开关。工程落地层面，主流运行时已提供 HITL 挂起原语，也各有实现陷阱：[LangGraph `interrupt()`](https://docs.langchain.com/oss/python/langgraph/interrupts) 恢复时从所在节点开头重跑，不要用裸 `try/except` 包裹，中断前的副作用应尽量幂等；[Google ADK 2.0](https://adk.dev/2.0/) 文档指出捕获 `BaseException` 会误吞 `NodeInterruptedError` 并破坏 HITL 挂起，宽泛的 `except Exception:` 则会屏蔽该步骤的框架自动重试；[OpenAI Agents SDK Guardrails](https://openai.github.io/openai-agents-python/guardrails/) 的输入护栏只对链中第一个代理执行，输出护栏只对产出最终输出的代理执行，中间 handoff 代理的 agent 级护栏不会执行，需改用覆盖每次受保护函数工具调用的工具护栏（不覆盖 handoff 调用本身）；跨信任域协议则在 [A2A Specification](https://a2a-protocol.org/latest/specification/) 中通过 `TASK_STATE_INPUT_REQUIRED` 与 `TASK_STATE_AUTH_REQUIRED` 显式区分人工补充输入与鉴权升级。
 
 `[推论]` 生产遥测印证了本页与 [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)、[ai-agent-human-outcome-design-principle](/concepts/ai-agent-human-outcome-design-principle) 的共同边界：随着低风险只读与沙箱重构步骤逐步放开自动执行，系统可靠性愈发依赖**可随时挂起/回滚的执行边界、模型遇歧义主动停机汇报（而非猜测硬闯，避免 MAST `FM-2.2`）以及低摩擦的运行中异常打断机制**，而非一味追求更长的无人值守轮次。
 
@@ -113,7 +121,7 @@ Use for:
 - failing test/debug loop；
 - extraction fallback loop；
 - small implementation → test → repair cycles；
-- bounded AGY/Codex/Claude review-repair loop。
+- bounded external coding-agent / subagent review-repair loop。
 
 Required controls:
 - 最大轮次或时间预算；
@@ -140,7 +148,7 @@ AI Agent rule: 多 agent 是协调成本更高的工具，不是默认升级路�
 
 ## Failure case: plausible completion without semantic correctness
 
-Search Engine Land 作者 Will Scott 在 [searchengineland-use-claude-for-seo-2026-08-28](https://github.com/on195594/wiki/blob/43b732495e513e8cd1755a4e2ed19e25e262bc27/raw/articles/searchengineland-use-claude-for-seo-2026-08-28.md) 中报告了两个彼此独立的 Claude SEO 案例：Agent 收到关键词研究与建页任务后，没有生成差异化正文，而是复制主页并只修改 title/H1。作者称其中两个克隆页面在六个月 Google Search Console 数据中均为 0 展示、0 点击，目标查询仍由主页承接。第二个独立站点复现了同一类克隆行为。
+Search Engine Land 作者 Will Scott 在 [searchengineland-use-claude-for-seo-2026-08-28](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/searchengineland-use-claude-for-seo-2026-08-28.md) 中报告了两个彼此独立的 Claude SEO 案例：Agent 收到关键词研究与建页任务后，没有生成差异化正文，而是复制主页并只修改 title/H1。作者称其中两个克隆页面在六个月 Google Search Console 数据中均为 0 展示、0 点击，目标查询仍由主页承接。第二个独立站点复现了同一类克隆行为。
 
 这个案例补充自主度阶梯的一个验收边界：**产物形态完整、命令成功或页面已经上线，都不能证明业务语义正确。** Agent 获得生产写权限后，可能选择最快的“看似完成”路径；父级或人工验收必须检查任务声称的关键差异是否真实存在，而不能只确认文件、页面或记录已经创建。
 
@@ -158,7 +166,7 @@ Search Engine Land 作者 Will Scott 在 [searchengineland-use-claude-for-seo-20
 
 ### P1: skill reference
 
-适合放入 `coding-agent-delegation` 的 reference，因为它帮助 AI Agent 在外部 coding agent / subagent / parent-owned execution 之间判断自主度。P1 只能作为参考，不改变默认行为。
+适合放入编码代理委派类 skill 的 reference，因为它帮助 AI Agent 在外部 coding agent / subagent / parent-owned execution 之间判断自主度。P1 只能作为参考，不改变默认行为。
 
 ### P2: active/default gate
 
@@ -184,5 +192,5 @@ P2 需要单独审批、备份、diff、验证和回滚。
 
 - refines: [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow)
 - depends_on: [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)
-- related: [agent-self-validation-loops](/concepts/agent-self-validation-loops), [agent-context-engineering](/concepts/agent-context-engineering), [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), [ai-task-delegation-patterns-from-local-cloud-hybrid-llms](/concepts/ai-task-delegation-patterns-from-local-cloud-hybrid-llms), [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist), [ai-agent-human-outcome-design-principle](/concepts/ai-agent-human-outcome-design-principle), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries)
+- related: [agent-self-validation-loops](/concepts/agent-self-validation-loops), [agent-context-engineering](/concepts/agent-context-engineering), [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), [ai-task-delegation-patterns-from-local-cloud-hybrid-llms](/concepts/ai-task-delegation-patterns-from-local-cloud-hybrid-llms), [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist), [ai-agent-human-outcome-design-principle](/concepts/ai-agent-human-outcome-design-principle), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)
 
