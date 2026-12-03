@@ -145,7 +145,7 @@ function publishedFiles(wikiRoot: string): Map<string, string> {
       const match = /^(100644|100755) blob [a-f0-9]+\t([^]*)$/.exec(entry);
       if (!match) continue;
       const file = match[2];
-      if (!(file.startsWith("raw/") && file.endsWith(".md")) && !(file.startsWith("_meta/") && file.endsWith(".json"))) continue;
+      if (!file.startsWith("raw/") && !(file.startsWith("_meta/") && file.endsWith(".json"))) continue;
       const encoded = file.split("/").map(part => encodeURIComponent(part).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)).join("/");
       sources.set(file, `https://github.com/on195594/wiki/blob/${commit}/${encoded}`);
     }
@@ -160,7 +160,7 @@ export function collectPublicRawSources(wikiRoot = WIKI_ROOT, published = publis
   const sources = new Map<string, string>();
   const candidates = new Map<string, Set<string>>();
   for (const file of published.keys()) {
-    if (!file.startsWith("raw/")) continue;
+    if (!file.startsWith("raw/") || !file.endsWith(".md")) continue;
     for (const key of [file, file.slice(0, -3), path.posix.basename(file), path.posix.basename(file, ".md")]) {
       const normalized = key.toLowerCase();
       if (!candidates.has(normalized)) candidates.set(normalized, new Set());
@@ -370,7 +370,8 @@ export async function syncWiki() {
   const published = publishedFiles(WIKI_ROOT);
   const publicSources = collectPublicRawSources(WIKI_ROOT, published);
   for (const [file, url] of published) {
-    if (file.endsWith(".json")) sourceRoutes.set(path.join(WIKI_ROOT, file), url);
+    // Published non-Markdown attachments (JSON, raw notices) link to the pushed snapshot.
+    if (!file.endsWith(".md")) sourceRoutes.set(path.join(WIKI_ROOT, file), url);
   }
 
   for (const cat of CATEGORIES) {
