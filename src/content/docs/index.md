@@ -1,7 +1,7 @@
 ---
 title: Wiki Index
 created: 2026-04-16
-updated: 2026-12-02
+updated: 2026-12-07
 type: meta
 status: current
 description: 面向人类与 AI Agent 的公开长期知识库入口，覆盖智能体架构、上下文工程、评测验证、安全治理、软件工程法则与投资/LifeOS
@@ -13,7 +13,7 @@ description: 面向人类与 AI Agent 的公开长期知识库入口，覆盖智
 > 可跨用户、跨项目复用的公开知识目录。
 > 这里记录正式知识页面，不记录个人运行状态、私有会话或任务台账。
 > 使用知识前按 [AI Agent Retrieval Priority and Answer Path](/concepts/hermes-retrieval-priority-and-answer-path) 执行 Freshness Gate；摄取分类见 [Wiki Ingestion Workflow](/concepts/wiki-ingestion-workflow)。
-> Last updated: 2026-12-02
+> Last updated: 2026-12-07
 
 ## 按任务进入
 
@@ -30,7 +30,7 @@ description: 面向人类与 AI Agent 的公开长期知识库入口，覆盖智
 | 接入 AI Agent | [Agent 按需检索入口](/operations/agent-shared-wiki-index) |
 | 组织 AI 编程任务 | [工作流入口选择](/concepts/ai-coding-agent-workflow-types) · [类型边界与验证](/queries/how-i-should-use-hermes-for-ai-coding-with-typed-boundaries) |
 | 评估 Agent 架构方案 | [编排取舍](/concepts/agent-orchestration-production-tradeoffs) · [评测框架](/concepts/production-ai-agent-evaluation-framework) |
-| 设计人机协同、自主度授权与主动打断边界 | [人类结果与主动打断设计原则](/concepts/ai-agent-human-outcome-design-principle) · [Agent 自主度阶梯](/concepts/agent-autonomy-ladder-for-hermes-workflows) · [执行前假设挑战者](/concepts/ai-assumption-challenger-before-execution) · [认知替代与技能形成](/concepts/ai-assistance-cognitive-substitution-and-skill-formation) |
+| 设计人机协同：异步交接、自主度授权与主动打断 | [Agent 工单与异步交接](/concepts/agent-ticketing-for-async-handoffs) · [人类结果与主动打断设计原则](/concepts/ai-agent-human-outcome-design-principle) · [Agent 自主度阶梯](/concepts/agent-autonomy-ladder-for-hermes-workflows) · [执行前假设挑战者](/concepts/ai-assumption-challenger-before-execution) · [认知替代与技能形成](/concepts/ai-assistance-cognitive-substitution-and-skill-formation) |
 | 装配 Agent 上下文、控制长对话漂移与设计状态压缩 | [Agent 上下文工程总纲](/concepts/agent-context-engineering) · [静态提示词、工具与示例](/concepts/agent-context-prompt-tools-and-examples) · [历史、状态折叠与有界加工](/concepts/agent-context-history-state-and-bounded-processing) · [上下文设计优先级](/concepts/hermes-context-engineering-design-priorities) · [上下文层操作规则](/concepts/hermes-context-layer-operating-rules) |
 | 选择工具与跨代理互操作协议 | [工具与跨边界互操作范式对照](/comparisons/agent-tool-and-interoperability-paradigms) · [MCP 无状态架构与授权安全边界](/concepts/mcp-stateless-architecture-and-authorization-boundaries) · [工具选择架构](/concepts/ai-agent-tool-selection-architecture) |
 | 优化 Agent 成本、缓存与模型路由 | [资源优化与路由](/concepts/agent-resource-optimization) · [生产延迟与成本基线](/concepts/production-agent-evaluation-baselines) |

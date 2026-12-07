@@ -1,7 +1,7 @@
 ---
 title: AI Code Review Governance, Traceability, and Convergence
 created: 2026-11-02
-updated: 2026-12-02
+updated: 2026-12-07
 type: concept
 tags:
   - agent
@@ -41,9 +41,16 @@ sources:
   - https://www.informs.org/content/download/255808/2414681/file/little_paper.pdf
   - https://www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/single-server-queue-in-heavy-traffic/81C55BC00A68FE6D5385638AA0B0AF37
   - https://academic.oup.com/jrsssb/article/24/2/383/7035157
+  - https://www.veracode.com/blog/2026-genai-code-security-report-ai-risk/
+  - https://arxiv.org/abs/2609.23270
+  - https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen
+  - https://arxiv.org/abs/2605.17062
+  - https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/04/CSA_research_note_slopsquatting-ai-supply-chain_20260419-csa-styled-1.pdf
+  - https://www.gitclear.com/ai_assistant_code_quality_2025_research
+  - https://www.gitclear.com/the_ai_code_quality_maintainability_gap
 status: stable
-description: 定义 AI 生成代码的分层审查、Gotel/NASA 双向追溯、Google/Meta
-  增量变异测试与风险分级收敛，并以微软/Google 审查原典及 Little 定律、Kingman 重负载公式约束审查容量边界。
+description: 定义 AI 生成代码的分层审查、Gotel/NASA 双向追溯、Google/Meta 增量变异测试、安全默认漏洞与
+  Slopsquatting 依赖准入门禁、克隆膨胀监控及风险分级收敛，并以 Little 定律、Kingman 重负载公式约束审查容量边界。
 aliases:
   - ai-code-review-governance
   - code-review-convergence
@@ -52,8 +59,8 @@ aliases:
   - AI代码审查治理与收敛
   - 代码审查容量与追溯边界
 volatility: medium
-review_by: 2027-01-31
-verified_at: 2026-11-02
+review_by: 2027-05-01
+verified_at: 2026-12-07
 ---
 
 # AI Code Review Governance, Traceability, and Convergence
@@ -66,7 +73,7 @@ verified_at: 2026-11-02
 
 ## 1. 自动验证不替代共享理解：保留决策、讨论与责任
 
-Ankit Jain 在 [thenewstack-kill-code-review-theater-2026-09-30](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/thenewstack-kill-code-review-theater-2026-09-30.md)（2026-09-30）指出，“Agent 编写 → AI 评论 → Agent 修改 → 人类略看合并”的 review theater 既漏检“是否在解正确问题”，也切断团队知识传递（其提出的 `Argue / Capture / Codify / Debate / Own` 五层仅界定各环节负责什么，不把五层设为所有工作流程的必经重流程）：
+Ankit Jain 在 [thenewstack-kill-code-review-theater-2026-09-30](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/thenewstack-kill-code-review-theater-2026-09-30.md)（2026-09-30）指出，“Agent 编写 → AI 评论 → Agent 修改 → 人类略看合并”的 review theater 既漏检“是否在解正确问题”，也切断团队知识传递（其提出的 `Argue / Capture / Codify / Debate / Own` 五层仅界定各环节负责什么，不把五层设为所有工作流程的必经重流程）：
 
 1. **分开验实现与判目标**：测试与类型仅覆盖已编码条件（与 [agent-self-validation-loops](/concepts/agent-self-validation-loops) 一致）；未决业务目标与取舍须交回责任人裁决，不以多模型共识替代（执行前反迎合挑战见 [ai-assumption-challenger-before-execution](/concepts/ai-assumption-challenger-before-execution)）。
 2. **保留决策理由而不堆积对话**：跨会话、多人或高反悔成本决策在既有 spec / ADR / PR 中记录选型依据、被拒备选与未决分歧；局部可逆小修不额外造文档。
@@ -95,9 +102,17 @@ Markus Eisele 在 [Code Review After Code Gets Cheap](https://www.oreilly.com/ra
 
 `[推论]` 审查结算、权限或高频回归路径时优先做**差分定向变异抽检**（如将 `> 100` 变为 `>= 100` 检验边界断言），仅对改变约定业务行为的存活变异补强断言。
 
+### 安全默认缺口、Slopsquatting 依赖准入与克隆膨胀监测
+
+除功能缺陷与断言强度外，2025–2026 年实证表明 AI 生成代码在**安全基线、依赖供应链与长期可维护性**三处存在结构性退化，须前置纳入确定性过滤层 $p_{\text{filter}}$（静态依赖图与共变影响面识别见 [repository-level-code-intelligence-layer](/concepts/repository-level-code-intelligence-layer)）：
+
+1. **默认安全通过率停滞不前**：[Veracode 2026 GenAI Code Security Report（2026-07）](https://www.veracode.com/blog/2026-genai-code-security-report-ai-risk/) 在跨模型、语言与 CWE 类别的无定向提示测试中发现约 **`44%`** 的任务引入安全漏洞，平均安全通过率仅 **`56%`**（较早期 `55%` 几乎原地踏步）。[arXiv:2609.23270v1（2026-09）](https://arxiv.org/html/2609.23270v1) 的五模型配对评估进一步指出，单靠泛化安全提示词难以收口，需在金额、时间、幂等与访问控制等高危域提供结构化规格框架。
+2. **包名幻觉与 Slopsquatting 供应链投毒**：[Spracklen 等（USENIX Security 2025 杰出论文）](https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen) 在 16 个模型、57.6 万份 Python/JS 样本中测得商用模型包名幻觉率至少 `5.2%`、开源模型 `21.7%`（累计 `205,474` 个虚构包名）。2026 年前沿模型复现研究（[arXiv:2605.17062v4，2026-05，199,840 次生成并对照实时 PyPI/npm 复核](https://arxiv.org/abs/2605.17062)）证实前沿模型幻觉率已降至 **`3.6%–5.0%`**（生成级 `2.2%–3.4%`，开源与闭源差距消失），但 Python 仍高于 JS、`104` 个虚构包名被全部 5 个前沿模型共同幻觉，且至少 **`23` 个模型建议包名曾托管过恶意软件**。结合 [Cloud Security Alliance 研究简报（2026-04，注：非官方 AI 辅助研究稿）](https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/04/CSA_research_note_slopsquatting-ai-supply-chain_20260419-csa-styled-1.pdf)，当 Coding Agent 自主执行 `pip/npm install` 时，人类原本扫视包名的隐式检查点消失，须将**依赖白名单、注册表存在性/发布时长校验与锁文件固定**设为合并与执行前置门禁。
+3. **代码克隆膨胀与重构萎缩（Maintainability Gap）**：[GitClear（2025）](https://www.gitclear.com/ai_assistant_code_quality_2025_research) 及 [2026 Maintainability Gap 研究摘要](https://www.gitclear.com/the_ai_code_quality_maintainability_gap) 追踪行业提交发现，代表重构复用的移动行（moved lines）占比从 2021 年的 `25%` 降至 2024 年不足 `10%`，复制粘贴行从 `8.3%` 升至 `12.3%`（2024 年首次反超重构行），含重复代码块的提交两年间增长约 `10×`。`[推论]` 在代码审查与 CI 观测中应把**新增重复块比率与未清理临时副本**作为长期退化警戒信号，防止仓库退化为只增不改的“永生 V1”债堆。
+
 ## 3. 分层防线、风险分级审批与审查收敛：以回滚率约束人类注意力
 
-Osmani、Lunt & Wang 在 [claude-dev-solving-code-review-at-anthropic-2026-10-15](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/claude-dev-solving-code-review-at-anthropic-2026-10-15.md)（[原文正文](https://claude.dev/blog/solving-code-review-at-anthropic/)，收敛比例与均轮次沿用 2026-10-18 采集记录、未重核图表像素；2026-10-19 局部复核确认敏感路径与 CI 至少一人审，纠偏早期 raw 摘要表误并的两人审）给出约 `90%` 代码由 Agent 生成时的七层防线（内部复盘指标：monorepo 日均变更由 5 月约 `2,500` 增至 9 月逾 `30,000`；Claude Code 仓 6–9 月合并 PR 翻倍、回滚率降逾 `40%`；实质评论占比 `16% → 54%`；收敛改造后一轮通过率 `65% → 78%`、五轮以上 `8.9% → 1.5%`、均轮次 `2.08 → 1.32`）：
+Osmani、Lunt & Wang 在 [claude-dev-solving-code-review-at-anthropic-2026-10-15](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/claude-dev-solving-code-review-at-anthropic-2026-10-15.md)（[原文正文](https://claude.dev/blog/solving-code-review-at-anthropic/)，收敛比例与均轮次沿用 2026-10-18 采集记录、未重核图表像素；2026-10-19 局部复核确认敏感路径与 CI 至少一人审，纠偏早期 raw 摘要表误并的两人审）给出约 `90%` 代码由 Agent 生成时的七层防线（内部复盘指标：monorepo 日均变更由 5 月约 `2,500` 增至 9 月逾 `30,000`；Claude Code 仓 6–9 月合并 PR 翻倍、回滚率降逾 `40%`；实质评论占比 `16% → 54%`；收敛改造后一轮通过率 `65% → 78%`、五轮以上 `8.9% → 1.5%`、均轮次 `2.08 → 1.32`）：
 
 1. **前置自验证与源头规则**：开 PR 前作者 Agent 必跑测试/构建/Lint/UI 比对并经独立 subagent 审 diff（见 [agent-self-validation-loops](/concepts/agent-self-validation-loops)、[subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)）；高频问题下沉为 Lint、Skill、`CLAUDE.md` 或模块所有者的 `REVIEW.md`（限 Nit 数、标跳过路径、强制文件行号证据）。
 2. **多 Agent 共识降噪与阻断结案**：按 `Quick / Standard / Deep` 并行寻错与独立投票过滤，仅发共识问题并标 `Important / Nit / Pre-existing`；未结案缺陷或安全发现阻断合并。
@@ -115,7 +130,7 @@ Addy Osmani 记录了 Claude Code 团队如何为审查配置独立规则、观�
 
 ## 4. 先读证据，并让生成吞吐服从可承担责任的处理能力
 
-[addyosmani-critical-thinking-when-agents-do-the-work-2026-11-03](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/addyosmani-critical-thinking-when-agents-do-the-work-2026-11-03.md) 强调：（1）收到完成通知先读实际执行命令与输出再读摘要；（2）显式审查 Agent 替人作出的默认值、排除范围与冲突取舍；（3）警惕生成产量超出人类敢署名担责产量的**编排税（orchestration tax）**——积压超限时应先强化自动验证或主动降并发/缩批次，而非降低证据标准（人类理解与认知替代诊断见 [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)）。
+[addyosmani-critical-thinking-when-agents-do-the-work-2026-11-03](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/addyosmani-critical-thinking-when-agents-do-the-work-2026-11-03.md) 强调：（1）收到完成通知先读实际执行命令与输出再读摘要；（2）显式审查 Agent 替人作出的默认值、排除范围与冲突取舍；（3）警惕生成产量超出人类敢署名担责产量的**编排税（orchestration tax）**——积压超限时应先强化自动验证或主动降并发/缩批次，而非降低证据标准（人类理解与认知替代诊断见 [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)）。
 
 ### 排队论形式化：Little 定律、Kingman 拥塞公式与审查容量边界
 
@@ -128,11 +143,11 @@ $$\rho_{\text{rev}} = \frac{\lambda_{\text{gen}}(1 - p_{\text{filter}})}{\mu_{\t
 
 ## 5. 全页证据与采用边界
 
-Anthropic 两篇工程实践（含 2026-11-16 验证机制自述）属同一团队内部复盘而非独立外部验证（无公开原始数据集或跨组织受控对照），O'Reilly 退款阈值与“编排税”属方法与容量框架而非通用实证常数；`CLAUDE.md`、`REVIEW.md`、`/code-review`、`/security-review` 及放行阈值均为来源特定实现。全页仅沉淀审查治理知识，不默认启用自动合并、多 Agent 辩论、必填 PR 模板、Hook、Skill 或权限变更。
+Anthropic 两篇工程实践（含 2026-11-16 验证机制自述）属同一团队内部复盘而非独立外部验证（无公开原始数据集或跨组织受控对照），O'Reilly 退款阈值与“编排税”属方法与容量框架而非通用实证常数；`CLAUDE.md`、`REVIEW.md`、`/code-review`、`/security-review` 及放行阈值均为来源特定实现。2026-12-07 增补的 Veracode、GitClear 属行业遥测报告，CSA Slopsquatting 简报自标为非官方 AI 辅助研究稿，Spracklen (2025) 与 `arXiv:2605.17062v4` 核对自公开摘要与论文记录，均未作本地复现。全页仅沉淀审查治理知识，不默认启用自动合并、多 Agent 辩论、必填 PR 模板、Hook、Skill 或权限变更。
 
 ## Relations
 
 - refines: [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles)
 - depends_on: [agent-self-validation-loops](/concepts/agent-self-validation-loops), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)
-- related: [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules), [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation), [ai-assumption-challenger-before-execution](/concepts/ai-assumption-challenger-before-execution), [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)
+- related: [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules), [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation), [ai-assumption-challenger-before-execution](/concepts/ai-assumption-challenger-before-execution), [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow), [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation), [repository-level-code-intelligence-layer](/concepts/repository-level-code-intelligence-layer)
 

@@ -34,7 +34,7 @@ verified_at: 2026-11-02
 
 ## Summary
 
-本页从 [codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering)（及 [openai-codex-best-practices-2026-04-17](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/openai-codex-best-practices-2026-04-17.md)）等来源提炼可移植的职责分层：指令与任务边界、长期知识、方法、工具、确定性编排、验证和可选调度。它是设计参考，不说明任一 Agent 已具备全部能力；先复用现有组件，有真实缺口才扩展。
+本页从 [codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering)（及 [openai-codex-best-practices-2026-04-17](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/openai-codex-best-practices-2026-04-17.md)）等来源提炼可移植的职责分层：指令与任务边界、长期知识、方法、工具、确定性编排、验证和可选调度。它是设计参考，不说明任一 Agent 已具备全部能力；先复用现有组件，有真实缺口才扩展。
 
 ## Capability-based layer mapping
 ### 1. Instruction layer
@@ -90,7 +90,7 @@ AI Agent 的外部实时能力由两部分组成：
 
 ### 6. Programmatic execution layer: Code Mode
 
-[x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md) 补充了 live capability 与 verification 之间缺失的一层：工具负责提供能力和权限边界，代码负责把这些能力组合成一次可重跑、可检查的执行。
+[x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md) 补充了 live capability 与 verification 之间缺失的一层：工具负责提供能力和权限边界，代码负责把这些能力组合成一次可重跑、可检查的执行。
 
 职责分工：
 
@@ -108,7 +108,7 @@ AI Agent 的外部实时能力由两部分组成：
 为什么在存在多步确定性数据流时，“模型写一段沙箱代码编排工具（Code Mode）”优于“逐轮输出 JSON `tool_call` 让模型充当数据搬运工”？这一分层原则可由学术界与工业界的三项关键研究锚定：
 
 1. **可执行代码动作空间（CodeAct）的控制流与数据流机制**：Xingyao Wang 等（2024，ICML 2024，[*Executable Code Actions Elicit Better LLM Agents*，arXiv:2402.01030](https://arxiv.org/abs/2402.01030)）证明，将动作空间从单步预定义 JSON 收敛为可执行 Python 代码，可原生利用编程语言的变量绑定（Data Flow）与 `for / if / try` 控制结构（Control Flow）在单次动作中串联多工具并就地消化异常。
-2. **协议鉴权与确定性执行分离（Cloudflare Code Mode 与 Anthropic PTC）**：[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/)（及 [MCP 续篇](https://blog.cloudflare.com/code-mode-mcp/)、[x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md)）与 [Anthropic Advanced Tool Use](https://www.anthropic.com/research/advanced-tool-use) / [PTC 官方文档](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling) 将大工具池收敛为 `search() + execute()` 两步原语，使远程鉴权与权限边界留在宿主，而分页、连接与大体积明细过滤留在受控沙箱内执行（跨范式 Token 降幅、前缀缓存折算拐点及 `1–2` 步简单调用反增开销的实证对账统一由 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms) 主维护；发现漏斗与上下文预算联动分别见 [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture) 与 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)）。
+2. **协议鉴权与确定性执行分离（Cloudflare Code Mode 与 Anthropic PTC）**：[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/)（及 [MCP 续篇](https://blog.cloudflare.com/code-mode-mcp/)、[x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md)）与 [Anthropic Advanced Tool Use](https://www.anthropic.com/research/advanced-tool-use) / [PTC 官方文档](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling) 将大工具池收敛为 `search() + execute()` 两步原语，使远程鉴权与权限边界留在宿主，而分页、连接与大体积明细过滤留在受控沙箱内执行（跨范式 Token 降幅、前缀缓存折算拐点及 `1–2` 步简单调用反增开销的实证对账统一由 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms) 主维护；发现漏斗与上下文预算联动分别见 [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture) 与 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)）。
 3. **[推论] 逐轮 JSON 调工具 vs. 沙箱程序化编排（Code Mode）的损益判据**：
    设某子任务需顺序或批量调用 $M$ 次工具，第 $m$ 步工具返回的原始中间载荷 Token 数为 $|O_m|_{\text{tok}}$，单次模型前向推理的固定历史上下文基荷为 $B_{\text{hist}}$。
    - **传统逐轮 JSON `tool_call` 累积前向 Token 成本**：每次工具输出都必须追加进消息历史并完整穿过后续每一轮神经网络前向传播，其跨 $M$ 轮的累积输入 Token 复杂度呈二次方叠加：

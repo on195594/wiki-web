@@ -1,7 +1,7 @@
 ---
 title: AI Coding Assistant Context Budget Management
 created: 2026-05-09
-updated: 2026-12-03
+updated: 2026-12-07
 type: concept
 tags:
   - ai-coding
@@ -39,9 +39,9 @@ verified_at: 2026-11-02
 # AI Coding Assistant Context Budget Management
 
 ## Summary
-AI coding assistant 的成本与稳定性主要受上下文输入治理影响，而不只是模型价格或 prompt 文案。文章《23 Tips for Smart Claude Code Token Saving》（[analyticsvidhya-claude-code-token-saving-2026-05-08](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md)）把 Claude Code 的省 token 技巧组织成一套更通用的原则：把上下文窗口当作预算资源，主动限制历史、文件、工具输出、日志和全局指令进入模型。
+AI coding assistant 的成本与稳定性主要受上下文输入治理影响，而不只是模型价格或 prompt 文案。文章《23 Tips for Smart Claude Code Token Saving》（[analyticsvidhya-claude-code-token-saving-2026-05-08](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md)）把 Claude Code 的省 token 技巧组织成一套更通用的原则：把上下文窗口当作预算资源，主动限制历史、文件、工具输出、日志和全局指令进入模型。
 
-章节路由：`Core principle` · `Operating model` · `Practical prompt skeleton` · `AI Agent implications` · `What not to copy blindly` · `Relationship to repository intelligence` · `Relations`
+章节路由：`Core principle` · `Operating model` · `Practical prompt skeleton` · `AI Agent implications` · `What not to copy blindly` · `与仓库级代码智能的关系` · `Relations`
 
 ## Core principle
 上下文窗口不是“越大越好”的垃圾桶，而是有限预算。
@@ -92,11 +92,11 @@ AI Agent 映射：
 
 AI Agent 映射：subagent 和 terminal 输出应优先返回压缩后的 evidence summary，而不是把完整探索过程灌回主会话。
 
-Microsoft Developer 的 AX 文章（[microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)）把同一原则推广到 MCP/extension 返回值：工具返回太长、太少或格式混乱，都会让模型错过关键段落或用假设补空白。对 AI Agent 来说，agent-facing 工具输出不应追求“把所有资料都给模型”，而应优先返回当前任务决策所需的短结构：结论、必要字段、失败语义、下一步验证线索。
+Microsoft Developer 的 AX 文章（[microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)）把同一原则推广到 MCP/extension 返回值：工具返回太长、太少或格式混乱，都会让模型错过关键段落或用假设补空白。对 AI Agent 来说，agent-facing 工具输出不应追求“把所有资料都给模型”，而应优先返回当前任务决策所需的短结构：结论、必要字段、失败语义、下一步验证线索。
 
 ### 3.1 The local metric trap and selective output compaction
 
-GitHub Copilot 团队的受控实验文章 [github-copilot-cost-efficient-coding-2026-09-02](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/github-copilot-cost-efficient-coding-2026-09-02.md)（Erik Kristensen & Napalys Klicius，2026-09-02）揭示了上下文预算优化中最常见的反模式——**局部指标陷阱（The Local Metric Trap）**：如果只以“单次工具调用返回的 Token 数”作为优化目标，激进截断或压缩 shell 输出（例如早期实验直接压缩 `git diff` 或盲目套用通用输出裁剪器），会导致模型因丢失关键上下文而打开保存的原始输出、重跑命令或增加探索轮次。单次响应看似变短，但恢复步骤携带了更多历史上下文跨越额外轮次，反而推高了**完整任务的端到端总 Token 消耗与总耗时**（与 [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities) 的 $C_{\text{total}}$ 总成本模型及 $R_{\text{probe}}$ 回读探针一致）。
+GitHub Copilot 团队的受控实验文章 [github-copilot-cost-efficient-coding-2026-09-02](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/github-copilot-cost-efficient-coding-2026-09-02.md)（Erik Kristensen & Napalys Klicius，2026-09-02）揭示了上下文预算优化中最常见的反模式——**局部指标陷阱（The Local Metric Trap）**：如果只以“单次工具调用返回的 Token 数”作为优化目标，激进截断或压缩 shell 输出（例如早期实验直接压缩 `git diff` 或盲目套用通用输出裁剪器），会导致模型因丢失关键上下文而打开保存的原始输出、重跑命令或增加探索轮次。单次响应看似变短，但恢复步骤携带了更多历史上下文跨越额外轮次，反而推高了**完整任务的端到端总 Token 消耗与总耗时**（与 [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities) 的 $C_{\text{total}}$ 总成本模型及 $R_{\text{probe}}$ 回读探针一致）。
 
 该团队基于离线基准与线上 A/B 实验采用了以下四项策略。这是来源中的实现选择，不是所有宿主的强制规则；本 wiki 建议迁移前先验证关键信息可恢复、行为不退化和端到端成本确有改善：
 
@@ -115,7 +115,7 @@ GitHub Copilot 团队的受控实验文章 [github-copilot-cost-efficient-coding
 
 ### 3.2 Eliminate multi-turn JSON plumbing via programmatic tool execution (Code Mode / PTC)
 
-除裁剪单次工具输出（`3.1`）外，多步工作流还要控制**跨工具中间载荷的逐轮回传**。新结果首次进入请求时不在旧缓存前缀中；后续请求若保留相同前缀并命中缓存，这部分输入可按缓存读价计费，但仍占用上下文窗口。结合 [x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md)、[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/)（及 [MCP 续篇](https://blog.cloudflare.com/code-mode-mcp/)）与 [Anthropic Advanced Tool Use](https://www.anthropic.com/research/advanced-tool-use)，编码助手侧的预算隔离遵循两条准则（跨范式 Token 节省比例与简单顺序调用反增开销对账统一见 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)，二次方累积成本不等式见 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)）：
+除裁剪单次工具输出（`3.1`）外，多步工作流还要控制**跨工具中间载荷的逐轮回传**。新结果首次进入请求时不在旧缓存前缀中；后续请求若保留相同前缀并命中缓存，这部分输入可按缓存读价计费，但仍占用上下文窗口。结合 [x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md)、[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/)（及 [MCP 续篇](https://blog.cloudflare.com/code-mode-mcp/)）与 [Anthropic Advanced Tool Use](https://www.anthropic.com/research/advanced-tool-use)，编码助手侧的预算隔离遵循两条准则（跨范式 Token 节省比例与简单顺序调用反增开销对账统一见 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)，二次方累积成本不等式见 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)）：
 
 - **用按需发现替代超大工具面常驻预载**：面对数百至上千端点的外部 API / MCP 服务，避免在会话前缀一次性灌入全量 Schema，改用轻量 `search() + execute()` 按当前子任务拉取目标接口签名（发现漏斗见 [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture)）。
 - **将确定性中间载荷留在沙箱内存，仅向会话历史回传终态摘要**：需要跨多步执行分页拉取、过滤、排序或字段连接时，由受控沙箱脚本就地消化原始大体积返回，只把决策所需的紧凑结论写回主上下文，同时严格遵守 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 的宿主凭据隔离与逐次调用 Tool Gate 授权边界。
@@ -123,9 +123,9 @@ GitHub Copilot 团队的受控实验文章 [github-copilot-cost-efficient-coding
 ### 4. File access should be explicit and deny noisy surfaces
 “读整个仓库”通常是上下文预算灾难。文章建议从明确文件开始，只允许读取 import/调用链相关文件，并 deny `.env`、secrets、`node_modules`、build、coverage、logs 等噪音目录。
 
-结合代码智能与软件工程实证研究，控制文件读取预算还有两条高杠杆机制：
-- **用 AST 符号签名图替代全量依赖文件正文**：如 [Aider RepoMap](https://aider.chat/2023/10/22/repomap.html) 所示，利用 Tree-sitter 提取跨文件类与函数调用签名并在引用图上按 PageRank 排序，在固定小预算（如 1k tokens）内即可向模型传达模块接口契约，仅对需要实际修改的文件加载完整实现源码。
-- **按“文件 → 类/函数骨架 → 目标行窗口”三级漏斗定位**：如 [Agentless（Xia et al., 2024）](https://arxiv.org/abs/2407.01489) 在 SWE-bench Lite 上验证的层级化定位流水线，先根据问题与仓库结构筛出候选文件，再查看 AST 签名压缩视图定位具体函数，最后只读取目标行窗口并生成紧凑 Diff 补丁，从而避免无界探索循环打爆上下文窗口。
+结合代码智能与软件工程实证研究，控制文件读取预算还有两条高杠杆机制（精确检索 vs. 向量索引、Aider RepoMap 与 Agentless 三级漏斗的完整机制与实证边界统一由 [repository-level-code-intelligence-layer](/concepts/repository-level-code-intelligence-layer) 主维护）：
+- **用符号签名骨架替代全量依赖文件正文**：在固定小预算内先传递核心类与函数签名，仅对需要实际修改的文件加载完整实现源码。
+- **按“精确锚点 → 结构骨架 → 目标行窗口”逐级收窄**：先锁定候选文件与目标函数，再只读局部窗口并生成紧凑 Diff，避免无界探索打爆上下文窗口。
 
 AI Agent 映射：子任务委派 / coding agent prompt 应明确：
 - 起始文件
@@ -179,9 +179,9 @@ Verification:
 
 这些更适合在项目或工具版本验证后进入 skill/reference，而不是直接变成全局规范。
 
-## Relationship to repository intelligence
+## 与仓库级代码智能的关系
 
-[repository-level-code-intelligence-layer](/concepts/repository-level-code-intelligence-layer) complements context budget management by changing the input source: instead of letting an AI coding assistant scan broad repository surfaces, first derive high-density repository signals such as core files, module communities, co-change risks, and decision notes.
+[repository-level-code-intelligence-layer](/concepts/repository-level-code-intelligence-layer) 从输入源头与本页互补：本页治理信息进入会话窗口后的预算、缓存兼容与输出裁剪；前者则先将代码库压缩为高密度的按需定位信号（精确检索、核心符号骨架、模块边界、共变风险与源码邻近决策记录），从根源上减少编码助手盲目扫描全仓的冲动。
 
 ## Relations
 

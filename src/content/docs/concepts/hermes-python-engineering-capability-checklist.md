@@ -63,7 +63,7 @@ verified_at: 2026-11-02
 
 AI Agent 执行 Python 工程任务时，应按输入规模、资源生命周期与并发失败语义选型：在外部入口执行递归严格解析（`S_strict`），以有界屏蔽清理与队列背压（`C_cancel`）收紧异步及自由线程边界，坚持先测量后优化，并按真实变更压力选择最小抽象边界。
 
-本页整合 [machinelearningmastery-python-concepts-ai-engineer-2026-06-12](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/machinelearningmastery-python-concepts-ai-engineer-2026-06-12.md)、[realpython-python-performance-optimization-guide-2026-10-21](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/realpython-python-performance-optimization-guide-2026-10-21.md) 与 [kdnuggets-advanced-python-design-patterns-for-data-scientists](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/kdnuggets-advanced-python-design-patterns-for-data-scientists.md)，并对照 Python 3.13–3.15 官方文档、PEP 规范与 Pydantic v2 文档补齐运行时不变量。
+本页整合 [machinelearningmastery-python-concepts-ai-engineer-2026-06-12](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/machinelearningmastery-python-concepts-ai-engineer-2026-06-12.md)、[realpython-python-performance-optimization-guide-2026-10-21](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/realpython-python-performance-optimization-guide-2026-10-21.md) 与 [kdnuggets-advanced-python-design-patterns-for-data-scientists](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/kdnuggets-advanced-python-design-patterns-for-data-scientists.md)，并对照 Python 3.13–3.15 官方文档、PEP 规范与 Pydantic v2 文档补齐运行时不变量。
 
 章节路由：`Core principle` · `Durable units from the article` · `AI Agent 落地矩阵与晋升检查清单` · `适用边界与非目标` · `Relations`
 
@@ -111,7 +111,7 @@ AI Agent 执行 Python 工程任务时，应按输入规模、资源生命周期
 - **适用与检查**：长期复用的任务队列、产物集合、数据集包装、可调用工作流与适配器进入框架/runner 时，按需实现 `len()`、迭代/索引、`__call__` 或上下文协议；一次性脚本不炫技堆叠魔法方法。
 
 ### 6. Performance work should be measurement-led (with Free-Threading Guardrails)
-基于 [realpython-python-performance-optimization-guide-2026-10-21](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/realpython-python-performance-optimization-guide-2026-10-21.md) 与 [software-engineering-laws-planning](/concepts/software-engineering-laws/software-engineering-laws-planning)：
+基于 [realpython-python-performance-optimization-guide-2026-10-21](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/realpython-python-performance-optimization-guide-2026-10-21.md) 与 [software-engineering-laws-planning](/concepts/software-engineering-laws/software-engineering-laws-planning)：
 - **诊断与优化顺序**：先用 `cProfile` 定位端到端热点，再用 `timeit` 做局部对比；按“算法/数据结构（权衡 `set` 构建成本与查询次数）→ 内置/标准库 C 路径（如 `Counter` vs 仍留 Python 层的 `any()` 循环）→ 有界缓存（核对参数可哈希、外部状态变更失效、可变返回值共享风险，分开测冷启动与热命中）”逐级推进，达标即停（验收与成本口径见 [agent-self-validation-loops](/concepts/agent-self-validation-loops)、[production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines)）。
 
 - **Python 3.13–3.15 自由线程（Free-Threading）三条红线**：
@@ -123,7 +123,7 @@ AI Agent 执行 Python 工程任务时，应按输入规模、资源生命周期
   3. **显式锁与每线程单事件循环**：内置容器内部锁 `ob_mutex` 仅保单操作，读改写（`d[k] += 1`）、TOCTOU 与共享迭代仍需 `threading.Lock`（[Thread Safety](https://docs.python.org/3/builtins/threadsafety.html)）；`Task / Future / asyncio.Queue` 非线程安全，须每线程独立事件循环并用 `run_coroutine_threadsafe()` / `call_soon_threadsafe()` 跨线程投递（[asyncio Threading](https://docs.python.org/3/library/asyncio-threading.html)）。
 
 ### 7. 按变更压力选择最小设计边界
-基于 [kdnuggets-advanced-python-design-patterns-for-data-scientists](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/kdnuggets-advanced-python-design-patterns-for-data-scientists.md)，引入抽象前先核对“什么在反复变、什么契约须稳定、新增何种失效”，以调用方更简单、更易独立测试为准：
+基于 [kdnuggets-advanced-python-design-patterns-for-data-scientists](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/kdnuggets-advanced-python-design-patterns-for-data-scientists.md)，引入抽象前先核对“什么在反复变、什么契约须稳定、新增何种失效”，以调用方更简单、更易独立测试为准：
 1. **Strategy**：评分/验证分支增加 → 无状态优先传普通 callable，需绑定配置时再封装对象。
 2. **Adapter**：异构库接口对齐 → 本地 `typing.Protocol` + 薄包装（`@runtime_checkable` 不验方法签名，形状一致不代表类别顺序或概率校准一致，见 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)）。
 3. **Template Method**：同构流程防步骤漂移 → 基类固定 `run()`；步骤需自由组合时优先策略组合，且资源清理仍按第 2 节显式保障。

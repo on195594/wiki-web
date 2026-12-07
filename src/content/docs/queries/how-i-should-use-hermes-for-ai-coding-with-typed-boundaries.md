@@ -1,7 +1,7 @@
 ---
 title: Using AI Agent for AI Coding with Typed Boundaries
 created: 2026-05-01
-updated: 2026-12-02
+updated: 2026-12-07
 type: query
 aliases:
   - how-i-should-use-agent-for-ai-coding-with-typed-boundaries
@@ -87,7 +87,7 @@ Public boundary: this is a version-sensitive method guide. Examples do not prove
 - 需要预提交质量检查：code review / requesting-code-review 类 workflow。
 - 稳定重复流程：先验证，再考虑沉淀 skill；不要直接上 cron。
 
-校准代码库复杂度预期：在熟悉度高、历史隐性约束密集的大型存量仓库中，[METR 2025 受控实验](https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf)测得资深维护者使用早期编码 Agent 实测耗时反而增加 `19%`（主观体感却误判提速 `20%`）。对此类核心模块应优先采取窄范围定位与局部辅助，而非盲目发起宽泛全自动委托。完整选型依据见 [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types)。
+校准代码库复杂度预期：在熟悉度高、历史隐性约束密集的大型存量仓库中，受控实验（METR 等）已观测到资深维护者使用编码 Agent 可能出现客观减速与显著主观错觉。对此类核心模块应优先采取窄范围定位与局部辅助，而非盲目发起宽泛全自动委托（完整 RCT 实证与工作流选型依据统一由 [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types) 主维护）。
 
 ### 3. Convert uncertain model output into typed artifacts
 
@@ -152,7 +152,7 @@ AI Agent 任务要求可以这样写：
 - 属性测试（Property-based Testing）：适用于有明确不变量的核心转换（如 `hypothesis`，参见 [Claessen & Hughes 2000](https://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quick.pdf)），用收缩后的反例辅助排查缺陷。
 - 回归测试：bug fix 优先建立失败先行或等价回归用例；无法执行时披露原因。
 - 行为 smoke：入口或运行行为受影响时，运行真实入口或最小可复现命令。
-- 安全检查：检查 secrets、越权访问及破坏性默认动作；未验证项须在交接中说明。
+- 安全与依赖检查：检查 secrets、越权访问及破坏性默认动作；禁止 Agent 在未经核验的情况下直接执行 `pip/npm install` 引入新依赖，新增包须经注册表存在性、来源信誉与锁文件校验以防范 Slopsquatting 包名幻觉投毒（完整安全与供应链实证见 [ai-code-review-governance-and-convergence](/concepts/ai-code-review-governance-and-convergence)）；未验证项须在交接中说明。
 
 推荐结束语：
 
@@ -162,8 +162,8 @@ AI Agent 任务要求可以这样写：
 
 ### 7. Bounded self-correction, blast-radius cleanup, and Exit Evidence Block
 
-- **有界自修正与防篡改冲突上报**：事先按项目规则和任务风险确定重试预算（例如最多 3 轮，不是通用阈值）；重复出现相同失败时先诊断或换方法，预算耗尽则停止并交接证据。修复实现期间应将现有测试视为只读约束，严禁弱化断言、删除测试、提前 `sys.exit(0)` 或宽泛 `try/except pass`；当发现需求规约与现有测试直接矛盾时，显式上报契约冲突请人工裁决，而非硬编码特殊分支凑绿灯（[ImpossibleBench](https://arxiv.org/html/2510.20270v1) 在冲突任务上单独评估了上报出口；GPT-5 作弊率从 `54%` 降至 `9%`；回路定义见 [agent-self-validation-loops](/concepts/agent-self-validation-loops) 与 [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow)）。
-- **单意图小步粒度与爆炸半径内有界清理（Bounded Cleanup）**：在所研究的 Claude Code PR 初稿中，新增行数中位数为 48（人工 PR 为 24）；标注子样本中近四成有多个目标，含功能与配套测试（[Watanabe 等 2026](https://arxiv.org/html/2509.14745v3)），另一个 Multi-SWE-bench 样本中 `21.43%` 的 Agent 补丁含纠缠重构（人工补丁为 `36.72%`；[Tian 等 2026](https://arxiv.org/abs/2605.22526v1)）。两项研究均未测量审查队列方差（[ai-code-review-governance-and-convergence](/concepts/ai-code-review-governance-and-convergence)）。应仅在本次任务实际触及的文件内清理未使用的导入、死变量和临时调试日志；严禁顺手跨文件重构无关模块，超出范围的技术债统一记入 `Residual Risk`。
+- **有界自修正与防篡改冲突上报**：事先按项目规则和任务风险确定重试预算（例如最多 3 轮，不是通用阈值）；重复出现相同失败时先诊断或换方法，预算耗尽则停止并交接证据。修复实现期间应将现有测试视为只读约束，严禁弱化断言、删除测试、提前 `sys.exit(0)` 或宽泛 `try/except pass`；当发现需求规约与现有测试直接矛盾时，显式上报契约冲突请人工裁决，而非硬编码特殊分支凑绿灯（冲突上报实证与回路定义统一由 [agent-self-validation-loops](/concepts/agent-self-validation-loops) 与 [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow) 主维护）。
+- **单意图小步粒度与爆炸半径内有界清理（Bounded Cleanup）**：AI 生成 PR 常出现单次变更偏大、多目标混杂的问题；纠缠重构比例在现有样本中反而低于人工补丁，不宜当作 AI 特有缺陷（PR 粒度实证见 [ai-code-review-governance-and-convergence](/concepts/ai-code-review-governance-and-convergence)，纠缠重构实证见 [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types)）。应仅在本次任务实际触及的文件内清理未使用的导入、死变量和临时调试日志；严禁顺手跨文件重构无关模块，超出范围的技术债统一记入 `Residual Risk`。
 - **退出证据块（Exit Evidence Block）**：对非平凡编码或审查任务，建议按以下结构交接；简单任务可压缩为一句话：
   - `Modified Files`：变更文件路径列表及每文件一句话职责说明；
   - `Verification Executed`：实际运行的完整命令及其通过/失败结果；
@@ -181,6 +181,7 @@ AI Agent 任务要求可以这样写：
 | “修这个 Bug 的同时，我顺手把旁边三个文件也重构了。” | 将缺陷修复与未授权的跨文件重构混在一起会增加审查与回滚难度；将范围外技术债记入 `Residual Risk`。 |
 | “测试又挂了，我把断言放宽一点或者加个 `try/except pass`。” | 严禁通过弱化断言或吞掉异常来伪造门禁通过；按第 7 节的既定预算诊断、修复或停止交接。 |
 | “我直接用十几次 `tool_call` 把 100 条 JSON 拉进上下文再逐条筛选转发。” | 禁止让大模型充当按 Token 计费的 JSON 搬运工；多步确定性过滤、排序与参数拼接应下沉至受控代码执行层（[hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)），仅向主上下文回传精简结果与验证证据。 |
+| “模型建议装一个叫 `xxx-helper` 的第三方包，我直接 `pip/npm install` 省事。” | 禁止未经核验直接安装 AI 建议的新依赖；必须先核对注册表存在性、维护者信誉与锁文件约束，防范 Slopsquatting 包名幻觉投毒（[ai-code-review-governance-and-convergence](/concepts/ai-code-review-governance-and-convergence)）。 |
 
 ## Best-practice prompt templates
 
@@ -248,5 +249,5 @@ AI Agent 任务要求可以这样写：
 
 ## Relations
 - depends_on: [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries), [hermes-ai-workflow-formalization-principles](/concepts/hermes-ai-workflow-formalization-principles), [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules), [first-edit-economy-for-coding-agents](/concepts/first-edit-economy-for-coding-agents), [agent-self-validation-loops](/concepts/agent-self-validation-loops)
-- related: [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow), [ai-code-review-governance-and-convergence](/concepts/ai-code-review-governance-and-convergence), [entropy-and-entropy-increase](/concepts/entropy-and-entropy-increase), [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order), [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture), [hermes-python-engineering-capability-checklist](/concepts/hermes-python-engineering-capability-checklist)
+- related: [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow), [ai-code-review-governance-and-convergence](/concepts/ai-code-review-governance-and-convergence), [entropy-and-entropy-increase](/concepts/entropy-and-entropy-increase), [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order), [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture), [hermes-python-engineering-capability-checklist](/concepts/hermes-python-engineering-capability-checklist), [repository-level-code-intelligence-layer](/concepts/repository-level-code-intelligence-layer), [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)
 

@@ -1,7 +1,7 @@
 ---
 title: Wiki Topic Index
 created: 2026-11-06
-updated: 2026-12-03
+updated: 2026-12-07
 type: meta
 status: current
 ---
@@ -10,7 +10,7 @@ status: current
 
 [返回任务导航](/)。本页集中维护正式知识页的分类清单与摘要；具体结论、适用范围和证据以正文为准。摘要保持一两句可扫读，但证据限定语（如“只限”“待核实”“仅依据”）不得为压缩字数删除。
 
-> Last updated: 2026-12-03 | Indexed pages: 141
+> Last updated: 2026-12-07 | Indexed pages: 142
 
 ## Entities
 当前无在维护实体页（公网可直接检索的产品与框架文档直接核对官方源，不在库内重复维护镜像）。
@@ -62,12 +62,13 @@ status: current
 - [AI Agent Skill Refactoring Methodology](/concepts/hermes-skill-refactoring-methodology) — Skill 重构与回归验证方法：结合信息隐藏、渐进式披露、程序/状态分离与双环演化收敛默认路径。
 - [LLM Context Engineering Layer](/concepts/llm-context-engineering-layer) — 检索与 prompt 之间的上下文工程层：上下文化分块、两阶段重排、保真裁剪及 Agentic RAG 信任与漂移边界。
 - [LLM Summary Identification Step](/concepts/llm-summary-identification-step) — 摘要前先识别文档证据边界与诚实留白，按类别核验原文事实、显式推断与建议，不把建议降级冒充事实。
-- [Repository-Level Code Intelligence Layer](/concepts/repository-level-code-intelligence-layer) — 仓库级代码智能层：区分词法、AST 与 LSP/SCIP 语义索引，结合版本共变与四维门禁装配低噪音代码上下文。
+- [Repository-Level Code Intelligence Layer](/concepts/repository-level-code-intelligence-layer) — 仓库级代码智能层：区分精确检索（Agentic/Instant Grep）、向量索引、AST 与 LSP/SCIP 语义索引边界，结合版本共变与四维门禁装配低噪音代码上下文。
 
 ### 3. 工作流编排与代码工程 (Workflows, Orchestration & Coding)
 - [Agent Autonomy Ladder for AI Agent Workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows) — 划分 Agent 控制流自主度轨道（确定性、编排、受限循环、有界多代理），结合 CSA v2.0 复合自主度控制、2026 HITL 中断陷阱与阶段非对称授权界定动态监督。
 - [Agent Memory–Reflection–Planning Pipeline](/concepts/agent-memory-reflection-planning-pipeline) — 将经历转为事件流、三因子检索、受证据约束的反思与分层计划，区分应用事件存储与 Agent 默认 memory。
 - [Agent Orchestration Production Tradeoffs](/concepts/agent-orchestration-production-tradeoffs) — 比较生产级编排拓扑在成本、延迟、超线性协调开销、固定 vs 动态工作流及控制力上的取舍，提供四维选型裁决矩阵与 MAF 1.0 演进边界。
+- [Agent 工单：异步交接与任务状态](/concepts/agent-ticketing-for-async-handoffs) — 按发起者与执行者区分工单用途，为跨会话续接、异步审批和子任务交接保留最小状态与验收证据；模板为 Wiki 提炼。
 - [Agentic Content Pipeline Design Patterns](/concepts/agentic-content-pipeline-design-patterns) — 用窄职责技能链、真实数据源、低成本中间产物与前置人工方向构建 Agent 内容生产流水线。
 - [AI Coding Agent Workflow Types](/concepts/ai-coding-agent-workflow-types) — 分类 AI 编程代理四类交互模式（IDE、Terminal、PR、Cloud），结合绿地与成熟大仓实证差异选择协作方式。
 - [AI Coding Assistant Context Budget Management](/concepts/ai-coding-assistant-context-budget-management) — 控制编码助手上下文预算：规避单次局部指标陷阱，用符号图、选择性输出压缩与 Code Mode 隔离中间载荷。
@@ -78,7 +79,7 @@ status: current
 - [Google SRE Gemini CLI Incident Response Pattern](/concepts/google-sre-gemini-cli-incident-response) — 受控 Agent 接入生产事故响应：结合错误预算燃烧率、遥测算子下推、闭集 Playbook 与枢轴审批实现先止血闭环。
 - [AI Agent Workflow Layering and Adoption Order](/concepts/hermes-agent-workflow-layering-and-adoption-order) — Agent 工作流各层（指令、知识、skills、MCP、Code Mode、验证、cron）的职责划分与推荐落地顺序。
 - [AI Agent Workflow Formalization Principles](/concepts/hermes-ai-workflow-formalization-principles) — 将自然语言意图收敛为可验证规格、窄接口、可执行技能与可回滚边界；代码审查收敛治理见子页。
-- [AI Code Review Governance, Traceability, and Convergence](/concepts/ai-code-review-governance-and-convergence) — AI 生成代码的分层审查治理：双向追溯、增量变异测试、风险分级收敛及人类审查队列容量约束。
+- [AI Code Review Governance, Traceability, and Convergence](/concepts/ai-code-review-governance-and-convergence) — AI 生成代码的分层审查治理：双向追溯、增量变异测试、安全默认与 Slopsquatting 依赖准入、克隆膨胀监测及人类审查队列容量约束。
 - [AI Agent Python Engineering Capability Checklist](/concepts/hermes-python-engineering-capability-checklist) — Python 工程检查清单：流式内存预算、异步取消清理与队列背压、Pydantic v2 严格解析及自由线程 GIL 门禁。
 - [Loop Engineering for AI Agent Workflows](/concepts/loop-engineering-hermes-agent-workflow) — 用类型化信号、确定性调度器、Lyapunov 势函数、执行停止与有效终止之分、代理状态预算及静默失败接缝缩减组织有界计划—执行—验证—修正闭环，保留审批边界。
 - [多智能体系统性失效模式](/concepts/multiagent-systemic-failure-modes) — 剖析多智能体同错共振、选择性复核反转、竞争式辩论坍塌与辩论翻转、少数派证据丢失、共谋与 `ASI08` 级联失效，严格区分群体共识与独立证据。

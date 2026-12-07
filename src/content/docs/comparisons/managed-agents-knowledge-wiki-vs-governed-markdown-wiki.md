@@ -62,7 +62,7 @@ review_by: 2027-03-30
 
 ## 1. 来源架构与四阶段动态工作流
 
-该项目是 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/68f121bad389376367334ae64197121cb08a20a8/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 与离线睡眠计算（[Sleep-time Compute, arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）的配套参考实现。输入采用公开 SEC EDGAR 并购申报文件（[build_manifest.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/build_manifest.py)、[fetch_data_room.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/fetch_data_room.py)）及植入异口径 EBITDA 冲突的合成简报，在单次运行中将原始语料蒸馏为只读挂载的 Markdown 知识库。
+该项目是 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 与离线睡眠计算（[Sleep-time Compute, arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）的配套参考实现。输入采用公开 SEC EDGAR 并购申报文件（[build_manifest.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/build_manifest.py)、[fetch_data_room.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/fetch_data_room.py)）及植入异口径 EBITDA 冲突的合成简报，在单次运行中将原始语料蒸馏为只读挂载的 Markdown 知识库。
 
 > [!volatile]
 > verified_at: 2026-11-30
