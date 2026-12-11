@@ -1,7 +1,7 @@
 ---
 title: Anthropic Knowledge-Wiki 批处理蒸馏与受治理持久 Wiki 架构对照
 created: 2026-11-30
-updated: 2026-12-01
+updated: 2026-12-11
 type: comparison
 tags:
   - agent
@@ -62,7 +62,7 @@ review_by: 2027-03-30
 
 ## 1. 来源架构与四阶段动态工作流
 
-该项目是 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 与离线睡眠计算（[Sleep-time Compute, arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）的配套参考实现。输入采用公开 SEC EDGAR 并购申报文件（[build_manifest.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/build_manifest.py)、[fetch_data_room.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/fetch_data_room.py)）及植入异口径 EBITDA 冲突的合成简报，在单次运行中将原始语料蒸馏为只读挂载的 Markdown 知识库。
+该项目是 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 与离线睡眠计算（[Sleep-time Compute, arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）的配套参考实现。输入采用公开 SEC EDGAR 并购申报文件（[build_manifest.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/build_manifest.py)、[fetch_data_room.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/fetch_data_room.py)）及植入异口径 EBITDA 冲突的合成简报，在单次运行中将原始语料蒸馏为只读挂载的 Markdown 知识库。
 
 > [!volatile]
 > verified_at: 2026-11-30
@@ -81,7 +81,7 @@ review_by: 2027-03-30
 | :--- | :--- | :--- | :--- |
 | **语料生命周期** | 封闭语料单次蒸馏；新文档须重跑构建或另起副本整合（[skill.md](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/skill.md)） | 跨领域长期增量演进；人机共用正式页、`raw/` 与 `_meta/` | 长期母本不退化为整库重编译流水线 |
 | **并发与防丢行** | 单源三件套单写者，共享 `entities/` 并发直写；**最热页约丢 `5%` 行** | SHA-256 乐观锁、局部精确补丁与原子批处理回滚 | 坚守乐观锁（[agent-memory-architectures-and-evaluation-benchmarks](/comparisons/agent-memory-architectures-and-evaluation-benchmarks)），禁无锁直写 |
-| **元数据解析** | [utilities.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/utilities.py) 手写冒号切分，无 YAML 解析器与标签表 | 标准 YAML 1.2 解析、受控枚举与预注册三层标签（未注册即 P1） | 严格语法解析优于手写切分，防逗号切裂别名 |
+| **元数据解析** | [utilities.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/utilities.py) 手写冒号切分，无 YAML 解析器与标签表 | 零外部依赖的 YAML 1.2 受控子集校验与引号感知解析、受控枚举与预注册三层标签（未注册即 P1） | 严格语法校验与引号感知解析优于裸冒号/逗号切分，防逗号切裂别名 |
 | **质量门禁时机** | 构建后只读 `wiki_lint()` 报告；残留 `30` 断链与 `6` 组重名别名 | 写入与 CI 同步阻断（[hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards)） | 保持同步阻断；可吸收跨页 `shared_aliases` 审计 |
 | **关系与时效** | 无类型裸 slug + 逐文档 `valid_from/to` + 行尾 `[source \| as-of]` | 受控五元 `## Relations` + `[!volatile]` 到期日 + Freshness Gate | 类型化边利多跳消歧（[hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path)）；紧邻出处利局部取证 |
 | **缺口与冲突** | `open_questions/` 队列 + `CONFIRMED UNRESOLVABLE` + 排序 `escalations.md` | 五类动作 + 四项反失真边界（[wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)），无独立缺口队列文件 | 吸收缺失双态定级与异口径隔离；风险聚合走只读投影，不建双写台账 |
@@ -120,7 +120,7 @@ review_by: 2027-03-30
 
 - **拒绝无锁共享页并发直写**：静态尽调快照可容忍 `5%` 覆盖损耗，但长期公共知识库一旦静默丢行即破坏可审计性，多文件写入必须经乐观锁与门禁原子提交。
 - **拒绝按源文档裂变三件套目录**：10 份原文档拆为 `212` 个文件是用目录碎片换单写者隔离；照搬进正式层会违背 [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture) 的抽象压缩边界并放大一跳候选噪声。
-- **拒绝手写键值切分，仅吸收重名别名检查**：保留标准 YAML 1.2 解析，仅将跨正式页 `shared_aliases` 全局唯一性与法人后缀切裂检查纳入只读审计参考（对齐 [okf-for-hermes-wiki-governance-assessment](/queries/okf-for-hermes-wiki-governance-assessment)）。
+- **拒绝无语法校验的裸键值切分，仅吸收重名别名检查**：保留零外部依赖的 YAML 1.2 受控子集语法校验与引号感知解析（`_meta/scripts/wiki_health_check.py`、`_meta/scripts/wiki_alias_audit.py`），并将跨正式页 `shared_aliases` 全局唯一性与法人后缀切裂检查纳入只读审计门禁（对齐 [okf-for-hermes-wiki-governance-assessment](/queries/okf-for-hermes-wiki-governance-assessment)）。
 - **延后固定回本阈值外推**：“`240` 题回本”强依赖特定语料体积、模型价差与长上下文阶梯计费（具体阈值与倍率以评测时官方定价为准），不可作跨库常数；成本拆分与均值/中位数口径见 [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines)。
 
 ## 5. 核验范围与证据限制

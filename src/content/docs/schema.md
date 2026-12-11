@@ -29,12 +29,12 @@ title: Wiki Schema
 - Wiki 可以承载面向人类的操作指南与 runbook；可执行 Skill 按需引用知识 owner，不另复制一套正文。自动化可读性不能以牺牲人的解释、证据和导航为代价。
 
 ## Conventions
-- 仓库根目录可配置；维护脚本统一按 `--root`、`OBSIDIAN_VAULT_PATH`、脚本所在仓库根目录的优先级解析，不依赖用户名或调用工作目录
-- 文件名统一使用小写英文加连字符，例如：`agent-context-engineering.md`
+- 仓库根目录可配置；维护脚本统一通过 `_meta/scripts/wiki_root.py` 按 `--root`、`OBSIDIAN_VAULT_PATH`、脚本所在仓库根目录的优先级解析，不依赖用户名或调用工作目录
+- 文件名统一使用小写英文加连字符，例如：`agent-context-engineering.md`（由 `_meta/scripts/wiki_health_check.py` 校验）
 - 已有 `hermes-*` 路径保留为稳定兼容标识，避免破坏 raw 快照与外部链接；其通用知识通过标题、description、tags 和索引显示名识别。新通用页采用中性命名，旧路径不表示产品依赖。
 - 正式知识页放在 `entities/`、`concepts/`、`comparisons/`、`queries/`、`operations/`
 - 公开可访问不等于允许再发布。第三方全文、长摘录、译文或配图只有在核对适用的许可、可公开引用的明确授权或其他适用依据，并满足署名、改编、商业使用等条件后，才可归档到公开仓库。归档时记录适用范围与依据（如许可条款链接）；依据不明时只保留来源链接、书目信息与自行撰写的摘要，不把全文先提交再复核。
-- 只有适合公开的原始材料才进入 `raw/`，且不得修改原文。`_meta/raw-source-hashes.json` 记录每个 raw 文件的 SHA-256，不符即 P1 `raw_source_drift`；新 ingest 后更新清单并与内容一起提交（命令见 `wiki-health-check-runbook`）。已有文件的 hash 变化是要解释的发现，不是重新生成就能抹掉的噪音。公开边界整改可删除私有指针或移除不适合公开的 raw，但必须在公共日志中记录不含个人信息的例外理由，并只更新对应 manifest 项。
+- 只有适合公开的原始材料才进入 `raw/`，且不得修改原文。`_meta/raw-source-hashes.json`（由 `_meta/scripts/wiki_raw_hashes.py` 生成）记录每个 raw 文件的 SHA-256，不符即 P1 `raw_source_drift`；新 ingest 后更新清单并与内容一起提交（命令见 `wiki-health-check-runbook`）。已有文件的 hash 变化是要解释的发现，不是重新生成就能抹掉的噪音。公开边界整改可删除私有指针或移除不适合公开的 raw，但必须在公共日志中记录不含个人信息的例外理由，并只更新对应 manifest 项。
 - 每个正式知识页必须包含 YAML frontmatter
 - 每个正式知识页至少包含 2 个 `[[wikilinks]]` 指向其他页面或索引页
 - 新建或更新可检索的正式页面后，同步 `_meta/topic-index.md` 的目录条目和计数；只有任务入口变化时修改 `index.md`。`queries/` 中 `status: closed` 的历史计划/审查记录可退出目录。
@@ -101,7 +101,7 @@ Rules:
 
 | 本地 | OKF v0.2 / v0.3 | 差异 |
 |---|---|---|
-| Frontmatter 块（含标准 YAML 1.2 兼容写法） | YAML 1.2 映射；无 `type` 的 `.md`（如 `SCHEMA.md`）由消费者跳过共存 | 本地要求正式页的 frontmatter 可被标准 YAML 1.2 解析；此要求不追溯历史 `raw/` 快照。正式页写法：含 `?` 查询串或 `#` 锚点的 `sources` 优先采用多行块序列（`sources:\n  - ...`），多段标题使用 `—` 或 `：` 以避免外层引号污染 `_meta/catalog.json` |
+| Frontmatter 块（含标准 YAML 1.2 兼容写法） | YAML 1.2 映射；无 `type` 的 `.md`（如 `SCHEMA.md`）由消费者跳过共存 | 本地要求正式页的 frontmatter 可被标准 YAML 1.2 解析（由 `_meta/scripts/wiki_health_check.py` 以零外部依赖的 YAML 1.2 受控子集校验并剥离标量外层引号）；此要求不追溯历史 `raw/` 快照。正式页写法：含 `?` 查询串或 `#` 锚点的 `sources` 优先采用多行块序列（`sources:\n  - ...`），多段标题使用 `—` 或 `：` |
 | 根 `index.md`（`type: meta` + 路由 `description`） | 根 `index.md` 可选 `okf_version`、`title`、`description`、`license` | 本地保留 `type: meta` 与一句话路由 `description`，暂不声明 `okf_version: "0.3"`，避免外部工具误判整库采用原生 OKF 路径语法 |
 | `type`（受控枚举） | `type`（概念唯一必填，自由文本） | 本地收窄为枚举以便确定性检查 |
 | `status`: `draft` / `stable` / `closed` | `status`: `draft` / `stable` / `deprecated`（v0.3 新增 `superseded_by` 转发路径） | `closed` 可表示完成或被替代，不能统一映射为 `deprecated`；本地在现行页 `## Relations` 记录 `supersedes` 并由反向查询定位现行页，`active`、`current` 为本地扩展 |
@@ -137,10 +137,10 @@ Rules:
 
 Allowed `sources` forms:
 - `raw/...`：wiki 内保留的原始材料
-- `concepts/...`、`queries/...`、`comparisons/...`、`operations/...`：wiki 内派生来源
+- `entities/...`、`concepts/...`、`queries/...`、`comparisons/...`、`operations/...`：wiki 内派生来源
 - `repository:<relative-path-or-commit>`：本 Wiki 仓库内可回读的规范、代码或提交证据；外部仓库使用公开 URL，引用历史行为时尽量定位到具体提交和文件，不能只给本机仓库名或未公开 ref
 - `docs:<name-or-url>`：官方或外部文档来源
-- `https://...`：公开可访问的外部来源
+- `https://...`（及历史无 HTTPS 学术/机构站点的 `http://...`）：公开可访问的外部来源
 
 其他前缀和 `/tmp/...` 等非持久路径产生 P2 提醒。
 
@@ -270,8 +270,8 @@ Rules:
 - `comparisons/`：横向对比
 - `queries/`：值得沉淀的问题与答案；计划、验收和 closeout 类内容不进入正式页（见下节）
 - `operations/`：健康检查方法、runbook、维护契约和 recurring governance surface；不保存某个作者实例今天的健康状态，也不放一次性项目计划或 raw review artifact
-- `_meta/`：主题目录、维护文档、机器可读目录清单（`_meta/catalog.json`）、公开评测用例（`_meta/retrieval-benchmark.json`）与素材指纹（`_meta/raw-source-hashes.json`）；模型回答和运行包留在外部临时输出，不作为 Wiki 正文
-- `_meta/scripts/`：wiki 只读检查、审计和维护脚本
+- `_meta/`：主题目录、维护文档、机器可读目录清单（`_meta/catalog.json`）、公开评测用例（`_meta/retrieval-benchmark.json`、`_meta/retrieval-benchmark-q5-q8.json`）、公开内容复核基线（`_meta/public-content-reviewed.json`）、外链检查配置（`_meta/lychee.toml`）与素材指纹（`_meta/raw-source-hashes.json`）；模型回答和运行包留在外部临时输出，不作为 Wiki 正文
+- `_meta/scripts/`：wiki 只读检查、审计和维护脚本（统一门禁入口为 `_meta/scripts/wiki_maintain.py`）
 
 ## Lifecycle and Review Retention
 

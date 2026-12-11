@@ -43,7 +43,7 @@ verified_at: 2026-12-03
 
 ## 来源证据与读数边界
 
-[rrsi-harness-search-regularization-2026-09](https://github.com/on195594/wiki/blob/d61e9e03845756865f01fefdd5cf7000115ed392/raw/articles/rrsi-harness-search-regularization-2026-09.md) 与论文正文（[RRSI，arXiv:2609.24972v3](https://arxiv.org/html/2609.24972v3)；Table 1/2 与迁移数字在 v1 与 v3 中一致）给出了指定模型（Claude Opus 4.8 等）在 Harvey LAB 与跨领域迁移上的完整对照，核心机制是将演化拆为**提案侧正则化**（随搜索进展从协同编辑收紧到单点可归因编辑、维护假设/diff/成本账本、停滞转向未探索组件）与**采纳侧正则化**（防答案泄漏审查、基线重复试验噪声估计、token 收益约束与低价值组件消融）：
+[rrsi-harness-search-regularization-2026-09](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/rrsi-harness-search-regularization-2026-09.md) 与论文正文（[RRSI，arXiv:2609.24972v3](https://arxiv.org/html/2609.24972v3)；Table 1/2 与迁移数字在 v1 与 v3 中一致）给出了指定模型（Claude Opus 4.8 等）在 Harvey LAB 与跨领域迁移上的完整对照，核心机制是将演化拆为**提案侧正则化**（随搜索进展从协同编辑收紧到单点可归因编辑、维护假设/diff/成本账本、停滞转向未探索组件）与**采纳侧正则化**（防答案泄漏审查、基线重复试验噪声估计、token 收益约束与低价值组件消融）：
 
 | 演化方法（Harvey LAB，Table 1 / Table 2） | 演化集均分 | 验证集均分 | OOD 均分（JobBench / GDPval / APEX-Agents） | 平均推理 Token | 读数要点 |
 | :--- | :--- | :--- | :--- | :--- | :--- |

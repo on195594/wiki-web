@@ -1,7 +1,7 @@
 ---
 title: Wiki Page Writing Standards
 created: 2026-04-16
-updated: 2026-12-01
+updated: 2026-12-11
 type: concept
 tags:
   - agent
@@ -58,9 +58,9 @@ AI Agent wiki 页面不是随手笔记，而是正式知识资产。
 
 ## Frontmatter
 必填字段、枚举、可选 metadata 及其校验规则只在 `SCHEMA.md` 的 Frontmatter 一节维护，本页不复述。写作时注意：
-- `type` 与所在目录职责一致；`status` 只表达生命周期，日期写进 `updated`、`review_by` 或正文
+- `type` 与所在目录职责一致；`status` 只表达生命周期，日期写进 `updated`、`review_by` 或正文（由 `_meta/scripts/wiki_health_check.py` 校验）
 - 修改日期时只编辑页面首个 frontmatter，不替换正文或代码块中的示例日期
-- `description` 一句话说明页面用途，帮助 Agent 路由，不能替代 `## Summary`；`aliases` 只放少量高价值同义词，不得重复页面自身文件名（slug）或与 `SCHEMA.md` 已登记标签冲突
+- `description` 一句话说明页面用途，帮助 Agent 路由，不能替代 `## Summary`；`aliases` 只放少量高价值同义词，不得重复页面自身文件名（slug）或与 `SCHEMA.md` 已登记标签冲突（由 `_meta/scripts/wiki_alias_audit.py` 审计）
 
 ## Recommended structure
 推荐默认结构：
