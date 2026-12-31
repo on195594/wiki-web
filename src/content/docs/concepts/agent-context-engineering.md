@@ -57,7 +57,7 @@ Agent 会把早期回答和工具结果反复用于后续决策。比如先提�
 
 ## Sub-topics
 
-按 [Agent 提示词的四个组成部分](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 和 [静态与动态上下文的区分](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md)，分两页讨论装配方法。
+按 [Agent 提示词的四个组成部分](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 和 [静态与动态上下文的区分](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md)，分两页讨论装配方法。
 
 - [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples) 讨论系统指令、工具和示例，重点检查规则能否同时满足、工具能否选对、何时应停止。
 - [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing) 讨论运行中增长的消息与状态，按负载选择转储、掩码、摘要或状态补丁，并检查原始证据是否可恢复。
@@ -97,27 +97,27 @@ Agent 会把早期回答和工具结果反复用于后续决策。比如先提�
 
 ## Context vs. memory engineering boundary
 
-`Context vs. Memory Engineering in Agentic AI Systems`（[machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03.md)）明确了核心分工：**memory 决定可取信息集合，context assembly 决定本轮模型真正看到什么、放在哪里、占多少预算**。`memory`、`skills`、`wiki` 与 `session/project state` 的长期载体归属与晋升门禁由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护，本页只保留装配阶段的三条边界：
+`Context vs. Memory Engineering in Agentic AI Systems`（[machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03.md)）明确了核心分工：**memory 决定可取信息集合，context assembly 决定本轮模型真正看到什么、放在哪里、占多少预算**。`memory`、`skills`、`wiki` 与 `session/project state` 的长期载体归属与晋升门禁由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护，本页只保留装配阶段的三条边界：
 
 1. 按当前步骤的预算和证据缺口确定检索量，检索召回和最终回答质量分别验收。
 2. 保持指令层级，测试关键证据在不同位置的表现。位置本身不能赋予指令权限。
-3. [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 建议分开处理当前状态、稳定事实、历史事件与可复用规程。历史回查可保留旧版本，判断现状时先核实哪条记录仍有效。
+3. [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 建议分开处理当前状态、稳定事实、历史事件与可复用规程。历史回查可保留旧版本，判断现状时先核实哪条记录仍有效。
 
 ### Agent-maintained context assets
 
-[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 建议将配置文件、偏好和 JSON / Python / Notebook / HTML 交付物视为可检查、可版本化的外部上下文资产按需读取，而非把模型原生 memory 当唯一长期载体。
+[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 建议将配置文件、偏好和 JSON / Python / Notebook / HTML 交付物视为可检查、可版本化的外部上下文资产按需读取，而非把模型原生 memory 当唯一长期载体。
 
 `[推论]` 用户明确指出低风险、精确且可逆的上下文缺口时，Agent 可生成并应用窄 diff，再用原案例与邻近反例验证；未经授权的宽范围修改、权限/凭据边界与无人监管的运行时自修改仍严格禁止。
 
 ### 压缩后能否恢复已经改变的决定？
 
-[MiniMax Bunny 案例](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/minimax-bunny-attention-efficiency-2026-12-26.md) 的[技术报告，表 6、附录 B.4](https://arxiv.org/html/2612.13801v1) 从 BEAM 的 1M 档选取 8 段对话、144 个问题。M3.1-Flash 在 60% 窗口触发压缩的同一回放轨迹上，仅在回放后的问答阶段关闭原文检索，均分由 0.65 降至 0.47。这支持单独测试回查能力，不能确定通用压缩阈值。
+[MiniMax Bunny 案例](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/minimax-bunny-attention-efficiency-2026-12-26.md) 的[技术报告，表 6、附录 B.4](https://arxiv.org/html/2612.13801v1) 从 BEAM 的 1M 档选取 8 段对话、144 个问题。M3.1-Flash 在 60% 窗口触发压缩的同一回放轨迹上，仅在回放后的问答阶段关闭原文检索，均分由 0.65 降至 0.47。这支持单独测试回查能力，不能确定通用压缩阈值。
 
 [推论] 摘要记录进度，状态记录区分提议、已决定、已否决、有效约束和待答问题，原文保留可回查的依据。可用“先提议 A，随后否决 A，最终批准 B”做回归测试：压缩后不仅要答出 B，还应能定位否决 A 的上下文。若只能找到早期提议，先核实，不把它当作授权。
 
 ## Provenance debt in generated code
 
-The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）指出了 **provenance debt（出处债务）**：AI 生成代码经连续手工补丁后，实现与背后的需求、约束、spec 和验收证据脱节；后续 Agent 只能从代码反推意图，易把临时修补误判为设计不变量。
+The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）指出了 **provenance debt（出处债务）**：AI 生成代码经连续手工补丁后，实现与背后的需求、约束、spec 和验收证据脱节；后续 Agent 只能从代码反推意图，易把临时修补误判为设计不变量。
 
 AI Agent 的对应规则：
 - 优先保留“为什么改”的来源（spec、acceptance criteria、ADR、测试或审查记录）；行为逻辑变更先对齐契约再派生代码 diff。

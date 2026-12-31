@@ -94,11 +94,11 @@ $$C_{\text{amort}}=\frac{\sum_{i=1}^{N}C_i+C_{\text{compile}}+C_{\text{maint}}+C
 
 ## Directional benchmarks from the source
 
-[towardsdatascience-production-ai-agent-evaluation-harness-2026-05-13](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-production-ai-agent-evaluation-harness-2026-05-13.md) 提供了检索、回答、工具和运行指标的示例目标。**[推论]** 为本地任务定目标时，先固定流量构成、分母和计时起止点。例如，互动问答可看用户等到首字的时间，后台分析任务可看按时交付率。高代价错误须单独统计，不能被大量简单任务的平均分掩盖。
+[towardsdatascience-production-ai-agent-evaluation-harness-2026-05-13](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-production-ai-agent-evaluation-harness-2026-05-13.md) 提供了检索、回答、工具和运行指标的示例目标。**[推论]** 为本地任务定目标时，先固定流量构成、分母和计时起止点。例如，互动问答可看用户等到首字的时间，后台分析任务可看按时交付率。高代价错误须单独统计，不能被大量简单任务的平均分掩盖。
 
 ## Source-backed cautionary claims
 
-- [kdnuggets-llm-latency-inference-cost-2026-07-18](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/kdnuggets-llm-latency-inference-cost-2026-07-18.md) 是实践清单。缓存、批处理和路由的收益需要在代表性流量上复测。
+- [kdnuggets-llm-latency-inference-cost-2026-07-18](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/kdnuggets-llm-latency-inference-cost-2026-07-18.md) 是实践清单。缓存、批处理和路由的收益需要在代表性流量上复测。
 - 工具集、任务难度或链路长度变化时，按新旧分组检查成功率与成本。若生成和裁判共用模型，按 [agent-evaluation-rubric-calibration](/concepts/agent-evaluation-rubric-calibration) 抽查误判，避免把可能的偏好写成必然的分数膨胀。
 
 ## AI Agent mapping

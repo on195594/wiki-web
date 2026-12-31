@@ -1,7 +1,7 @@
 ---
 title: AI Agent Memory Governance Notes
 created: 2026-04-22
-updated: 2026-12-01
+updated: 2026-12-31
 type: concept
 tags:
   - agent
@@ -13,7 +13,7 @@ sources:
   - raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md
   - concepts/hermes-memory-skills-wiki-boundaries.md
   - concepts/hermes-layer-routing-decision-checklist.md
-  - https://alexpetrov.com/pub/iccm06/PetrovICCM06.pdf
+  - http://alexpetrov.com/pub/iccm06/PetrovICCM06.pdf
   - https://zoo.cs.yale.edu/classes/cs671/12f/12f-papers/anderson-act-r.pdf
   - https://andymatuschak.org/prompts/Bjork1992.pdf
   - https://bjorklab.psych.ucla.edu/research/
@@ -53,7 +53,7 @@ verified_at: 2026-11-02
 
 ### 认知心理学依据：基础水平激活（Base-Level Activation）与幂律衰减
 
-为什么常驻 `memory` 必须同时要求“跨任务高频调用”与“随时间淘汰一次性碎片”？在 John R. Anderson 与 Lael J. Schooler（1991）的理性记忆分析及 ACT-R 认知架构（Anderson et al.，2004，[An Integrated Theory of the Mind](https://zoo.cs.yale.edu/classes/cs671/12f/12f-papers/anderson-act-r.pdf)；Petrov，2006，[Computationally Efficient Approximation of the Base-Level Learning Equation](https://alexpetrov.com/pub/iccm06/PetrovICCM06.pdf)）中，一条记忆块 $i$ 在当前时刻被再次需要的对数奇数（Log-odds of need）由**基础水平激活方程（Base-Level Activation）**决定：
+为什么常驻 `memory` 必须同时要求“跨任务高频调用”与“随时间淘汰一次性碎片”？在 John R. Anderson 与 Lael J. Schooler（1991）的理性记忆分析及 ACT-R 认知架构（Anderson et al.，2004，[An Integrated Theory of the Mind](https://zoo.cs.yale.edu/classes/cs671/12f/12f-papers/anderson-act-r.pdf)；Petrov，2006，[Computationally Efficient Approximation of the Base-Level Learning Equation](http://alexpetrov.com/pub/iccm06/PetrovICCM06.pdf)）中，一条记忆块 $i$ 在当前时刻被再次需要的对数奇数（Log-odds of need）由**基础水平激活方程（Base-Level Activation）**决定：
 
 $$B_i = \ln\!\left(\sum_{j=1}^{n} t_j^{-d}\right) \approx \ln\!\left(\frac{n}{1 - d}\right) - d \ln(L)$$
 
@@ -159,7 +159,7 @@ $$B_i = \ln\!\left(\sum_{j=1}^{n} t_j^{-d}\right) \approx \ln\!\left(\frac{n}{1 
 
 ## Current fact versus historical event
 
-[machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 提醒：稳定事实与历史事件需要不同的写入和读取规则。
+[machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 提醒：稳定事实与历史事件需要不同的写入和读取规则。
 
 ### 双时态事实演化与非破坏性失效（Bi-Temporal Invalidation）
 

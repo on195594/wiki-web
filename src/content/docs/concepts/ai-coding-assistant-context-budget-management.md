@@ -39,7 +39,7 @@ verified_at: 2026-11-02
 # AI Coding Assistant Context Budget Management
 
 ## Summary
-AI coding assistant 的成本与稳定性主要受上下文输入治理影响，而不只是模型价格或 prompt 文案。文章《23 Tips for Smart Claude Code Token Saving》（[analyticsvidhya-claude-code-token-saving-2026-05-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md)）把 Claude Code 的省 token 技巧组织成一套更通用的原则：把上下文窗口当作预算资源，主动限制历史、文件、工具输出、日志和全局指令进入模型。
+AI coding assistant 的成本与稳定性主要受上下文输入治理影响，而不只是模型价格或 prompt 文案。文章《23 Tips for Smart Claude Code Token Saving》（[analyticsvidhya-claude-code-token-saving-2026-05-08](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md)）把 Claude Code 的省 token 技巧组织成一套更通用的原则：把上下文窗口当作预算资源，主动限制历史、文件、工具输出、日志和全局指令进入模型。
 
 章节路由：`Core principle` · `Operating model` · `Practical prompt skeleton` · `AI Agent implications` · `What not to copy blindly` · `与仓库级代码智能的关系` · `Relations`
 
@@ -92,7 +92,7 @@ AI Agent 映射：
 
 AI Agent 映射：subagent 和 terminal 输出应优先返回压缩后的 evidence summary，而不是把完整探索过程灌回主会话。
 
-Microsoft Developer 的 AX 文章（[microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)）把同一原则推广到 MCP/extension 返回值：工具返回太长、太少或格式混乱，都会让模型错过关键段落或用假设补空白。对 AI Agent 来说，agent-facing 工具输出不应追求“把所有资料都给模型”，而应优先返回当前任务决策所需的短结构：结论、必要字段、失败语义、下一步验证线索。
+Microsoft Developer 的 AX 文章（[microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)）把同一原则推广到 MCP/extension 返回值：工具返回太长、太少或格式混乱，都会让模型错过关键段落或用假设补空白。对 AI Agent 来说，agent-facing 工具输出不应追求“把所有资料都给模型”，而应优先返回当前任务决策所需的短结构：结论、必要字段、失败语义、下一步验证线索。
 
 ### 3.1 The local metric trap and selective output compaction
 
@@ -117,7 +117,7 @@ Erik Kristensen 和 Napalys Klicius 在 GitHub 工程文章 [How we make AI codi
 
 ### 3.2 Eliminate multi-turn JSON plumbing via programmatic tool execution (Code Mode / PTC)
 
-除裁剪单次工具输出（`3.1`）外，多步工作流还要控制**跨工具中间载荷的逐轮回传**。新结果首次进入请求时不在旧缓存前缀中；后续请求若保留相同前缀并命中缓存，这部分输入可按缓存读价计费，但仍占用上下文窗口。结合 [x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md)、[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/)（及 [MCP 续篇](https://blog.cloudflare.com/code-mode-mcp/)）与 [Anthropic Advanced Tool Use](https://www.anthropic.com/research/advanced-tool-use)，编码助手侧的预算隔离遵循两条准则（不同实验的计量范围见 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)，逐轮回传与程序编排的费用比较见 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)）：
+除裁剪单次工具输出（`3.1`）外，多步工作流还要控制**跨工具中间载荷的逐轮回传**。新结果首次进入请求时不在旧缓存前缀中；后续请求若保留相同前缀并命中缓存，这部分输入可按缓存读价计费，但仍占用上下文窗口。结合 [x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md)、[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/)（及 [MCP 续篇](https://blog.cloudflare.com/code-mode-mcp/)）与 [Anthropic Advanced Tool Use](https://www.anthropic.com/research/advanced-tool-use)，编码助手侧的预算隔离遵循两条准则（不同实验的计量范围见 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)，逐轮回传与程序编排的费用比较见 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)）：
 
 - **控制常驻定义量**：先量工具定义占用、缓存账单与漏召回风险，再选预载或按需加载。工具发现和代码编排可以独立选择，见 [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture)。
 - **将确定性中间载荷留在沙箱内存，仅向会话历史回传终态摘要**：需要跨多步执行分页拉取、过滤、排序或字段连接时，由受控沙箱脚本就地消化原始大体积返回，只把决策所需的紧凑结论写回主上下文，同时严格遵守 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 的宿主凭据隔离与逐次调用 Tool Gate 授权边界。

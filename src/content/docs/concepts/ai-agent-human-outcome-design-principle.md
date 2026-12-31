@@ -1,7 +1,7 @@
 ---
 title: AI Agent Human Outcome Design Principle
 created: 2026-06-20
-updated: 2026-12-26
+updated: 2026-12-31
 type: concept
 tags:
   - agent
@@ -23,7 +23,7 @@ sources:
   - concepts/ai-task-delegation-patterns-from-local-cloud-hybrid-llms.md
   - docs:https://pubmed.ncbi.nlm.nih.gov/15151155/
   - https://arxiv.org/abs/2605.26128
-  - https://erichorvitz.com/chi99horvitz.pdf
+  - https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf
   - https://www.interruptions.net/literature/Iqbal-CHI05-p1489-iqbal.pdf
   - https://interruptions.net/literature/Iqbal-CHI06-p741-iqbal.pdf
   - https://interruptions.net/literature/Mark-CHI08.pdf
@@ -52,7 +52,7 @@ verified_at: 2026-11-02
 
 AI Agent 项目设计不能从“模型能做什么”开始，而应从“要改善哪个真实问题、哪个可衡量结果、哪类人类信任或行为边界”开始。否则系统可能技术上正确、demo 很漂亮，却在真实用户决策中不可用。
 
-Forbes 这篇创业公司 AI 落地文章 [forbes-ai-implementation-startup-founders-human-needs-2026-06-16](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/forbes-ai-implementation-startup-founders-human-needs-2026-06-16.md) 的价值不是介绍某个工具，而是提供了两个反面案例：Fund Expo 的融资路径推荐在表格上合理、但对创始人的现实生活和心理压力不可执行；Wobble 则明确把 AI 放在工程、研究和后台行政中，却不让 AI 直接承担心理健康回应，因为用户信任边界不允许。
+Forbes 这篇创业公司 AI 落地文章 [forbes-ai-implementation-startup-founders-human-needs-2026-06-16](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/forbes-ai-implementation-startup-founders-human-needs-2026-06-16.md) 的价值不是介绍某个工具，而是提供了两个反面案例：Fund Expo 的融资路径推荐在表格上合理、但对创始人的现实生活和心理压力不可执行；Wobble 则明确把 AI 放在工程、研究和后台行政中，却不让 AI 直接承担心理健康回应，因为用户信任边界不允许。
 
 这页补充 [agentic-programming-system-engineering](/concepts/agentic-programming-system-engineering)、[typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 和 [agent-development-lifecycle](/concepts/agent-development-lifecycle)：那些页面主要约束 Agent 的系统工程、接口和生命周期；本页约束更前置的产品/工作流起点——不要把 AI 能力误当成用户价值。
 
@@ -149,7 +149,7 @@ Wobble 是心理健康支持服务。创始人 Jack Murphy 早期曾关闭一个
 | `M_ctx` | **角色上下文交接模式** | 按重发现成本 $C_{\text{rediscover}}$ 与锚定偏差 $\text{Bias}_{\text{anchor}}$ 选择 `fork/packet` 或 `isolated` | 延续已验证诊断的 `fixer` 传有界证据包；独立 `verifier` / 并行 `researcher` 强制 `isolated`（不传父级结论） | 禁止把父级完整历史和预设结论传给独立审查者或反方挑战者（[ai-assumption-challenger-before-execution](/concepts/ai-assumption-challenger-before-execution)） |
 | `T_tax` | **端云脱敏与小模型约束税** | 出域前按威胁模型核查直接标识符、作息等准标识符与重识别风险（化名化不等于零信息泄露），且核查小模型硬 Schema 解码是否引发关键字段漏提（Constraint Tax，[arXiv:2605.26128](https://arxiv.org/abs/2605.26128)） | 云端结构化输出使用 Schema 校验并另验业务约束；容量受限端侧提取层可用示例软引导 + 宿主 JSON 解析、Schema/业务校验与有界重试 | 禁止外发私有映射表 $M_{\text{local}}$ 或未满足隐私要求的任务包；无法确认出域安全时本地求解或停止。不得因格式合法而忽略业务截止时间 |
 | `G_human` | **人类信任与前置方向门禁** | 明确区分后台可自动化的技术执行（`Performance`）与必须由人类前置定义或承担伦理/情感责任的边界（`Purpose`） | 在流水线入口前置注入人类情境/7W 方向与低成本中间产物检查点（如故事板/大纲，[agentic-content-pipeline-design-patterns](/concepts/agentic-content-pipeline-design-patterns)） | 当高信任/高情感负载场景要求人类担责，或基座模型升级使旧补丁规则冗余（$\Delta Q \le \epsilon$）时，禁止盲目全自动对外发布或保留僵化规则 |
-| `U_interrupt` | **主动打断期望效用与双信号门禁** | 满足 Horvitz 干预临界概率 $P(G \mid E) > p^*$ 且同时跨过客观需求与主观可接受度双信号阈值 $p_{\text{accept}, t} \ge \tau(p_{\text{need}, t})$（[Horvitz 1999](https://erichorvitz.com/chi99horvitz.pdf)；[PRISM 2026 v2](https://arxiv.org/html/2602.01532v2)） | 优先在粗粒度子任务边界推送实时提醒（[Iqbal & Bailey 2005](https://www.interruptions.net/literature/Iqbal-CHI05-p1489-iqbal.pdf)），落入双阈值不确定区间时降级为异步简报或非侵入状态提示，并退役已兑现的 `ONCE` 单次意图 | 禁止让大容量生成模型在热路径上高频无界轮询事件流，亦禁止把“未收到用户投诉”直接计为无漏报或阈值校准合格 |
+| `U_interrupt` | **主动打断期望效用与双信号门禁** | 满足 Horvitz 干预临界概率 $P(G \mid E) > p^*$ 且同时跨过客观需求与主观可接受度双信号阈值 $p_{\text{accept}, t} \ge \tau(p_{\text{need}, t})$（[Horvitz 1999](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf)；[PRISM 2026 v2](https://arxiv.org/html/2602.01532v2)） | 优先在粗粒度子任务边界推送实时提醒（[Iqbal & Bailey 2005](https://www.interruptions.net/literature/Iqbal-CHI05-p1489-iqbal.pdf)），落入双阈值不确定区间时降级为异步简报或非侵入状态提示，并退役已兑现的 `ONCE` 单次意图 | 禁止让大容量生成模型在热路径上高频无界轮询事件流，亦禁止把“未收到用户投诉”直接计为无漏报或阈值校准合格 |
 
 ## AI Agent mapping
 
@@ -171,11 +171,11 @@ Wobble 是心理健康支持服务。创始人 Jack Murphy 早期曾关闭一个
 
 ## 主动式 Agent：什么时候值得打断用户？
 
-LangChain 的 Sydney Runkle 在 [langchain-building-proactive-agents-2026-11-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-building-proactive-agents-2026-11-17.md)（2026-11-17）中区分了四种结果：该提醒时提醒、不该提醒时保持沉默、误扰、漏报。**事件真实不等于需要这个人现在处理。** [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology) 讨论如何检测真实变化和过滤噪声；这里关注检测之后，是否值得占用人的注意力。
+LangChain 的 Sydney Runkle 在 [langchain-building-proactive-agents-2026-11-17](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/langchain-building-proactive-agents-2026-11-17.md)（2026-11-17）中区分了四种结果：该提醒时提醒、不该提醒时保持沉默、误扰、漏报。**事件真实不等于需要这个人现在处理。** [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology) 讨论如何检测真实变化和过滤噪声；这里关注检测之后，是否值得占用人的注意力。
 
 ### 混合主动决策与注意力打断的经典理论根基
 
-1. **Horvitz 混合主动（Mixed-Initiative）期望效用临界方程**：Eric Horvitz（1999，ACM *CHI '99*，[*Principles of Mixed-Initiative User Interfaces*，公开全文 PDF](https://erichorvitz.com/chi99horvitz.pdf)）将主动辅助建模为目标不确定性 $P(G \mid E)$ 下的决策问题。记目标真实存在时主动介入相对静默的净收益为 $\Delta u_{\text{TP}} = u(A, G) - u(\neg A, G)$，目标不存在时误扰造成的注意力代价为 $\Delta u_{\text{FP}} = u(\neg A, \neg G) - u(A, \neg G)$，则只有当后验概率跨过临界阈值时直接介入才具正期望效用：
+1. **Horvitz 混合主动（Mixed-Initiative）期望效用临界方程**：Eric Horvitz（1999，ACM *CHI '99*，[*Principles of Mixed-Initiative User Interfaces*，公开全文 PDF](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf)）将主动辅助建模为目标不确定性 $P(G \mid E)$ 下的决策问题。记目标真实存在时主动介入相对静默的净收益为 $\Delta u_{\text{TP}} = u(A, G) - u(\neg A, G)$，目标不存在时误扰造成的注意力代价为 $\Delta u_{\text{FP}} = u(\neg A, \neg G) - u(A, \neg G)$，则只有当后验概率跨过临界阈值时直接介入才具正期望效用：
    $$P(G \mid E) > p^* = \frac{u(\neg A, \neg G) - u(A, \neg G)}{[u(A, G) - u(\neg A, G)] + [u(\neg A, \neg G) - u(A, \neg G)]}$$
    当引入轻量级对话确认或非侵入摘要 $D$ 时，形成双阈值带 $p^*_{\neg A, D} < p^*_{D, A}$：低于 $p^*_{\neg A, D}$ 保持静默，介于 $(p^*_{\neg A, D}, p^*_{D, A}]$ 降级为低打扰确认或异步简报，高于 $p^*_{D, A}$ 才主动推送高显著性干预。当高频误扰反复侵蚀信任时，即触发 Parasuraman & Riley 所定义的警报弃用（Disuse，见 [ai-assistance-cognitive-substitution-and-skill-formation](/concepts/ai-assistance-cognitive-substitution-and-skill-formation)）。
 2. **子任务边界恢复延迟与速度代偿压力代价**：
@@ -195,7 +195,7 @@ LangChain 的 Sydney Runkle 在 [langchain-building-proactive-agents-2026-11-17]
 ### 工程落地原则
 
 - **[推论] 把触发、通知门控和外部执行权限三层解耦。** 新邮件、定时任务或状态变更可先经轻量规则或小模型门控（如 TGL / 双信号评分）筛选，而非每条事件都唤醒重型生成 Agent；要不要立即推送还是归入异步简报，按 `U_interrupt` 与子任务边界决定；能主动检查或起草绝不等于能发送邮件、修改日程，外部写动作仍遵循 [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows) 的阶段非对称授权边界。
-- **让用户在原有工作流里快速判断。** [langchain-building-proactive-agents-2026-11-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-building-proactive-agents-2026-11-17.md) 中，Robin 在 Slack 用一两句话说明重点，细节放在线程里；GTM Agent 则因在 Slack 处理积压的邮件草稿太慢，改用专门的审核界面。**[推论]** 首屏交代“发生了什么、为什么现在需要你、要你做什么”，证据按需展开。选现有渠道还是专用界面，取决于哪种做法更省审核与切换恢复时间，而不是统一采用某个渠道。反馈复用和记忆维护分别见 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules#反馈之前按可审阅性设计任务范围) 与 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)。
+- **让用户在原有工作流里快速判断。** [langchain-building-proactive-agents-2026-11-17](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/langchain-building-proactive-agents-2026-11-17.md) 中，Robin 在 Slack 用一两句话说明重点，细节放在线程里；GTM Agent 则因在 Slack 处理积压的邮件草稿太慢，改用专门的审核界面。**[推论]** 首屏交代“发生了什么、为什么现在需要你、要你做什么”，证据按需展开。选现有渠道还是专用界面，取决于哪种做法更省审核与切换恢复时间，而不是统一采用某个渠道。反馈复用和记忆维护分别见 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules#反馈之前按可审阅性设计任务范围) 与 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)。
 - **[推论] 沉默也要双盲验收，并显式退役一次性提醒意图。** 用事先约定的“需要人工处理”标准抽样复核已通知与被静默过滤的事件（同步监控 False-Alarm 与 Miss Rate，参见 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)）；对已兑现的单次跟进意图立即标记退役，避免状态滞留造成二次误扰。推送量、点击率或礼貌采纳率只反映已推送子集，不能单独证明漏报少或未引发隐性压力代偿。
 
 证据边界：LangChain 文章是对两个内部 Agent 的实践叙述，未附通知效果或审阅耗时的受控对照，文中定时运行占比不作为行业基准；ProactiveBench、PRISM、TGL 与 Pro-Memory 的数值受各自合成/半真实事件集与奖励权重（$C_{\text{FA}}, C_{\text{FN}}$）约束，仅作门控架构设计证据，不直接据此调高现有生产自主度或变更调度配置。
@@ -212,7 +212,7 @@ LangChain 的 Sydney Runkle 在 [langchain-building-proactive-agents-2026-11-17]
 
 ### 已委托的任务：哪些消息值得打断用户？
 
-[MiniMax Bunny 案例](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/minimax-bunny-attention-efficiency-2026-12-26.md) 把人的投入拆成目标与取舍（T，Target & Taste）和协调开销（O，Orchestration Overhead）。例如，决定是否接受兼容性变化属于 T；为了弄清哪个版本通过了测试而重读多个窗口属于 O。优化后者，不能替用户做前者。
+[MiniMax Bunny 案例](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/minimax-bunny-attention-efficiency-2026-12-26.md) 把人的投入拆成目标与取舍（T，Target & Taste）和协调开销（O，Orchestration Overhead）。例如，决定是否接受兼容性变化属于 T；为了弄清哪个版本通过了测试而重读多个窗口属于 O。优化后者，不能替用户做前者。
 
 [推论] 上一节限制的是未经请求的提议。对已经委托的工作，先按消息对下一步决策的影响分流：
 

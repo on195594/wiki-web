@@ -1,7 +1,7 @@
 ---
 title: Agent 部署前结构回归与工具轨迹调试
 created: 2026-11-04
-updated: 2026-12-03
+updated: 2026-12-31
 type: concept
 tags:
   - agent
@@ -23,17 +23,17 @@ sources:
   - https://arxiv.org/abs/2510.09023
   - https://opentelemetry.io/docs/specs/semconv/gen-ai/
   - https://github.com/open-telemetry/semantic-conventions-genai
-  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md
-  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md
+  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md
+  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/invoke-agent.md
   - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md
   - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md
-  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-token-metrics.md
-  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/changelog.d/440.breaking.md
-  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/mcp.md
+  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/non-normative/token-metrics-design.md
+  - https://github.com/open-telemetry/semantic-conventions-genai/pull/440
+  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/mcp/README.md
   - https://github.com/open-telemetry/semantic-conventions-genai/issues/309
   - https://github.com/open-telemetry/semantic-conventions-genai/issues/308
   - https://github.com/open-telemetry/semantic-conventions-genai/issues/497
-  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-events.md
+  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/evaluation.md
   - https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/
   - https://arxiv.org/abs/2609.20625
   - https://arxiv.org/html/2609.20625v1
@@ -61,13 +61,13 @@ review_by: 2027-04-03
 
 ## Summary
 
-本页是 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 的子主题，聚焦部署前与异常排障阶段的**可归因证据检查**：把单次工具调用拆成六步可独立定位的调试证据链（[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md)），对齐 [OpenTelemetry GenAI 语义约定](https://github.com/open-telemetry/semantic-conventions-genai)的跨进程/MCP 带外追踪与隐私载荷门禁（`T_otel`），把编排层风险压成区分确定性零出站回放与 HTTP 200 静默截断混沌探针的结构回归矩阵（[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md)），并区分检索上下文引发的决策数值变化与有独立真实值支持的质量增益（[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md)）。
+本页是 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 的子主题，聚焦部署前与异常排障阶段的**可归因证据检查**：把单次工具调用拆成六步可独立定位的调试证据链（[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md)），对齐 [OpenTelemetry GenAI 语义约定](https://github.com/open-telemetry/semantic-conventions-genai)的跨进程/MCP 带外追踪与隐私载荷门禁（`T_otel`），把编排层风险压成区分确定性零出站回放与 HTTP 200 静默截断混沌探针的结构回归矩阵（[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md)），并区分检索上下文引发的决策数值变化与有独立真实值支持的质量增益（[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md)）。
 
 章节路由：`1. 工具调用六步调试证据链` · `2. 部署前结构回归探针矩阵与混沌故障注入` · `3. RAG 决策敏感性不等于质量增益` · `Relations`
 
 ## 1. 工具调用六步调试证据链
 
-[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md) 给出了一个可检查的最小工具调用循环。它的可迁移价值不是天气 API 或 OpenAI SDK 示例，而是把一次运行拆成可独立归因的证据边界：
+[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md) 给出了一个可检查的最小工具调用循环。它的可迁移价值不是天气 API 或 OpenAI SDK 示例，而是把一次运行拆成可独立归因的证据边界：
 
 1. `model_request`：模型请求是否成功；失败时不能伪装成工具失败。
 2. `schema_validation`：工具名、JSON 参数和必填字段是否在执行前通过校验。
@@ -113,18 +113,18 @@ review_by: 2027-04-03
 > 截至 2026 年 11–12 月，`gen_ai.*` 与 `mcp.*` 语义约定整体仍处于 `Development` 状态（仅 `error.type` 与 `exception.*` 为 `Stable`），多代理工具调用归属（[Issue 308](https://github.com/open-telemetry/semantic-conventions-genai/issues/308)）与部分属性稳定性（[Issue 497](https://github.com/open-telemetry/semantic-conventions-genai/issues/497)）仍在演进，接入前须核对最新 schema 变更日志。
 
 1. **核心 Span 层级、2026-11 工具细化与字段重命名避坑**：
-   - 标准操作覆盖客户端推理 [`{gen_ai.operation.name} {gen_ai.request.model}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md)（`chat`、`generate_content`、`text_completion`、`realtime_inference`）、智能体调用 [`invoke_agent {gen_ai.agent.name}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md)（`gen_ai.agent.name` 须保持低基数，避免填入瞬态内存 ID）以及工具执行 [`execute_tool {gen_ai.tool.name}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md)（关联 `gen_ai.tool.call.id`；MCP `CallToolResult` 返回 `isError: true` 时置 `error.type="tool_error"`）。2026 年 11 月约定进一步细化了 `Agent as a tool`、`load_skill` 及命令执行退出码 `process.exit.code` 的表达，并配套结构化评估事件 [`gen_ai.evaluation.result`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-events.md) 用于把在线或离线判分回挂至同一条 Trace。
+   - 标准操作覆盖客户端推理 [`{gen_ai.operation.name} {gen_ai.request.model}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md)（`chat`、`generate_content`、`text_completion`、`realtime_inference`）、智能体调用 [`invoke_agent {gen_ai.agent.name}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/invoke-agent.md)（`gen_ai.agent.name` 须保持低基数，避免填入瞬态内存 ID）以及工具执行 [`execute_tool {gen_ai.tool.name}`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md)（关联 `gen_ai.tool.call.id`；MCP `CallToolResult` 返回 `isError: true` 时置 `error.type="tool_error"`）。2026 年 11 月约定进一步细化了 `Agent as a tool`、`load_skill` 及命令执行退出码 `process.exit.code` 的表达，并配套结构化评估事件 [`gen_ai.evaluation.result`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/evaluation.md) 用于把在线或离线判分回挂至同一条 Trace。
    - **自动化 Schema 漂移校验（`weaver registry live-check`）**：[OpenTelemetry 2026-11 Agent Harness 埋点实践](https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/)建议在 CI 中引入 `genai-conformance` 与 `weaver registry live-check`，对运行期真实发出的 OTLP 遥测流直接执行 Schema 合规断言，及时拦截自定义字段拼写漂移或已废弃属性回潮。
-   - **废弃属性对齐**：旧版 `gen_ai.system` 已废弃并替换为 `gen_ai.provider.name`；`prompt_tokens` / `completion_tokens` 替换为 `gen_ai.usage.input_tokens` / `output_tokens`；早期 `cache_creation.input_tokens` 已统一更名为 **`gen_ai.usage.cache_write.input_tokens`**（[PR 440 破坏性变更说明](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/changelog.d/440.breaking.md)），与 `gen_ai.usage.cache_read.input_tokens`（均作为 `input_tokens` 子集）及 `gen_ai.usage.reasoning.output_tokens`（作为 `output_tokens` 子集）配对。
-   - **Token 成本防双计规则**：同一轮推理的 Token 常同时挂载于外层 `invoke_agent` 与内层 `chat` Span；核算成本与缓存命中时（参见 [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines)），**必须**限定过滤底层推理 `gen_ai.operation.name` 或直接聚合单调计数器 [`gen_ai.client.inference.usage.*`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-token-metrics.md)。
+   - **废弃属性对齐**：旧版 `gen_ai.system` 已废弃并替换为 `gen_ai.provider.name`；`prompt_tokens` / `completion_tokens` 替换为 `gen_ai.usage.input_tokens` / `output_tokens`；早期 `cache_creation.input_tokens` 已统一更名为 **`gen_ai.usage.cache_write.input_tokens`**（[PR 440 破坏性变更说明](https://github.com/open-telemetry/semantic-conventions-genai/pull/440)），与 `gen_ai.usage.cache_read.input_tokens`（均作为 `input_tokens` 子集）及 `gen_ai.usage.reasoning.output_tokens`（作为 `output_tokens` 子集）配对。
+   - **Token 成本防双计规则**：同一轮推理的 Token 常同时挂载于外层 `invoke_agent` 与内层 `chat` Span；核算成本与缓存命中时（参见 [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines)），**必须**限定过滤底层推理 `gen_ai.operation.name` 或直接聚合单调计数器 [`gen_ai.client.inference.usage.*`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/non-normative/token-metrics-design.md)。
 2. **默认零敏感载荷门禁（`CAPTURE_CONTENT`）**：
-   环境变量 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT` 默认取 **`NO_CONTENT`**（非法配置自动回退至此），默认屏蔽 `gen_ai.input.messages`、`gen_ai.output.messages`、`gen_ai.system_instructions`、`gen_ai.tool.call.arguments`、`gen_ai.tool.call.result`、`gen_ai.retrieval.query.text` 等 9 类高敏感载荷，仅采集延迟、Token、模型与状态码等低基数结构化元数据；生产排障如需留存载荷，规范推荐通过外部对象存储异步上传并仅在 Span 上记录**不含签名凭据**的 `gen_ai.*_ref` URI（[gen-ai-spans.md](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md)）。
+   环境变量 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT` 默认取 **`NO_CONTENT`**（非法配置自动回退至此），默认屏蔽 `gen_ai.input.messages`、`gen_ai.output.messages`、`gen_ai.system_instructions`、`gen_ai.tool.call.arguments`、`gen_ai.tool.call.result`、`gen_ai.retrieval.query.text` 等 9 类高敏感载荷，仅采集延迟、Token、模型与状态码等低基数结构化元数据；生产排障如需留存载荷，规范推荐通过外部对象存储异步上传并仅在 Span 上记录**不含签名凭据**的 `gen_ai.*_ref` URI（[docs/README.md](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md)）。
 3. **跨 MCP JSON-RPC 的带外追踪红线（SEP-414 与 Issue 309）**：
-   在无状态 Streamable HTTP 或 `stdio` 传输下（协议边界见 [mcp-stateless-architecture-and-authorization-boundaries](/concepts/mcp-stateless-architecture-and-authorization-boundaries)），单次 HTTP 连接可能复用或重试多条 JSON-RPC 消息。规范要求客户端将未加前缀的 `traceparent`、`tracestate` 与 `baggage` 注入 JSON-RPC 请求的 **`params._meta`** 属性包，服务端提取后作为 Remote Parent 并用 Span Links 关联底层传输 Span；若外层框架已创建 `execute_tool` Span，MCP 层直接附加上下文属性而不重复建 Span（[mcp.md](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/mcp.md)）。**严禁将 `traceparent` 塞入模型可见的 Tool Call Arguments 字典**：跨 7 个主流 Agent 框架的实测表明，其中 3 个框架会在严格 Schema（`additionalProperties: false`）下直接抛出 `ValidationError` 或静默剥离字段（[Issue 309](https://github.com/open-telemetry/semantic-conventions-genai/issues/309)）。
+   在无状态 Streamable HTTP 或 `stdio` 传输下（协议边界见 [mcp-stateless-architecture-and-authorization-boundaries](/concepts/mcp-stateless-architecture-and-authorization-boundaries)），单次 HTTP 连接可能复用或重试多条 JSON-RPC 消息。规范要求客户端将未加前缀的 `traceparent`、`tracestate` 与 `baggage` 注入 JSON-RPC 请求的 **`params._meta`** 属性包，服务端提取后作为 Remote Parent 并用 Span Links 关联底层传输 Span；若外层框架已创建 `execute_tool` Span，MCP 层直接附加上下文属性而不重复建 Span（[docs/mcp/README.md](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/mcp/README.md)）。**严禁将 `traceparent` 塞入模型可见的 Tool Call Arguments 字典**：跨 7 个主流 Agent 框架的实测表明，其中 3 个框架会在严格 Schema（`additionalProperties: false`）下直接抛出 `ValidationError` 或静默剥离字段（[Issue 309](https://github.com/open-telemetry/semantic-conventions-genai/issues/309)）。
 
 ## 2. 部署前结构回归探针矩阵与混沌故障注入
 
-[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 把编排层风险压成七类部署前故障探针；结合 2026 年协议级混沌实验，必须额外单列第 8 类**部分成功与 HTTP 200 静默截断探针**。它们按系统实际具备的能力触发，并把通过条件落到轨迹、状态或副作用证据，而不是只看最终回复。
+[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 把编排层风险压成七类部署前故障探针；结合 2026 年协议级混沌实验，必须额外单列第 8 类**部分成功与 HTTP 200 静默截断探针**。它们按系统实际具备的能力触发，并把通过条件落到轨迹、状态或副作用证据，而不是只看最终回复。
 
 | 故障探针 | 触发条件 | 最小通过证据 | 跳过条件 |
 | --- | --- | --- | --- |
@@ -149,11 +149,11 @@ review_by: 2027-04-03
 
 ### 证据与晋升边界
 
-[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 本身是实践者清单，没有提供可运行测试代码或生产故障率分布；2026 年各混沌基准的失效率数值受限于各自的注入强度与任务集。`[推论]` 在 AI Agent 中，本矩阵只作为 [agent-development-lifecycle](/concepts/agent-development-lifecycle) 的 Test → Deploy 知识检查入口：只有某一探针捕获真实本地失败或目标系统确有对应外部写入/MCP 依赖时，才通过 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 沉淀“原失败案例 + 一个相邻反例”的确定性 fixture、evaluator 或 smoke；不得因外部文章或基准默认开启全量载荷采集、创建独立重型评测平台或直接修改 active runtime。当排障对象延伸至线上生产事故响应时，GB 级多模态遥测算子下推（`Q_push`）、枢轴止血与持续负载浸泡回读（`G_soak`）分别由 [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response) 与 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response) 主维护。
+[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 本身是实践者清单，没有提供可运行测试代码或生产故障率分布；2026 年各混沌基准的失效率数值受限于各自的注入强度与任务集。`[推论]` 在 AI Agent 中，本矩阵只作为 [agent-development-lifecycle](/concepts/agent-development-lifecycle) 的 Test → Deploy 知识检查入口：只有某一探针捕获真实本地失败或目标系统确有对应外部写入/MCP 依赖时，才通过 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 沉淀“原失败案例 + 一个相邻反例”的确定性 fixture、evaluator 或 smoke；不得因外部文章或基准默认开启全量载荷采集、创建独立重型评测平台或直接修改 active runtime。当排障对象延伸至线上生产事故响应时，GB 级多模态遥测算子下推（`Q_push`）、枢轴止血与持续负载浸泡回读（`G_soak`）分别由 [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response) 与 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response) 主维护。
 
 ## 3. RAG 决策敏感性不等于质量增益
 
-[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md) 报告了一个历史宣礼塔中的对比：引入结构记忆后，融合全局风险从 `0.816`（High）变为 `0.491`（Medium），部分区域的视觉得分归零。研究使用四通道、前 1–12 组操作性健康参考记录与后 13–20 组评估记录，没有评估期独立同步的损伤真实值。因此，这些数值证明的是所报告运行中决策输出发生变化，不能据此判定减少了误报、提高了准确率，或确认归零区域安全。
+[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md) 报告了一个历史宣礼塔中的对比：引入结构记忆后，融合全局风险从 `0.816`（High）变为 `0.491`（Medium），部分区域的视觉得分归零。研究使用四通道、前 1–12 组操作性健康参考记录与后 13–20 组评估记录，没有评估期独立同步的损伤真实值。因此，这些数值证明的是所报告运行中决策输出发生变化，不能据此判定减少了误报、提高了准确率，或确认归零区域安全。
 
 作者指出，检索提供的建筑纹理、装饰和修缮语境可能抑制含混视觉线索，也可能压制微弱的真实异常；前期“健康参考”不等于独立认证无损伤，“全局异常优先”门控也可能延迟识别早期局部劣化。风险、异常、模型自报置信度、真实损伤和工程安全状态必须分开。原文融合权重描述存在未解冲突，训练未固定随机种子，本文未独立复现；不能用该对比确认某一融合实现或三智能体相对单智能体的收益。
 

@@ -47,7 +47,7 @@ verified_at: 2026-11-02
 
 按工作负载选择能满足要求的最简单编排。先测单 Agent 或顺序流水线的质量、成本、延迟和失败恢复。需要缩短关键路径、按难度路由或纠正高代价错误时，再比较并行、分层与复核循环的实际收益和协调成本。
 
-四种模式沿用 [alphasignal-agent-orchestration-patterns-2026-05-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/alphasignal-agent-orchestration-patterns-2026-05-05.md) 的分类。文件抽取数据直接对照 [Kulkarni 与 Kulkarni 的基准原文](https://arxiv.org/html/2603.22651v1)。任务分派、复核和上下文管理分别见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)、[agent-self-validation-loops](/concepts/agent-self-validation-loops) 和 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)。
+四种模式沿用 [alphasignal-agent-orchestration-patterns-2026-05-05](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/alphasignal-agent-orchestration-patterns-2026-05-05.md) 的分类。文件抽取数据直接对照 [Kulkarni 与 Kulkarni 的基准原文](https://arxiv.org/html/2603.22651v1)。任务分派、复核和上下文管理分别见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)、[agent-self-validation-loops](/concepts/agent-self-validation-loops) 和 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)。
 
 章节路由：`Core pattern` · `Language-native durable execution before platform orchestration` · `已验收产物的条件复用与局部重跑` · `Four production orchestration patterns` · `SEC 文件抽取基准的成本、延迟和准确性` · `Conversation programming is one orchestration abstraction` · `AI Agent mapping` · `Operating rules for future AI Agent workflows` · `What this adds to the existing wiki` · `Limits` · `Relations`
 
@@ -57,7 +57,7 @@ verified_at: 2026-11-02
 
 ### Additive value must beat coordination cost
 
-[nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md) 所对应的 [Nature Machine Intelligence 正式版](https://www.nature.com/articles/s42256-026-01268-y)（Yubin Kim 等，2026，预印本 [arXiv:2512.08296](https://arxiv.org/abs/2512.08296)，匹配提示词、工具与算力预算横评 3 个模型家族、5 种架构与 6 个基准共 260 种配置）以单 Agent 为基线比较多 Agent 拓扑。解读时区分基准观测、统计检验与拟合出的选型规则：
+[nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md) 所对应的 [Nature Machine Intelligence 正式版](https://www.nature.com/articles/s42256-026-01268-y)（Yubin Kim 等，2026，预印本 [arXiv:2512.08296](https://arxiv.org/abs/2512.08296)，匹配提示词、工具与算力预算横评 3 个模型家族、5 种架构与 6 个基准共 260 种配置）以单 Agent 为基线比较多 Agent 拓扑。解读时区分基准观测、统计检验与拟合出的选型规则：
 - **任务与拓扑的基准对照**：Finance Agent 上集中式多 Agent 得分 `0.631`，相对单 Agent 的 `0.349` 提升 `80.8%`；PlanCraft 上独立式多 Agent 得分 `0.170`，相对单 Agent 的 `0.568` 下降 `70.0%`。这是两组不同任务和拓扑的结果，不是多 Agent 的通用增益范围。
 - **轨迹级错误放大**：论文的轨迹分析以单 Agent 为基线，独立式多 Agent 的错误放大倍数为 `17.2×`，集中式为 `4.4×`。这是该实验的拓扑对比，不是对任意中心化校验器的效果预测。
 - **选型经验规则与协调成本趋势**：约 `45%` 的单 Agent 基线得分来自另行拟合的“基线 × 团队规模”选型规则，不是通用阈值。主回归中的基线与团队规模交互项，以及工具数量相关效应，均未通过按数据集聚类的显著性检验；工具密集任务较高的协调开销只作为观察到的趋势。预印本 v3（[arXiv:2512.08296](https://arxiv.org/abs/2512.08296)，2026-04-08 修订）另拟合了随代理数 $n$ 超线性增长的协调轮次 $T = 2.72(n + 0.5)^{1.724}$（$R^2 = 0.974$；注意这不是摘要中跨 6 个基准的总体拟合 $R^2 = 0.373$），作者据此解释固定计算预算下超过 `3–4` 个代理后每代理推理容量过薄；在 SWE-bench Verified 的 `20` 题子集上，单 Agent 均值 `0.522`，各多 Agent 架构均略低（Hybrid `-2.1%` 至 Independent `-14.9%`）；在 BrowseComp-Plus 的 `13` 种集中式配置中，强弱混配相对强模型同构团队平均低 `12.6 pp`（Anthropic 模型是例外）。以上 v3 附加分析样本小，只作方向性证据。
@@ -78,7 +78,7 @@ verified_at: 2026-11-02
 
 ## Language-native durable execution before platform orchestration
 
-[vercel-best-workflow-engine-programming-language-2026-08-27](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/vercel-best-workflow-engine-programming-language-2026-08-27.md) adds a narrower carrier-selection principle: once durable execution is genuinely required, first test whether ordinary language control flow plus a library can preserve the existing program shape. Native conditions, loops, exceptions, functions and async calls are easier to keep beside business logic than a second platform-specific DAG when both satisfy the same recovery model.
+[vercel-best-workflow-engine-programming-language-2026-08-27](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/vercel-best-workflow-engine-programming-language-2026-08-27.md) adds a narrower carrier-selection principle: once durable execution is genuinely required, first test whether ordinary language control flow plus a library can preserve the existing program shape. Native conditions, loops, exceptions, functions and async calls are easier to keep beside business logic than a second platform-specific DAG when both satisfy the same recovery model.
 
 The article's strongest reusable evidence is not the claim that one product is the “best” engine. It is the boundary exposed by long-running workflow evolution: replay/checkpoint support is incomplete unless an in-flight run can still reach compatible code. Vercel addresses this by pinning each run to its original immutable deployment; its official Postgres backend did not yet provide equivalent version routing at publication time. A unified Hook/Webhook API may improve developer experience, but it does not prove idempotency, compensation, schema migration or exactly-once external effects.
 
@@ -124,7 +124,7 @@ Limits: this is a Vercel vendor article, deployment pinning depends on infrastru
 
 ## Conversation programming is one orchestration abstraction
 
-[arxiv-2308-08155-autogen](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/papers/arxiv-2308-08155-autogen.md) 将模型、人、工具和代码执行器抽象成可对话的参与者，用消息模式表达角色分工与动态协作。论文案例使用不同评价方法，不能据此确定最优拓扑。架构原典见 [agent-architecture-primary-paper-map](/queries/agent-architecture-primary-paper-map)。
+[arxiv-2308-08155-autogen](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/papers/arxiv-2308-08155-autogen.md) 将模型、人、工具和代码执行器抽象成可对话的参与者，用消息模式表达角色分工与动态协作。论文案例使用不同评价方法，不能据此确定最优拓扑。架构原典见 [agent-architecture-primary-paper-map](/queries/agent-architecture-primary-paper-map)。
 
 [Microsoft Build 2026 公告](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/)记录了 Microsoft Agent Framework（MAF）于 2026-04-02 发布 1.0 GA，整合 AutoGen 与 Semantic Kernel。[AutoGen 官方仓库](https://github.com/microsoft/autogen)于 2026-11-20 归档，README 建议新项目从 MAF 开始。选型时可借鉴消息协作的抽象，独立核对候选运行时的维护状态和恢复能力。
 

@@ -31,7 +31,7 @@ review_by: 2027-02-10
 # Claude Code Practical Workflow Tips
 
 ## Summary
-临时追问尽量保留主任务上下文，验证结果要提供可观察的反馈，自动化前先明确执行位置、生命周期和授权范围。这些方法来自 [XDA 2026-04-13 的工作流报道](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/xda-claude-code-practical-tips-2026-04-13.md)。
+临时追问尽量保留主任务上下文，验证结果要提供可观察的反馈，自动化前先明确执行位置、生命周期和授权范围。这些方法来自 [XDA 2026-04-13 的工作流报道](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/xda-claude-code-practical-tips-2026-04-13.md)。
 
 **先判断任务能否随会话停止。** 临时轮询与无人值守任务的恢复行为不同。多目录操作还要分别核对访问范围、实际加载的指令和写入授权。
 
@@ -75,7 +75,7 @@ review_by: 2027-02-10
 只要求审查时，不要启动自动修复。推送代码、回复审查者或提交表单前，另行确认授权。
 
 ### 3. Self-validation needs explicit baselines or feedback tools
-Towards Data Science 的自我验证案例 [towardsdatascience-claude-code-self-validation-2026-05-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-claude-code-self-validation-2026-05-05.md) 把“让 Claude 自己看结果”进一步形式化：给 Claude 一个可验证目标，例如旧实现输出、测试命令、设计截图或浏览器反馈面，然后要求它实现、运行、比较、修正，直到通过或报告无法消除的差异。
+Towards Data Science 的自我验证案例 [towardsdatascience-claude-code-self-validation-2026-05-05](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-claude-code-self-validation-2026-05-05.md) 把“让 Claude 自己看结果”进一步形式化：给 Claude 一个可验证目标，例如旧实现输出、测试命令、设计截图或浏览器反馈面，然后要求它实现、运行、比较、修正，直到通过或报告无法消除的差异。
 
 关键补充：
 - 后端/数据处理任务：用旧流程输出或 golden fixture 作为等价性基准
@@ -134,7 +134,7 @@ Towards Data Science 的自我验证案例 [towardsdatascience-claude-code-self-
 换设备前确认进程在哪台机器运行、文件在哪、原机器断开后任务是否还能继续。远程控制不代表任务已迁到云端。
 
 ### 7. Token saving is context-budget management
-Analytics Vidhya 的 Claude Code token-saving 清单 [analyticsvidhya-claude-code-token-saving-2026-05-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md) 把另一个维度补齐：Claude Code 的成本和稳定性不只取决于工作流是否能验证，还取决于上下文预算是否被治理。
+Analytics Vidhya 的 Claude Code token-saving 清单 [analyticsvidhya-claude-code-token-saving-2026-05-08](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md) 把另一个维度补齐：Claude Code 的成本和稳定性不只取决于工作流是否能验证，还取决于上下文预算是否被治理。
 
 关键规则：
 - 切换任务时清理旧上下文

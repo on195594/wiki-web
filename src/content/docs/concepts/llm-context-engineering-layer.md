@@ -41,7 +41,7 @@ verified_at: 2026-11-02
 章节路由：`Core distinction` · `Why plain RAG breaks down` · `Proposed architecture` · `Practical implications` · `When this matters` · `Agentic RAG trust boundary` · `语义漂移与未知候选处理` · `Why it matters for AI Agent` · `Takeaway` · `Relationship to LLM engineering map` · `Relations`
 
 ## Core distinction
-沿用 [tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md) 的职责划分，检索器找候选，装配过程决定保留哪些片段、如何排序和分配预算，提示词说明任务与输出要求。这些工作可以在同一条 RAG 流程内完成。
+沿用 [tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md) 的职责划分，检索器找候选，装配过程决定保留哪些片段、如何排序和分配预算，提示词说明任务与输出要求。这些工作可以在同一条 RAG 流程内完成。
 
 ## Why plain RAG breaks down
 同一批候选可能重复、缺上下文或混有旧版本。即使检索命中，截断可能删掉限定条件，历史对话也可能把有效证据挤出窗口。
@@ -90,7 +90,7 @@ verified_at: 2026-11-02
 
 ## Agentic RAG trust boundary
 
-Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、组合检索方式、重排、拒绝候选并循环搜索。[thenewstack-building-trust-agentic-rag-2026-09-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/thenewstack-building-trust-agentic-rag-2026-09-05.md) 据此主张：可信度需要覆盖这些中间决策，而不能只看最终答案和 Top-k 切片。
+Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、组合检索方式、重排、拒绝候选并循环搜索。[thenewstack-building-trust-agentic-rag-2026-09-05](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/thenewstack-building-trust-agentic-rag-2026-09-05.md) 据此主张：可信度需要覆盖这些中间决策，而不能只看最终答案和 Top-k 切片。
 
 可复用的设计原则（以下为基于来源的 **[推论]**）：
 - **保留可重放的检索证据链**：记录原始请求、查询改写、实际过滤条件、检索方式、候选来源、排名数据、时间戳、接受或拒绝原因、工具分支和未核实项。工程师仅凭请求与 trace 应能回答“为什么选它、当时为何有效、替代项为何被拒绝”。
@@ -108,7 +108,7 @@ Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、�
 
 ## 语义漂移与未知候选处理
 
-Valdez 等在 npj Digital Public Health 的[概念性观点文章](https://doi.org/10.1038/s44482-026-00048-0)中讨论另一类检索边界：词义可能随时间、社群和语境变化，甚至被刻意改写以逃避检测；已有词表和领域知识不一定覆盖当前表达。其贡献不是验证一种新的上下文压缩方法，而是提出以动态领域知识辅助消歧的研究路线。原文证据见 [nature-ontology-grounded-rag-semantic-drift-2026-10-16](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-ontology-grounded-rag-semantic-drift-2026-10-16.md)。
+Valdez 等在 npj Digital Public Health 的[概念性观点文章](https://doi.org/10.1038/s44482-026-00048-0)中讨论另一类检索边界：词义可能随时间、社群和语境变化，甚至被刻意改写以逃避检测；已有词表和领域知识不一定覆盖当前表达。其贡献不是验证一种新的上下文压缩方法，而是提出以动态领域知识辅助消歧的研究路线。原文证据见 [nature-ontology-grounded-rag-semantic-drift-2026-10-16](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/nature-ontology-grounded-rag-semantic-drift-2026-10-16.md)。
 
 作者提出将静态领域目录转为概念与关系的本体，以知识图谱组织三元组，在推理时检索（ontology-grounded RAG，oRAG），并采用三阶段流程：
 

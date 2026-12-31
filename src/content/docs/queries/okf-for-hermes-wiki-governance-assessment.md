@@ -101,7 +101,7 @@ volatility: low
 
 ## 企业规模化实现证据：Google Cloud Knowledge Catalog
 
-[Google Cloud 2026-08-26 文章](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 中的 `okf` Aspect 明确按 **OKF v0.2** 设计。以下内容限于该示例和当时的服务说明。例如，示例也把导航和日志发布为 Catalog Entry，这不改变 v0.3 对保留文件的判定。实际接入须另查目标版本的接口、限制和权限。
+[Google Cloud 2026-08-26 文章](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 中的 `okf` Aspect 明确按 **OKF v0.2** 设计。以下内容限于该示例和当时的服务说明。例如，示例也把导航和日志发布为 Catalog Entry，这不改变 v0.3 对保留文件的判定。实际接入须另查目标版本的接口、限制和权限。
 
 ### 来源中的实现事实
 
@@ -144,7 +144,7 @@ volatility: low
 
 ## Pilot scope and current rollout status
 
-知识对象增强最早在 [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture)、[wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)、[hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)、[hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards) 和 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 试点。当前清单与页数见[主题目录](/topics)，机器检索以[本地 catalog](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/_meta/catalog.json) 为入口。历史复核中的篇数只对应当时的快照。
+知识对象增强最早在 [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture)、[wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)、[hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)、[hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards) 和 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 试点。当前清单与页数见[主题目录](/topics)，机器检索以[本地 catalog](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/_meta/catalog.json) 为入口。历史复核中的篇数只对应当时的快照。
 
 后续维护继续遵循按需最小补丁原则：新建或触达页面时保持 YAML 1.2 兼容写法、简洁路由 `description` 与正式页关系边界，不为追求原生 OKF 字段外观而启动破坏性格式迁移。每次修改后同步 catalog、运行门禁并更新 [log.md](https://github.com/on195594/wiki/blob/main/log.md)；结构元数据齐备不代表页面事实已获全面核验。
 

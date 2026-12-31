@@ -33,7 +33,7 @@ verified_at: 2026-11-02
 
 先确定评测结论要覆盖哪些人、任务和运行条件。固定题集反复运行可以估计采样波动。要把结果推广到新题，还得估计题间差异。同题比较两个模型时先求配对差值，多题共用一份材料时再按材料分簇。报告时分列主体数、独立任务簇数、题数和每题运行次数。
 
-这页基于 [towardsdatascience-statistical-power-more-problems-2026-08-04](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-statistical-power-more-problems-2026-08-04.md) 补充 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 的实验设计与统计功效层，也与 [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification) 关于“任务数量不等于评测多样性”的边界相连。
+这页基于 [towardsdatascience-statistical-power-more-problems-2026-08-04](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-statistical-power-more-problems-2026-08-04.md) 补充 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 的实验设计与统计功效层，也与 [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification) 关于“任务数量不等于评测多样性”的边界相连。
 
 ## 核心问题：更多数据点是否真的增加证据
 
@@ -62,7 +62,7 @@ $N_{\mathrm{eff}}$ 表示在这个均值的方差上等效的独立观测数。$
 
 在被试间设计中，不同主体只进入一个条件。增加每人的任务数可以更准确地估计该主体能力和任务难度，却不能排除两个条件恰好招募到不同能力主体的可能性。
 
-因此，当主体数量较少且主体差异较大时，单纯增加任务通常只能有限改善条件效应的识别。[towardsdatascience-statistical-power-more-problems-2026-08-04](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-statistical-power-more-problems-2026-08-04.md) 的模拟结果只适用于对应参数。
+因此，当主体数量较少且主体差异较大时，单纯增加任务通常只能有限改善条件效应的识别。[towardsdatascience-statistical-power-more-problems-2026-08-04](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-statistical-power-more-problems-2026-08-04.md) 的模拟结果只适用于对应参数。
 
 ## 被试内设计：重复任务何时能增加功效
 
@@ -117,7 +117,7 @@ $$\min F'=\frac{F_1F_2}{F_1+F_2}.$$
 
 原文提供 PIPS（Project Impossible Power Simulation）作为直觉工具和功效分析起点。它允许调整主体数、任务数、效应量、信度及主体/任务与条件的交互变异。
 
-[towardsdatascience-statistical-power-more-problems-2026-08-04](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-statistical-power-more-problems-2026-08-04.md) 描述的浏览器实现使用 Clark 的近似。适合探索假设参数如何改变功效，本页没有独立验证它对真实 Agent 任务的预测能力。
+[towardsdatascience-statistical-power-more-problems-2026-08-04](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-statistical-power-more-problems-2026-08-04.md) 描述的浏览器实现使用 Clark 的近似。适合探索假设参数如何改变功效，本页没有独立验证它对真实 Agent 任务的预测能力。
 
 ## Evidence boundary
 

@@ -73,7 +73,7 @@ verified_at: 2026-11-02
 
 ### 4. 通用工具不是安全边界
 
-给 Agent 宽泛文件读写或通用代码执行能力，不等于让它可靠。[venturebeat-frontier-ai-document-fidelity-risk-2026-05-13](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/venturebeat-frontier-ai-document-fidelity-risk-2026-05-13.md) 中作者将跨领域程序化处理困难与整文件重写作为解释；**[推论]** 整文件重写可能扩大损坏面，但不能把这一解释写成论文已经隔离验证的退化因果机制。
+给 Agent 宽泛文件读写或通用代码执行能力，不等于让它可靠。[venturebeat-frontier-ai-document-fidelity-risk-2026-05-13](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/venturebeat-frontier-ai-document-fidelity-risk-2026-05-13.md) 中作者将跨领域程序化处理困难与整文件重写作为解释；**[推论]** 整文件重写可能扩大损坏面，但不能把这一解释写成论文已经隔离验证的退化因果机制。
 
 ### 5. 形式化模型：双向往返定律（Round-Trip Lenses）与复合跳跃退化
 
@@ -97,7 +97,7 @@ verified_at: 2026-11-02
 
 ### Wiki
 
-本页属于概念层：记录一种跨任务可复用的 Agent 风险模型。原文和抽取结果保存在 [venturebeat-frontier-ai-document-fidelity-risk-2026-05-13](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/venturebeat-frontier-ai-document-fidelity-risk-2026-05-13.md)。
+本页属于概念层：记录一种跨任务可复用的 Agent 风险模型。原文和抽取结果保存在 [venturebeat-frontier-ai-document-fidelity-risk-2026-05-13](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/venturebeat-frontier-ai-document-fidelity-risk-2026-05-13.md)。
 
 ### Skills
 

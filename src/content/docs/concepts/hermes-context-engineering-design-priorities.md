@@ -35,7 +35,7 @@ verified_at: 2026-11-02
 # AI Agent Context Engineering Design Priorities
 
 ## Summary
-基于 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)（及 [tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md)）的结论，AI Agent 若要提升长对话、复杂任务与多步工作流的稳定性，重点不该只放在“再接更多检索源”，而应优先建设一层可度量的 context engineering：明确决定哪些信息进入上下文、如何按边际效用排序、在不破坏前缀缓存与关键约束的前提下如何压缩，以及何时将长期知识写回外部载体。执行面总纲见 [agent-context-engineering](/concepts/agent-context-engineering)，单屏装配清单见 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)。
+基于 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)（及 [tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md)）的结论，AI Agent 若要提升长对话、复杂任务与多步工作流的稳定性，重点不该只放在“再接更多检索源”，而应优先建设一层可度量的 context engineering：明确决定哪些信息进入上下文、如何按边际效用排序、在不破坏前缀缓存与关键约束的前提下如何压缩，以及何时将长期知识写回外部载体。执行面总纲见 [agent-context-engineering](/concepts/agent-context-engineering)，单屏装配清单见 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)。
 
 ## Diagnose before adding controls
 

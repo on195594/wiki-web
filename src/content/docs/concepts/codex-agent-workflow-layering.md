@@ -31,7 +31,7 @@ review_by: 2027-02-10
 # Codex Agent Workflow Layering
 
 ## Summary
-单次目标和验收条件写进 prompt，长期规则留在 `AGENTS.md`，重复方法沉淀为 skill，需要外部上下文时再接入 MCP，流程稳定后再考虑自动化。依据是 [Codex 最佳实践摘录](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/openai-codex-best-practices-2026-04-17.md)，2026-04-17 是采集日期，原文发布日期未记录。
+单次目标和验收条件写进 prompt，长期规则留在 `AGENTS.md`，重复方法沉淀为 skill，需要外部上下文时再接入 MCP，流程稳定后再考虑自动化。依据是 [Codex 最佳实践摘录](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/openai-codex-best-practices-2026-04-17.md)，2026-04-17 是采集日期，原文发布日期未记录。
 
 **排查配置时分三步。** 先看第 3 节的[指令发现范围](https://learn.chatgpt.com/docs/agent-configuration/agents-md)，再看第 4 节的[配置与项目信任](https://learn.chatgpt.com/docs/config-file/config-basic)，最后看第 7 节的[技能发现与启用](https://learn.chatgpt.com/docs/build-skills)。下文保留文档快照，不能直接推定目标版本的默认值和实际加载结果。
 
@@ -179,7 +179,7 @@ automation 不负责设计方法，只负责按时间和环境调度已经成熟
 
 ## Spec layer before generation layer
 
-The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）补充了一个 AI coding 分层原则：当 AI 让代码生成变得便宜时，真正应该长期维护的可能不是生成出的实现代码，而是表达业务意图、约束和验收边界的 spec。实现代码更接近派生产物；spec、测试、接口契约和审查记录才是跨 agent、跨会话保留上下文的事实源。
+The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）补充了一个 AI coding 分层原则：当 AI 让代码生成变得便宜时，真正应该长期维护的可能不是生成出的实现代码，而是表达业务意图、约束和验收边界的 spec。实现代码更接近派生产物；spec、测试、接口契约和审查记录才是跨 agent、跨会话保留上下文的事实源。
 
 AI Agent 对这篇文章的采纳边界：
 - 对中等以上 AI 编程任务，先按项目现有方法将需求收敛为可验证 contract，再派生 plan、tests、subagent/coding-agent 任务和 code review。

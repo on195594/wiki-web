@@ -47,7 +47,7 @@ verified_at: 2026-11-02
 ## Summary
 先定义用户要完成的任务和可回读的结果，再分检索、生成、行为和运营四层定位失败。上线前用已知案例验证能否检出错误，上线后按真实流量抽查漏判。比较版本时，先核对计数单位、裁判和任务分布是否可比。
 
-四层划分沿用 [towardsdatascience-production-ai-agent-evaluation-harness-2026-05-13](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-production-ai-agent-evaluation-harness-2026-05-13.md) 的实践框架。工具调用排障见 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)，重复故障如何转成回归用例见 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation)。
+四层划分沿用 [towardsdatascience-production-ai-agent-evaluation-harness-2026-05-13](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-production-ai-agent-evaluation-harness-2026-05-13.md) 的实践框架。工具调用排障见 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)，重复故障如何转成回归用例见 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation)。
 
 章节路由：`Core principle` · `Evaluation layers` · `部署前结构回归与 RAG 决策敏感性边界（子页导航）` · `Phased implementation` · `Production baselines and source thresholds` · `Rubric calibration` · `[推论] 参数化评估与门禁裁决矩阵（N_eff / J_judge / Δ_NI / C_amort）` · `What to preserve, what not to preserve` · `AI Agent mapping` · `Relations`
 
@@ -57,7 +57,7 @@ verified_at: 2026-11-02
 
 ### Prompt plateau as a failure-layer signal
 
-[medium-kritnandan-prompt-engineering-ai-product-2026-08-09](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/medium-kritnandan-prompt-engineering-ai-product-2026-08-09.md) 描述的抽取任务在多轮改写提示后得分变化很小。**[推论]** 此时可固定输入按失败样本逐项查证。字段缺失先查原文是否可见，产品编号虚构可查真实目录，工具参数错误可查 Schema。合法字符串仍可能编造，结构通过只覆盖结构约束。该案例无法确定通用的停止线或重试次数。
+[medium-kritnandan-prompt-engineering-ai-product-2026-08-09](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/medium-kritnandan-prompt-engineering-ai-product-2026-08-09.md) 描述的抽取任务在多轮改写提示后得分变化很小。**[推论]** 此时可固定输入按失败样本逐项查证。字段缺失先查原文是否可见，产品编号虚构可查真实目录，工具参数错误可查 Schema。合法字符串仍可能编造，结构通过只覆盖结构约束。该案例无法确定通用的停止线或重试次数。
 
 ## Evaluation layers
 
@@ -94,7 +94,7 @@ verified_at: 2026-11-02
 - Coordination Cost: 额外消息、Token、调用、延迟和合并成本是否超过收益。
 - Error Correlation: 多个 Agent 是否重复同一种错误，导致“多数意见”被误当成独立证据。
 
-**[推论]** 同一任务集合上先测单智能体，再比较协作版本的任务结果、共同错误和额外开销。[nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md) 的基准结果不足以给其他工作流设定固定路由阈值。
+**[推论]** 同一任务集合上先测单智能体，再比较协作版本的任务结果、共同错误和额外开销。[nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md) 的基准结果不足以给其他工作流设定固定路由阈值。
 
 #### Tool selection evaluation must separate stages
 
@@ -102,7 +102,7 @@ verified_at: 2026-11-02
 
 #### Tool-call debugging evidence chain（子页导航）
 
-[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md) 将单次工具调用拆为 `model_request`、`schema_validation`、`tool_execution`、`result_compaction`、`error_path` 和 `final_answer` 六个可独立归因的证据阶段，衔接 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 与 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation)；完整阶段说明、边界案例与排障回放约定已拆入子概念页 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)。
+[towardsdatascience-tool-calling-agent-debugging-2026-08-06](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-tool-calling-agent-debugging-2026-08-06.md) 将单次工具调用拆为 `model_request`、`schema_validation`、`tool_execution`、`result_compaction`、`error_path` 和 `final_answer` 六个可独立归因的证据阶段，衔接 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 与 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation)；完整阶段说明、边界案例与排障回放约定已拆入子概念页 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)。
 
 #### Broad scoring, conditional diagnosis
 
@@ -128,8 +128,8 @@ Sam Crowder 在 LangChain 的 [The Agent Lake](https://www.langchain.com/blog/th
 
 围绕部署前八类结构回归探针、工具调用六步调试证据链，以及检索上下文引发决策数值变化与质量增益的区分清单，已独立维护于子概念页 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)，核心约束包括：
 
-1. **部署前八类结构回归探针**（[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 及 2026 协议级混沌实证扩展）：按系统能力条件触发上下文丢失与检索退化、工具执行幂等性、指令覆盖与注入、结构化输出依从性、部分成功与 HTTP 200 静默截断、非终止与有界编排、RAG 与参数记忆冲突、状态恢复与一致性八类探针；作为 [agent-development-lifecycle](/concepts/agent-development-lifecycle) 的 Test → Deploy 检查入口，仅在捕获真实本地失败时通过 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 固化“原失败案例 + 相邻反例”。
-2. **RAG 决策敏感性不等于质量增益**（[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md)）：检索上下文导致的风险或得分变化在缺乏独立真实值时只代表输出差异与上下文敏感性，不能冒充准确率提升或安全确认；职责分离与上下文信任边界分别衔接 [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary) 与 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)。
+1. **部署前八类结构回归探针**（[machinelearningmastery-agent-regression-tests-2026-08-17](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-agent-regression-tests-2026-08-17.md) 及 2026 协议级混沌实证扩展）：按系统能力条件触发上下文丢失与检索退化、工具执行幂等性、指令覆盖与注入、结构化输出依从性、部分成功与 HTTP 200 静默截断、非终止与有界编排、RAG 与参数记忆冲突、状态恢复与一致性八类探针；作为 [agent-development-lifecycle](/concepts/agent-development-lifecycle) 的 Test → Deploy 检查入口，仅在捕获真实本地失败时通过 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 固化“原失败案例 + 相邻反例”。
+2. **RAG 决策敏感性不等于质量增益**（[nature-rag-multi-agent-structural-health-monitoring-2026-10-15](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/nature-rag-multi-agent-structural-health-monitoring-2026-10-15.md)）：检索上下文导致的风险或得分变化在缺乏独立真实值时只代表输出差异与上下文敏感性，不能冒充准确率提升或安全确认；职责分离与上下文信任边界分别衔接 [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary) 与 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)。
 
 ## Phased implementation
 
@@ -188,7 +188,7 @@ Sam Crowder 在 LangChain 的 [The Agent Lake](https://www.langchain.com/blog/th
 - [llm-engineering-knowledge-map](/concepts/llm-engineering-knowledge-map) 将评测定位为 LLM 工程栈的最终控制层；本页保留面向检索、生成、工具行为、成本与延迟的生产级检查清单。
 - [agent-research-evidence-gate](/concepts/agent-research-evidence-gate) 将该评测框架应用于研究型工作流：由 Judge 门禁在生成最终报告前先行裁决来源充分性与缺失信息。
 - [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification) 收窄有状态计算机操作工作流的行为层：联合评估环境行为、任务深度与权威状态结果，并将模型、环境、任务和验证器失败解耦。
-- [agent-harness-search-regularization](/concepts/agent-harness-search-regularization)（来源见 [rrsi-harness-search-regularization-2026-09](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/rrsi-harness-search-regularization-2026-09.md)）— RRSI 补充自我演化期间的候选准入视角：在冻结的评测条件下，同时观察未见任务迁移、基线方差和 token 成本；其来源特定门槛不成为本页的生产默认阈值。
+- [agent-harness-search-regularization](/concepts/agent-harness-search-regularization)（来源见 [rrsi-harness-search-regularization-2026-09](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/rrsi-harness-search-regularization-2026-09.md)）— RRSI 补充自我演化期间的候选准入视角：在冻结的评测条件下，同时观察未见任务迁移、基线方差和 token 成本；其来源特定门槛不成为本页的生产默认阈值。
 
 ## Relations
 

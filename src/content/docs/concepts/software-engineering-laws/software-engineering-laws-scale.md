@@ -47,7 +47,7 @@ aliases:
   当 $s_A>0$ 时，$N$ 趋于无穷的加速比极限为 $1/s_A$。例如 $s_A=0.10$ 时，用 10 个处理器可达约 $5.26$ 倍，极限为 $10$ 倍。若 $s_A=0$，模型给出 $S=N$。
 - **适用与评审问题**：[综合] 哪些步骤必须串行？共享数据库能并发处理请求，还是必须逐个执行？[推论] 评估 [多智能体协作](/concepts/llm-engineering-knowledge-map) 时，先测单个执行者完成固定任务的耗时，单列增员后才出现的分工、同步与合并成本。
 - **误用与限制**：新增开销、负载不均或资源竞争会改变实测加速比。仅凭共享服务、人员或智能体的数量，无法确定串行占比。
-- **来源**：[amdahls-law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/amdahls-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/amdahls-law/) · [Amdahl（1967，2007 年重印，见编者按）](https://www3.cs.stonybrook.edu/~rezaul/Spring-2012/CSE613/reading/Amdahl-1967.pdf) · [Gustafson（1988，pp. 532–533）](https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf)
+- **来源**：[amdahls-law](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/laws-of-software-engineering/amdahls-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/amdahls-law/) · [Amdahl（1967，2007 年重印，见编者按）](https://www3.cs.stonybrook.edu/~rezaul/Spring-2012/CSE613/reading/Amdahl-1967.pdf) · [Gustafson（1988，pp. 532–533）](https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf)
 
 ### Gustafson's Law
 
@@ -58,7 +58,7 @@ aliases:
   例如扩展任务在 10 个处理器上耗时 10 分钟，其中串行 1 分钟。按模型，单处理器完成它需要 $1+10\times9=91$ 分钟，加速比为 $9.1$ 倍。这里的 $s_G=0.10$ 对应同一任务的 $s_A=1/91$。
 - **适用与评审问题**：[综合] 增加资源后，哪些工作可以继续拆分？同一时间内能处理多少数据或达到多高分辨率？新增的通信、同步与 I/O 是否会挤占有效计算时间？
 - **误用与限制**：近线性扩展依赖并行工作能随资源增加、串行耗时大致稳定。[推论] 还要区分计算量和问题尺寸。若计算量正比于 $n^3$，同样时间能完成两倍计算量，也只能把尺寸 $n$ 增至原来的 $\sqrt[3]{2}$ 倍。
-- **来源**：[gustafsons-law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/gustafsons-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/gustafsons-law/) · [Gustafson（1988，p. 533，图 2b 及正文，公式归功于 E. Barsis 的建议）](https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf)
+- **来源**：[gustafsons-law](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/laws-of-software-engineering/gustafsons-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/gustafsons-law/) · [Gustafson（1988，p. 533，图 2b 及正文，公式归功于 E. Barsis 的建议）](https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf)
 
 ### Metcalfe's Law
 
@@ -67,12 +67,12 @@ aliases:
 - **核心机制**：Metcalfe（2013，p. 28）按每个节点能连接其余 $n-1$ 个节点计数，得到 $n(n-1)$ 条潜在有向连接，以此解释平方近似。[推论] 若按无向配对计，则有 $n(n-1)/2$ 对。从 $n$ 人中离开一人，减少的是涉及该人的 $n-1$ 对，其余用户之间的潜在配对不变。
 - **适用与评审问题**：[综合] 产品价值是否确实来自用户之间的连接与互动？新增用户能否为既有用户创造可用的连接机会？评估增长或流失时，是否区分了用户数、潜在连接数与实际产生的增量价值？
 - **误用与限制**：从潜在连接数推到总价值，还要假设连接的价值可累加且平均贡献大致稳定。实际互动可能稀疏，新增连接的边际价值也可能递减。
-- **来源**：[metcalfes-law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/metcalfes-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/metcalfes-law/) · [Metcalfe（2013），Metcalfe’s Law after 40 Years of Ethernet，pp. 28–29](https://gwern.net/doc/economics/automation/metcalfes-law/2013-metcalfe-2.pdf)
+- **来源**：[metcalfes-law](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/laws-of-software-engineering/metcalfes-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/metcalfes-law/) · [Metcalfe（2013），Metcalfe’s Law after 40 Years of Ethernet，pp. 28–29](https://gwern.net/doc/economics/automation/metcalfes-law/2013-metcalfe-2.pdf)
 
 ## 类别内关系
 
-- [综合] [Amdahl's Law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/amdahls-law.md) 提醒评审者识别不会随资源增长而缩短的瓶颈。[Gustafson's Law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/gustafsons-law.md) 则说明，当问题能够拆分和扩大时，新增资源仍可承担有效工作。
-- [综合] [Metcalfe's Law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/metcalfes-law.md) 讨论连接带来的潜在价值，与并行计算的耗时模型分属不同问题。
+- [综合] [Amdahl's Law](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/laws-of-software-engineering/amdahls-law.md) 提醒评审者识别不会随资源增长而缩短的瓶颈。[Gustafson's Law](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/laws-of-software-engineering/gustafsons-law.md) 则说明，当问题能够拆分和扩大时，新增资源仍可承担有效工作。
+- [综合] [Metcalfe's Law](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/laws-of-software-engineering/metcalfes-law.md) 讨论连接带来的潜在价值，与并行计算的耗时模型分属不同问题。
 
 ## 使用方法
 

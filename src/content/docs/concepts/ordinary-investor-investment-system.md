@@ -43,7 +43,7 @@ review_by: 2027-12-02
 # Ordinary Investor Investment System
 
 ## Summary
-这篇文章（[dtdt666-ordinary-investor-how-to-invest-2026-03-10](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/dtdt666-ordinary-investor-how-to-invest-2026-03-10.md)）的核心观点是：普通人投资最重要的不是预测市场和寻找神股，而是建立一套长期、自洽、可执行的投资系统。
+这篇文章（[dtdt666-ordinary-investor-how-to-invest-2026-03-10](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/dtdt666-ordinary-investor-how-to-invest-2026-03-10.md)）的核心观点是：普通人投资最重要的不是预测市场和寻找神股，而是建立一套长期、自洽、可执行的投资系统。
 这套系统的底层不是技巧，而是对自身条件、资产配置、行为纪律、成本控制和复利逻辑的理解。
 
 章节路由：`Core thesis` · `Start from the investor, not the market` · `Investment is a full system` · `Three cycles: sentiment, earnings, economy` · `Long-term return comes from fundamentals and compounding` · `Asset allocation and rebalancing matter more than most people think` · `Stocks dominate in the very long run` · `What matters most: behavior, allocation, cost` · `Why ordinary investors lose money` · `Practical decision rules` · `Takeaway` · `Relations`

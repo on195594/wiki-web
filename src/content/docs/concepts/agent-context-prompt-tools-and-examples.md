@@ -51,7 +51,7 @@ verified_at: 2026-11-02
 
 ## System prompt: operating brief, not exhaustive script
 
-[Agent 提示词教程](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 将系统提示词作为操作简报。写明目标、权限边界、工具使用原则、停止条件和输出要求。只在特定任务需要的流程可以按需读取。
+[Agent 提示词教程](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 将系统提示词作为操作简报。写明目标、权限边界、工具使用原则、停止条件和输出要求。只在特定任务需要的流程可以按需读取。
 
 ### 并发规则遵从率与多层指令冲突（`C_static` 门禁）
 
@@ -71,7 +71,7 @@ verified_at: 2026-11-02
 
 ### Project mode declaration as high-density context
 
-[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 提出用**短模式声明 + 不可省略硬边界**（如在既有 `AGENTS.md` / `CLAUDE.md` 中标明当前属于 EDA、研究还是生产交付）替代冗长分支规则；模式标签仅表达高密度策略差异，数据权限、生产写入与回滚红线仍须显式写出，单一模式项目无需强加模板。
+[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 提出用**短模式声明 + 不可省略硬边界**（如在既有 `AGENTS.md` / `CLAUDE.md` 中标明当前属于 EDA、研究还是生产交付）替代冗长分支规则；模式标签仅表达高密度策略差异，数据权限、生产写入与回滚红线仍须显式写出，单一模式项目无需强加模板。
 
 ### UI 设计上下文：产品目标与定向改进意图
 
@@ -83,11 +83,11 @@ verified_at: 2026-11-02
 
 ## Tools: narrow action surface with negative boundaries
 
-按 [工具选择教程](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-tool-selection-ai-agents-2026-07-06.md) 的思路，说明工具适用场景、排除条件、成本、失败信号和恢复办法。相似工具容易混淆时先厘清职责。收窄候选集时也要测是否遗漏关键工具。
+按 [工具选择教程](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/machinelearningmastery-tool-selection-ai-agents-2026-07-06.md) 的思路，说明工具适用场景、排除条件、成本、失败信号和恢复办法。相似工具容易混淆时先厘清职责。收窄候选集时也要测是否遗漏关键工具。
 
 ### AX 级联补充：可见不等于可用
 
-[Microsoft Developer，The information cascade](https://developer.microsoft.com/blog/how-ai-coding-agents-actually-use-your-technology/) 用七步说明编码工具如何影响最终交付。宿主装配上下文后，模型理解可用能力、选择并调用工具、处理响应、生成代码，再依据诊断结果迭代。定位问题时，先查描述是否入窗，再查工具选择和调用是否正确，最后检查结果与报错是否支持后续修复。来源记录见 [microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)。
+[Microsoft Developer，The information cascade](https://developer.microsoft.com/blog/how-ai-coding-agents-actually-use-your-technology/) 用七步说明编码工具如何影响最终交付。宿主装配上下文后，模型理解可用能力、选择并调用工具、处理响应、生成代码，再依据诊断结果迭代。定位问题时，先查描述是否入窗，再查工具选择和调用是否正确，最后检查结果与报错是否支持后续修复。来源记录见 [microsoft-developer-ai-coding-agents-use-technology-2026-05-27](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/microsoft-developer-ai-coding-agents-use-technology-2026-05-27.md)。
 
 ### 工具可用性与逐轮候选集分离
 
@@ -95,7 +95,7 @@ verified_at: 2026-11-02
 
 ### Paid Media Agent：按需工具与确定性计算案例
 
-[LangChain 的实践报告，第 3 节](https://www.langchain.com/blog/paid-media-agent) 称平台提供 200 多个工具，其中较小的只读目录仅加载描述与参数就需约 38,000 Token。改用搜索、读取所选工具的 Schema、执行三步后，首轮约 12,000 Token，广告写入另走审批路径。报告流程还将日期对齐、汇总和比较交给 Python，并减少模型调用。整份报告提速不能单独归因于工具发现。案例边界见 [langchain-paid-media-agent-2026-09-13](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-paid-media-agent-2026-09-13.md)。
+[LangChain 的实践报告，第 3 节](https://www.langchain.com/blog/paid-media-agent) 称平台提供 200 多个工具，其中较小的只读目录仅加载描述与参数就需约 38,000 Token。改用搜索、读取所选工具的 Schema、执行三步后，首轮约 12,000 Token，广告写入另走审批路径。报告流程还将日期对齐、汇总和比较交给 Python，并减少模型调用。整份报告提速不能单独归因于工具发现。案例边界见 [langchain-paid-media-agent-2026-09-13](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/langchain-paid-media-agent-2026-09-13.md)。
 
 ## Examples: demonstrate behavior, not only answers
 

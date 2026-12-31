@@ -36,7 +36,7 @@ verified_at: 2026-11-02
 
 这是一个可选的共享 Wiki 路由入口模板。部署者可以让 Claude Code、Codex、Gemini 或其他 AI Agent 客户端在会话启动时读取一次入口，再按任务相关性筛选候选页并执行“先读开头定向 → 按需分段跳读”。页面描述的是接入契约，不表示任何客户端已经配置，也不提供写入或执行授权。
 
-先用 [catalog](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/_meta/catalog.json) 缩小范围，回到原页看来源和局部期限，再按 [Freshness Gate](/concepts/hermes-retrieval-priority-and-answer-path#freshness-gatecanonical-agent-契约) 判断能否复用。只读检索示例见下文。
+先用 [catalog](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/_meta/catalog.json) 缩小范围，回到原页看来源和局部期限，再按 [Freshness Gate](/concepts/hermes-retrieval-priority-and-answer-path#freshness-gatecanonical-agent-契约) 判断能否复用。只读检索示例见下文。
 
 章节路由：`Deployment assumptions` · `When to continue into Wiki pages` · `Retrieval procedure` · `Integration examples` · `Write boundary` · `Freshness and authority` · `Relations`
 

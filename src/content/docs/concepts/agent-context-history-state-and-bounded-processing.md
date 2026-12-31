@@ -57,13 +57,13 @@ aliases:
 
 ### 转储控制输入尖峰，摘要控制历史累积
 
-[langchain-context-engineering-deep-agents-remember](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-context-engineering-deep-agents-remember.md)（Jess Weng，2026-10-14 发布，2026-10-16 提取为选择性来源笔记）将两类增长问题分开：**转储（offloading）**在超大工具结果或长输入进入对话前保存原文，只让预览与可寻址指针进入窗口；**摘要（summarization）**在累计上下文逼近预算时压缩旧交互并保留近期原文。前者挡住单步输入尖峰，后者抑制多轮累积，不可互换；可恢复性的前提是原文仍被持久化且允许按指针回读（文中阈值仅作来源实现说明而非通用默认）。
+[langchain-context-engineering-deep-agents-remember](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/langchain-context-engineering-deep-agents-remember.md)（Jess Weng，2026-10-14 发布，2026-10-16 提取为选择性来源笔记）将两类增长问题分开：**转储（offloading）**在超大工具结果或长输入进入对话前保存原文，只让预览与可寻址指针进入窗口；**摘要（summarization）**在累计上下文逼近预算时压缩旧交互并保留近期原文。前者挡住单步输入尖峰，后者抑制多轮累积，不可互换；可恢复性的前提是原文仍被持久化且允许按指针回读（文中阈值仅作来源实现说明而非通用默认）。
 
 [TACO，§4.4、§4.6、附录 M](https://arxiv.org/html/2604.19572v3) 对进入历史前的终端输出做规则裁剪。研究者从 Qwen3-Coder-480B 的 TerminalBench 2.0 轨迹中随机抽取 200 对压缩前后观察，模型评审判定其中 96% 保留了潜在关键信息。这个比例以观察对为单位，不能当作逐字段召回率或任务成功率。实际使用还应检查报错、路径、数值和可回读性。
 
 ### SKILL.state：状态成为执行真相源，而不是历史摘要
 
-[SKILL.state](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/papers/arxiv-2608-26263-skill-state.md) 的[算法 1](https://arxiv.org/html/2608.26263v2) 每步输入固定规程、当前结构化状态和最新观察。模型提出状态补丁和动作，运行时校验补丁、合并状态，再执行动作。通过结构校验的字段仍可能记错，动作是否获准也需单独判断。
+[SKILL.state](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/papers/arxiv-2608-26263-skill-state.md) 的[算法 1](https://arxiv.org/html/2608.26263v2) 每步输入固定规程、当前结构化状态和最新观察。模型提出状态补丁和动作，运行时校验补丁、合并状态，再执行动作。通过结构校验的字段仍可能记错，动作是否获准也需单独判断。
 
 [论文 §4.3、表 1、表 5](https://arxiv.org/html/2608.26263v2) 在 Warehouse 的 100 步任务上使用 Gemini-3-Flash。表 1 比较五个随机种子的均值，SKILL.state 的全程总 Token 约为 Stateful 基线的 1/16。表 5 另做近似预算对照，滑动窗口与 SKILL.state 的每次调用平均提示长度分别为 1,800 和 1,905 Token，得分为 0.18 和 0.94。分母是可采取动作的事件数，衡量其中正确完成动作的比例，不能解读成整条任务的通关率。
 
@@ -111,7 +111,7 @@ aliases:
 
 ## 子代理交接：因果延续与独立判断（Subagent Handoff）
 
-[langchain-organizing-context-multi-agent-harness-2026-09-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-organizing-context-multi-agent-harness-2026-09-08.md) 区分了继承父级历史的派生子代理（forked subagents）与隔离子代理（isolated subagents）。在不假设宿主提供会话 fork 原语时，按角色职责执行有界交接（bounded handoff）：
+[langchain-organizing-context-multi-agent-harness-2026-09-08](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/langchain-organizing-context-multi-agent-harness-2026-09-08.md) 区分了继承父级历史的派生子代理（forked subagents）与隔离子代理（isolated subagents）。在不假设宿主提供会话 fork 原语时，按角色职责执行有界交接（bounded handoff）：
 
 - **延续已诊断工作的执行者/修复者（Worker / Fixer）**：传递已验证诊断结论、精确文件路径或提交 SHA、已确认决策、失败检查项与预期产物，避免重复探索且不拷入无关对话噪音。
 - **独立审查者/验证者（Reviewer / Verifier）**：仅传递冻结待审产物、验收标准与项目规则，显式省略父代理诊断假设与期望结论，防锚定偏差削弱审查独立性（见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)）。
@@ -119,7 +119,7 @@ aliases:
 
 ## 专用模型承担有界上下文加工
 
-[langchain-scaledown-deep-agents-2026-10-13](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-scaledown-deep-agents-2026-10-13.md)（2026-10-13 厂商集成说明，2026-10-14 编译为选择性来源笔记）提供了主模型与轻量专用模型的分工实例：主模型负责规划、编码与开放式生成，专用模型按需承担有界加工（不指定产品依赖，也不要求每轮额外调用）：
+[langchain-scaledown-deep-agents-2026-10-13](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/langchain-scaledown-deep-agents-2026-10-13.md)（2026-10-13 厂商集成说明，2026-10-14 编译为选择性来源笔记）提供了主模型与轻量专用模型的分工实例：主模型负责规划、编码与开放式生成，专用模型按需承担有界加工（不指定产品依赖，也不要求每轮额外调用）：
 
 - **历史总结**：按窗口预算触发，保留近期消息，将旧历史整理为意图、摘要、产出物和下一步；总结失败回退原历史不保证后续不超窗，也不替代经校验状态与外部轨迹。
 - **定向工具输出压缩**：主模型用 `compression_query` 指定关注点，中间件执行前剥离该参数并压缩返回结果，同时标明压缩意图、前后长度与无参回读全文的方法，防止局部摘录冒充完整观察。

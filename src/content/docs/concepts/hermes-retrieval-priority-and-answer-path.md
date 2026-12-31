@@ -92,7 +92,7 @@ verified_at: 2026-11-02
 ## Answer path
 标准回答路径如下：
 1. 识别问题类型与跨源复杂度：区分单源简单查找、跨源综合/冲突裁决、执行方法、历史回忆与实时事实
-2. 先按 [catalog](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/_meta/catalog.json) 的标题、description、aliases 和 tags 定位候选页，再到原页查小节标题与 `sources`。单源问题直接核对目标段落或权威源，跨源或依赖型问题再沿关系展开。复用 Wiki 结论前都要检查下文 Freshness Gate（见 [hermes-knowledge-freshness-and-claim-evidence](/concepts/hermes-knowledge-freshness-and-claim-evidence)）
+2. 先按 [catalog](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/_meta/catalog.json) 的标题、description、aliases 和 tags 定位候选页，再到原页查小节标题与 `sources`。单源问题直接核对目标段落或权威源，跨源或依赖型问题再沿关系展开。复用 Wiki 结论前都要检查下文 Freshness Gate（见 [hermes-knowledge-freshness-and-claim-evidence](/concepts/hermes-knowledge-freshness-and-claim-evidence)）
 3. 用 `memory` 修正回答约束与用户偏好
 4. 若涉及具体操作，再加载相关 `skills`
 5. 若用户引用“上次做过的事”，再查 `sessions / session_search`
@@ -102,7 +102,7 @@ verified_at: 2026-11-02
 
 ### 检索算子顺序与证据导航图增益边界（Pre-Ranking Filter, RRF & Graph Expansion）
 
-结合 [Designing a Persistent Knowledge Layer That Refuses to Guess](https://towardsdatascience.com/designing-a-persistent-knowledge-layer-that-refuses-to-guess/)、[langchain-agent-memory-openwiki-graphs-2026-10-28](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-agent-memory-openwiki-graphs-2026-10-28.md) 与 [langchain-self-correcting-memory-openwiki-2026-08-26](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md) 的案例，以下为 `[推论]` 检索设计建议，不表示本仓库已实现向量检索、RRF 或生效区间字段，也不是所有查询的默认技术选型：
+结合 [Designing a Persistent Knowledge Layer That Refuses to Guess](https://towardsdatascience.com/designing-a-persistent-knowledge-layer-that-refuses-to-guess/)、[langchain-agent-memory-openwiki-graphs-2026-10-28](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/langchain-agent-memory-openwiki-graphs-2026-10-28.md) 与 [langchain-self-correcting-memory-openwiki-2026-08-26](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md) 的案例，以下为 `[推论]` 检索设计建议，不表示本仓库已实现向量检索、RRF 或生效区间字段，也不是所有查询的默认技术选型：
 1. **先做时间窗与范围过滤，再做相似度/排名截断（Pre-Ranking Temporal Selection）**：设查询针对的目标时点为 $t_{\text{as\_of}}$（例如历史故障日或指定版本），在生效区间已知时，应先限定适用候选再截断排名。两个算子一般不可交换，但并非每次结果都不同：
    $$\mathcal{C}_k(q, t_{\text{as\_of}}) = \text{TopK}_{\text{RRF}}\!\Bigl(\bigl\{d \in \mathcal{D} \;\big|\; t_{\text{as\_of}} \in [t_{\text{eff}}(d), t_{\text{sup}}(d))\bigr\},\; q\Bigr) \not\equiv \sigma_{t_{\text{as\_of}}}\!\bigl(\text{TopK}_{\text{RRF}}(\mathcal{D}, q)\bigr)$$
    这里 $t_{\text{eff}}$ / $t_{\text{sup}}$ 表示从证据确认的生效/失效边界，不是必填 metadata；区间未知时应保留为待核验候选并按 Freshness Gate 降级，不能当成已失效而静默删除。若先取 Top-$k$ 再过滤，失效文档可能挤占槽位；若 Top-$k$ 都适用，两种顺序也可能得到相同结果。权限边界则始终须先满足。

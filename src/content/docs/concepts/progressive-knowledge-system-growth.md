@@ -24,7 +24,7 @@ aliases:
 # Progressive Knowledge System Growth
 
 ## Summary
-知识系统应该先服务真实使用，再追求结构完善（[makeuseof-obsidian-perfect-vault-one-thing-2026-05-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/makeuseof-obsidian-perfect-vault-one-thing-2026-05-08.md)）。核心原则是：先用真实问题产生内容，再让结构、链接、插件和自动化从反复出现的摩擦中生长。
+知识系统应该先服务真实使用，再追求结构完善（[makeuseof-obsidian-perfect-vault-one-thing-2026-05-08](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/makeuseof-obsidian-perfect-vault-one-thing-2026-05-08.md)）。核心原则是：先用真实问题产生内容，再让结构、链接、插件和自动化从反复出现的摩擦中生长。
 
 ## Core principle
 **先用真实问题产生内容，再让结构、链接和自动化从反复出现的摩擦中生长。**
@@ -33,7 +33,7 @@ aliases:
 
 ## Why it matters (Gall's Law, Luhmann bottom-up emergence & container-overhead bounds)
 过早系统化会把注意力从产出转移到维护系统本身：
-- 看起来像在推进知识管理，实际是在调整容器（[makeuseof-obsidian-perfect-vault-one-thing-2026-05-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/makeuseof-obsidian-perfect-vault-one-thing-2026-05-08.md) 记录作者初期安装了约 `20` 个社区插件、反复重画目录树，却连续多日未写出一篇有用笔记，最终将插件清零、回归纯本地 Markdown 文件才恢复持续产出）。
+- 看起来像在推进知识管理，实际是在调整容器（[makeuseof-obsidian-perfect-vault-one-thing-2026-05-08](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/makeuseof-obsidian-perfect-vault-one-thing-2026-05-08.md) 记录作者初期安装了约 `20` 个社区插件、反复重画目录树，却连续多日未写出一篇有用笔记，最终将插件清零、回归纯本地 Markdown 文件才恢复持续产出）。
 - 看起来结构完整，实际缺少可检索、可复用的真实内容。
 - 看起来自动化程度高，实际没有解决已经反复出现的问题。
 - 看起来链接密集，实际很多连接不是语义关系，只是为了让图谱好看。

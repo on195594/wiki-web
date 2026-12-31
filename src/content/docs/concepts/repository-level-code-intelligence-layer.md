@@ -46,7 +46,7 @@ verified_at: 2026-12-07
 
 已知错误串或配置键时先查文本，需要结构时读语法树，遇到同名符号、重载或跨文件接口再查定义与引用。把目标代码、必要的接口、测试与仓库要求交给 Agent。**定位到正确文件、修好问题、减少成本需要分开验证。** 这些选择适用于代码定位、修改与审查，实际覆盖取决于语言工具和索引所对应的代码版本。
 
-这页编译自 [marktechpost-repowise-repository-code-intelligence-2026-05-15](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/marktechpost-repowise-repository-code-intelligence-2026-05-15.md) 与 [towardsdatascience-context-compiler-coding-agents-2026-08-01](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-context-compiler-coding-agents-2026-08-01.md)，并补充 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)、[codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering) 和 [claude-code-practical-workflow-tips](/concepts/claude-code-practical-workflow-tips)：这些页面分别关注上下文预算、agent 工作流分层和 Claude Code 使用方式；本页关注代码仓库本身如何变成可分析、可验证的知识层。
+这页编译自 [marktechpost-repowise-repository-code-intelligence-2026-05-15](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/marktechpost-repowise-repository-code-intelligence-2026-05-15.md) 与 [towardsdatascience-context-compiler-coding-agents-2026-08-01](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-context-compiler-coding-agents-2026-08-01.md)，并补充 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)、[codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering) 和 [claude-code-practical-workflow-tips](/concepts/claude-code-practical-workflow-tips)：这些页面分别关注上下文预算、agent 工作流分层和 Claude Code 使用方式；本页关注代码仓库本身如何变成可分析、可验证的知识层。
 
 章节路由：`Core principle` · `Task-scoped context compilation` · `代码定位与检索范式对照（实证边界）` · `Repository intelligence layers` · `[推论] 参数化代码智能与上下文治理裁决矩阵（R_loc / P_sym / H_ctx / C_co）` · `AI Agent mapping` · `Relationship to existing concepts` · `What to preserve, what not to preserve` · `Practical checklist` · `Limits` · `Relations`
 
@@ -58,7 +58,7 @@ verified_at: 2026-12-07
 
 ## Task-scoped context compilation
 
-[towardsdatascience-context-compiler-coding-agents-2026-08-01](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-context-compiler-coding-agents-2026-08-01.md) 补充了一个更窄的任务层原则：coding agent 的上下文应围绕当前目标编译，而不是把检索到的材料持续累加。
+[towardsdatascience-context-compiler-coding-agents-2026-08-01](https://github.com/on195594/wiki/blob/46cb8a9e3ba0915868e99f5ef799f7b53b12755a/raw/articles/towardsdatascience-context-compiler-coding-agents-2026-08-01.md) 补充了一个更窄的任务层原则：coding agent 的上下文应围绕当前目标编译，而不是把检索到的材料持续累加。
 
 1. **目标驱动**：先确定要修改、审查或解释的文件、符号与行为，再选择上下文。
 2. **分层装配**：目标代码、相关测试、错误与验收条件保留全文；可达依赖优先保留接口、类型、docstring 和关键约束；不可达且没有项目级约束作用的材料默认排除。
