@@ -1,7 +1,7 @@
 ---
 title: Stateful Agent Environments and Grounded Verification
 created: 2026-08-03
-updated: 2026-12-03
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -15,8 +15,10 @@ sources:
   - raw/articles/microsoft-research-echoverse-computer-use-agent-environments-2026-07-30.md
   - raw/articles/stencil-the-harness-playbook-2026-09-05.md
   - https://arxiv.org/abs/2406.12045
+  - https://arxiv.org/html/2406.12045v1
   - https://arxiv.org/abs/2506.07982
   - https://github.com/amazon-agi/tau2-bench-verified
+  - https://arxiv.org/abs/2512.07850
   - https://github.com/sierra-research/tau2-bench
   - https://arxiv.org/abs/2507.02825
   - https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/
@@ -40,7 +42,9 @@ verified_at: 2026-12-03
 
 ## Summary
 
-有状态 Agent 的可复用评测单元不是单个页面或一条轨迹，而是 `environment + tasks + verifier`：环境提供跨页面、跨用户和跨操作的状态与约束，任务定义要完成的工作流，验证器从更权威的状态判断结果是否成立。Echoverse（[microsoft-research-echoverse-computer-use-agent-environments-2026-07-30](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/microsoft-research-echoverse-computer-use-agent-environments-2026-07-30.md)）的证据表明，行为保真、状态连贯和工作流深度比单纯增加页面数量或同一环境的轨迹数量更接近泛化问题的核心；但这些结果仍局限于其合成环境、模型和评测配置。
+有状态 Agent 的可复用评测单元不是单个页面或一条轨迹，而是 `environment + tasks + verifier`：环境提供跨页面、跨用户和跨操作的状态与约束，任务定义要完成的工作流，验证器从更权威的状态判断结果是否成立。Echoverse（[microsoft-research-echoverse-computer-use-agent-environments-2026-07-30](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/microsoft-research-echoverse-computer-use-agent-environments-2026-07-30.md)）的证据表明，行为保真、状态连贯和工作流深度比单纯增加页面数量或同一环境的轨迹数量更接近泛化问题的核心；但这些结果仍局限于其合成环境、模型和评测配置。
+
+读基准分数先核对任务版本、初始状态、评分器和重复次数。[τ-bench v1 表 2](https://arxiv.org/html/2406.12045v1)的单次成功率、连续多次均成功的比例、双控环境中的结果各回答不同问题。
 
 章节路由：`Durable unit: environment + tasks + verifier` · `Evaluation dimensions` · `What Echoverse contributes` · `Failure attribution` · `Capability worlds and co-evolution` · `AI Agent mapping` · `Evidence boundary` · `Relations`
 
@@ -61,7 +65,7 @@ verified_at: 2026-12-03
 ### 数据库终态比对与多轮次一致性指标（$\tau$-bench 与 $\text{pass}^k$ 边界）
 
 Shunyu Yao、Noah Shinn、Pedram Razavi 与 Karthik Narasimhan（2024，*$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains*，[arXiv:2406.12045](https://arxiv.org/abs/2406.12045)）在模拟真实零售与航空客服的动态交互基准中，将上述“环境 + 任务 + 权威验证器”形式化为两项核心评测准则：
-- **底层数据库终态比对（Database State Verification）**：Agent 只能通过受领域规则约束的 API 工具读写隐藏数据库；回合结束时，验证器不以对话文本的礼貌度或表面声称定分，而是直接比对**对话结束时的实际数据库状态（Database state）与标注的目标真值状态（Annotated goal state）**是否严格一致。
+- **终态与必要输出**：[τ-bench v1 §3](https://arxiv.org/html/2406.12045v1) 比对实际数据库终态与目标状态，并检查任务要求向用户提供的信息是否出现在回复中。两项都满足仍可能漏掉流程违规，例如未获用户明确确认就办理退货。涉及授权的任务应另查操作前的确认记录。
 - **区分至少一次成功率（$\text{pass}@k$）与重复运行全部成功率（$\text{pass}^k$）**：对单个固定任务，若各次试验独立同分布、真实单次成功概率为 $p_{\text{task}}$，则 $\text{pass}@k = 1 - (1 - p_{\text{task}})^k$，而 $\text{pass}^k = p_{\text{task}}^k$。基准指标再对任务取均值，即 $\mathbb{E}_{\text{task}}[p_{\text{task}}^k]$；不同任务难度不同，不能将整体平均成功率直接取 $k$ 次方。
 - **有限样本估计**：对每个任务运行 $n \ge k \ge 1$ 次，其中 $c$ 次成功，论文采用的无偏估计为 $\mathbb{E}_{\text{task}}\left[\binom{c}{k}/\binom{n}{k}\right]$（$c < k$ 时分子为 $0$），而非将观测成功率 $c/n$ 直接取 $k$ 次方。这些重复试验保持任务语义、用户目标和初始数据库状态一致，由用户与 Agent 的模型采样产生对话差异；不能在生产环境反复重放不可逆写操作来代替隔离评测。
 - **实证范围**：论文 Table 2 中 GPT-4o 函数调用 Agent 的零售单次成功率为 $61.2\%$，航空为 $35.2\%$，两个领域的平均值为 $48.2\%$；摘要中的跨领域概述不能改写为零售领域单次成功率。零售 $\text{pass}^8 < 25\%$ 是另一项跨重复试验的一致性结果，须与单次成功率分别表述（[arXiv:2406.12045v1，§3 与 Table 2](https://arxiv.org/html/2406.12045v1)）。
@@ -71,7 +75,7 @@ Shunyu Yao、Noah Shinn、Pedram Razavi 与 Karthik Narasimhan（2024，*$\tau$-
 ### 双控环境扩展与终态验证器审计准则（$\tau^2$-Bench 与 ABC）
 
 单控基准中只有 Agent 调用工具，难以暴露真实协作中的并发状态变更与验证器漏洞。后续两项研究补齐了这两类边界：
-- **双控环境与跨版本不可比性（$\tau^2$-Bench）**：Victor Barres 等（2025，[*$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment*](https://arxiv.org/abs/2506.07982)）在零售与航空之外新增 Telecom 域，让模拟用户与 Agent 同时持有工具并共同修改共享世界状态，形成**双控（Dual-Control）**交互；该设定下交互状态共同演化，进一步放大了 $\text{pass}^k$ 连续可靠率的脆性。后续社区人工核验集 [tau2-bench-verified](https://github.com/amazon-agi/tau2-bench-verified)（arXiv:2512.07850）亦表明，未清洗的策略歧义与数据冲突会混入模型失败率；且 $\tau$-bench 系列不同发布版本的任务与评分口径存在差异，不能直接跨版对比分数。
+- **双控环境与跨版本不可比性（$\tau^2$-Bench）**：Victor Barres 等（2025，[*$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment*](https://arxiv.org/abs/2506.07982)）在零售与航空之外新增 Telecom 域，让模拟用户与 Agent 同时持有工具并共同修改共享世界状态，形成**双控（Dual-Control）**交互；该设定下交互状态共同演化，进一步放大了 $\text{pass}^k$ 连续可靠率的脆性。后续社区人工核验集 [tau2-bench-verified](https://github.com/amazon-agi/tau2-bench-verified)（[论文入口，arXiv:2512.07850](https://arxiv.org/abs/2512.07850)）亦表明，未清洗的策略歧义与数据冲突会混入模型失败率；且 $\tau$-bench 系列不同发布版本的任务与评分口径存在差异，不能直接跨版对比分数。
 - **状态修改验证器的三条可审计准则（ABC 检查清单）**：Yuxuan Zhu 等（2025，[*Establishing Best Practices for Building Rigorous Agentic Benchmarks*](https://arxiv.org/abs/2507.02825)）提出智能体基准严谨性检查清单（ABC），对状态比对类验证器提出三项明确要求：
   1. **全合法解覆盖（O.g.1）**：目标真值状态必须覆盖完成该任务的所有等价合法结果，防止把有效替代路径误判为失败；
   2. **相关与无关状态双检（O.g.2）**：验证状态空间须同时检查**应修改**与**不应修改**的记录或文件，拦截范围外静默副作用；
@@ -116,7 +120,7 @@ Shunyu Yao、Noah Shinn、Pedram Razavi 与 Karthik Narasimhan（2024，*$\tau$-
 
 ## AI Agent mapping
 
-以下是 AI Agent 映射，均为 `[推论]`，不是 Echoverse 或 Stencil（[stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/stencil-the-harness-playbook-2026-09-05.md)）原文事实：
+以下是 AI Agent 映射，均为 `[推论]`，不是 Echoverse 或 Stencil（[stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/stencil-the-harness-playbook-2026-09-05.md)）原文事实：
 
 - 对需要持久业务状态的 GUI 动作，在声明完成前优先读回最权威可用状态；截图变化、AX/driver 的 `confirmed` 或控件消失只证明交互层效果。
 - 对只读浏览、导航、临时 UI 或没有状态契约的任务，不为形式完整而增加业务回读；无法回读时明确验证限制。

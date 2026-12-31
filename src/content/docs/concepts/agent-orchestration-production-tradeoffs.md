@@ -1,7 +1,7 @@
 ---
 title: Agent Orchestration Production Tradeoffs
 created: 2026-05-07
-updated: 2026-12-03
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -13,29 +13,29 @@ tags:
   - governance
 sources:
   - raw/articles/alphasignal-agent-orchestration-patterns-2026-05-05.md
+  - https://arxiv.org/html/2603.22651v1
   - raw/papers/arxiv-2308-08155-autogen.md
   - raw/articles/vercel-best-workflow-engine-programming-language-2026-08-27.md
   - raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md
   - https://www.nature.com/articles/s42256-026-01268-y
   - https://arxiv.org/abs/2512.08296
-  - https://arxiv.org/abs/2406.12045
-  - https://plato.stanford.edu/entries/jury-theorems/
+  - https://arxiv.org/html/2406.12045v1
   - https://www.lse.ac.uk/cpnss/assets/documents/voting-power-and-procedures/workshops/2011/Kaniovski-Paper.pdf
-  - https://arxiv.org/abs/2503.13657
-  - https://www.cs.princeton.edu/techreports/1987/070.pdf
-  - https://dblp.org/rec/conf/sigmod/ZhangNBB94.html
-  - https://adapt.ls.fi.upm.es/transactions.pdf/@@download/file/transactions.pdf
+  - https://arxiv.org/html/2503.13657v3
+  - https://learn.microsoft.com/en-us/azure/architecture/patterns/saga
   - https://www.anthropic.com/research/multi-agent-research-system
   - https://arxiv.org/html/2606.05670v1
   - https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/
-  - https://arxiv.org/html/2611.28173v1
+  - https://github.com/microsoft/autogen
+  - https://x.com/0xWhitemon/status/2119430401701621865
 status: stable
-description: 比较生产级 Agent
-  编排拓扑在成本、延迟、控制和准确性之间的取舍，结合任务与拓扑的基准对照、错误放大量和选型经验规则，以及多轮连续成功率、错误相关性、不可逆枢轴事务与协调成本四维裁决矩阵。
+description: 比较生产级 Agent 编排的成本、延迟、控制与准确性，结合拓扑基准、错误相关性、不可逆操作和协调成本选型，并按依赖失效范围判断局部重跑或全量重建。
 aliases:
   - agent-orchestration-tradeoffs
   - Agent编排生产取舍
   - 多智能体拓扑权衡
+  - 节点产物条件复用
+  - 局部重跑
 volatility: medium
 review_by: 2027-01-24
 verified_at: 2026-11-02
@@ -45,49 +45,40 @@ verified_at: 2026-11-02
 
 ## Summary
 
-Agent orchestration should be selected by the workload's dominant constraint: cost/scale, latency, balanced production control, or high-stakes accuracy. The reusable rule is: start with the least complex pattern that can meet the workload, add hierarchy only when routing and selective escalation matter, and add reflexive verification only when error cost is high enough to justify extra latency and cost.
+按工作负载选择能满足要求的最简单编排。先测单 Agent 或顺序流水线的质量、成本、延迟和失败恢复。需要缩短关键路径、按难度路由或纠正高代价错误时，再比较并行、分层与复核循环的实际收益和协调成本。
 
-This page synthesizes AlphaSignal's 2026 article [alphasignal-agent-orchestration-patterns-2026-05-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/alphasignal-agent-orchestration-patterns-2026-05-05.md) and connects it with [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-self-validation-loops](/concepts/agent-self-validation-loops), and [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules).
+四种模式沿用 [alphasignal-agent-orchestration-patterns-2026-05-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/alphasignal-agent-orchestration-patterns-2026-05-05.md) 的分类。文件抽取数据直接对照 [Kulkarni 与 Kulkarni 的基准原文](https://arxiv.org/html/2603.22651v1)。任务分派、复核和上下文管理分别见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)、[agent-self-validation-loops](/concepts/agent-self-validation-loops) 和 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)。
 
-章节路由：`Core pattern` · `Language-native durable execution before platform orchestration` · `Four production orchestration patterns` · `Benchmark claims to preserve（历史参考口径：2024 代际模型）` · `Conversation programming is one orchestration abstraction` · `AI Agent mapping` · `Operating rules for future AI Agent workflows` · `What this adds to the existing wiki` · `Limits` · `Relations`
+章节路由：`Core pattern` · `Language-native durable execution before platform orchestration` · `已验收产物的条件复用与局部重跑` · `Four production orchestration patterns` · `SEC 文件抽取基准的成本、延迟和准确性` · `Conversation programming is one orchestration abstraction` · `AI Agent mapping` · `Operating rules for future AI Agent workflows` · `What this adds to the existing wiki` · `Limits` · `Relations`
 
 ## Core pattern
 
-The durable engineering question is not "how many agents can I add?" but **which production constraint should govern the orchestration topology?**
-
-- If cost, determinism, and throughput dominate, prefer a sequential pipeline.
-- If latency dominates and subtasks are independent, use fan-out with a deliberate merge contract.
-- If production work needs routing, confidence handling, retries, and model escalation, use a supervisor-worker structure.
-- If mistakes are unacceptable and volume is low, add a reflexive self-correction loop with explicit stop conditions.
-
-The same specialist agents can be connected in different ways; the architecture is the state-sharing, communication, verification, and recovery design around them.
+即使用同一组专家，改变共享状态、通信路径、验证点与恢复方式，也会改变成本和结果。选型时先固定输入样本、验收标准和资源预算，再比较候选架构。
 
 ### Additive value must beat coordination cost
 
-[nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md) 所对应的 [Nature Machine Intelligence 正式版](https://www.nature.com/articles/s42256-026-01268-y)（Yubin Kim 等，2026，预印本 [arXiv:2512.08296](https://arxiv.org/abs/2512.08296)，匹配提示词、工具与算力预算横评 3 个模型家族、5 种架构与 6 个基准共 260 种配置）以单 Agent 为基线比较多 Agent 拓扑。解读时区分基准观测、统计检验与拟合出的选型规则：
+[nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md) 所对应的 [Nature Machine Intelligence 正式版](https://www.nature.com/articles/s42256-026-01268-y)（Yubin Kim 等，2026，预印本 [arXiv:2512.08296](https://arxiv.org/abs/2512.08296)，匹配提示词、工具与算力预算横评 3 个模型家族、5 种架构与 6 个基准共 260 种配置）以单 Agent 为基线比较多 Agent 拓扑。解读时区分基准观测、统计检验与拟合出的选型规则：
 - **任务与拓扑的基准对照**：Finance Agent 上集中式多 Agent 得分 `0.631`，相对单 Agent 的 `0.349` 提升 `80.8%`；PlanCraft 上独立式多 Agent 得分 `0.170`，相对单 Agent 的 `0.568` 下降 `70.0%`。这是两组不同任务和拓扑的结果，不是多 Agent 的通用增益范围。
 - **轨迹级错误放大**：论文的轨迹分析以单 Agent 为基线，独立式多 Agent 的错误放大倍数为 `17.2×`，集中式为 `4.4×`。这是该实验的拓扑对比，不是对任意中心化校验器的效果预测。
 - **选型经验规则与协调成本趋势**：约 `45%` 的单 Agent 基线得分来自另行拟合的“基线 × 团队规模”选型规则，不是通用阈值。主回归中的基线与团队规模交互项，以及工具数量相关效应，均未通过按数据集聚类的显著性检验；工具密集任务较高的协调开销只作为观察到的趋势。预印本 v3（[arXiv:2512.08296](https://arxiv.org/abs/2512.08296)，2026-04-08 修订）另拟合了随代理数 $n$ 超线性增长的协调轮次 $T = 2.72(n + 0.5)^{1.724}$（$R^2 = 0.974$；注意这不是摘要中跨 6 个基准的总体拟合 $R^2 = 0.373$），作者据此解释固定计算预算下超过 `3–4` 个代理后每代理推理容量过薄；在 SWE-bench Verified 的 `20` 题子集上，单 Agent 均值 `0.522`，各多 Agent 架构均略低（Hybrid `-2.1%` 至 Independent `-14.9%`）；在 BrowseComp-Plus 的 `13` 种集中式配置中，强弱混配相对强模型同构团队平均低 `12.6 pp`（Anthropic 模型是例外）。以上 v3 附加分析样本小，只作方向性证据。
 - **生产级宽扇出与固定拓扑对比**：[Anthropic Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system)（2025-06）在其内部研究评测上以 Claude Opus 4 主控 + Sonnet 4 子代理，相对单代理 Opus 4 提升 `90.2%`，并行工具调用使复杂查询的研究耗时最多缩短 `90%`；但多代理 Token 消耗约为普通对话的 `15×`（单代理约 `4×`）。作者指出，需要所有代理共享同一上下文或代理间依赖较多的领域目前不适合多代理，并以编码任务可真正并行的子任务少于研究任务为例。BenchAgent 评测框架（*Do More Agents Help?*，[arXiv:2606.05670v1](https://arxiv.org/html/2606.05670v1)）在协议对齐条件下测试 6 种多代理系统：仅 EvoAgent（`75.56%`）在单次运行误差范围内略高于 GPT-4.1 单代理锚点（`74.12%`），其余 5 种落后 `2.56–11.29` 个百分点；在其外部协议对齐（PAE）设置下，Claude Code 风格的运行时工作流（GPT-4.1 后端）在 GAIA（$N = 165$）达到 `66.72%`（L3 `69.23%`），高于单代理的 `37.56%`（L3 `19.23%`）。[推论] 运行时工作流与固定 MAS 在多处设计上不同，增益不能单独归因于“代理人数”。
 
-[推论] 随着单 Agent 基线能力增强，多 Agent 协作的边际净收益可收窄甚至反转为负，工程升级前可按统一效用口径核对净收益账本（示意分解，非原论文估计器，各项避免重复计损）：$\Delta U_{\text{multi}}(k) = U_{\text{collab}}(k) - U_{\text{single}} - C_{\text{coord}}(k) - L_{\text{corr}}(c_{\text{err}}, k) > 0$。Multi-agent evaluation should compare against the single-agent baseline and record communication, extra inference, latency, merge quality, and whether multiple workers repeat the same mistake. Do not treat worker count or agreement as a quality or independence metric.
-
-[推论] Use these benchmark observations and the fitted rule to design local comparisons, not as global routing gates or default team sizes.
+**[推论]** 将收益与代价换算到同一尺度后再比较。若任务成功率已反映多个 Agent 同时出错的损失，避免重复扣减。分开记录通信、额外推理、等待和合并成本，检查多个工作者是否反复犯同一错误。拟合结果可用于设计本地对照，不能直接确定路由阈值或团队规模。
 
 ### 参数化编排选型与状态恢复裁决矩阵（`pass^k / c_err / T_pivot / C_coord`）
 
-**[推论]** 结合有状态交互可靠性指标 $\text{pass}^k$（[Yao et al. 2024，$\tau$-bench](https://arxiv.org/abs/2406.12045)）、相关投票退化模型（[Kaniovski & Zaigraev 2011](https://www.lse.ac.uk/cpnss/assets/documents/voting-power-and-procedures/workshops/2011/Kaniovski-Paper.pdf)；[SEP *Jury Theorems*](https://plato.stanford.edu/entries/jury-theorems/)）、MAST 多智能体失效分类学（[Cemri et al. 2025](https://arxiv.org/abs/2503.13657)）以及 Saga 补偿事务（[Garcia-Molina & Salem 1987](https://www.cs.princeton.edu/techreports/1987/070.pdf)）与柔性长事务（Flexible Transactions）三分类原典（Mehrotra et al. 1992；Zhang et al. [ACM SIGMOD 1994](https://dblp.org/rec/conf/sigmod/ZhangNBB94.html)，分类综述见 [IST Transaction Support Survey §2.4](https://adapt.ls.fi.upm.es/transactions.pdf/@@download/file/transactions.pdf)），在将工作流从单 Agent 升级为多 Agent 或长程编排前，可按以下四个参数化维度核对生产取舍（具体数值由项目本地评测标定）：
+**[推论]** 下表将文献中的评价指标和恢复策略用于本地选型。可靠性、相关性和开销的数值都依赖任务与运行条件。
 
-| 裁决参数 | 定义与度量口径 | 生产拓扑与恢复策略边界 | 典型误用与降级规则 |
-| :--- | :--- | :--- | :--- |
-| **`pass^k`** | **多轮次连续一致成功概率**：同一任务在 $k$ 次独立同分布运行中全部达到权威目标终态并遵守领域规则的概率，再对任务取均值（$\mathbb{E}_{\text{task}}[p_{\text{task}}^k]$，$p_{\text{task}}$ 为该任务的真实单次成功概率；有限样本无偏估计见 [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification) 与 [arXiv:2406.12045](https://arxiv.org/abs/2406.12045)）。 | 高风险写操作或客服/运维自动化须以 $\text{pass}^k$（而非单次采样的 $\text{pass}@k$）验收；当单 Agent $\text{pass}^1$ 已满足需求但 $\text{pass}^k$ 偏低时，优先引入确定性状态校验器或 Reflexive 检查门，而非盲目增加并行 Agent。 | 误把单次 demo 跑通（$\text{pass}^1$）当作生产可靠，导致长尾交互中违反业务不变量。 |
-| **`c_err`** | **智能体间错误相关系数**：多个并行或评审 Agent 在相同输入与相近提示词下发生同向错误的二阶相关性（[Kaniovski & Zaigraev 2011](https://www.lse.ac.uk/cpnss/assets/documents/voting-power-and-procedures/workshops/2011/Kaniovski-Paper.pdf)）。 | 当同模型同上下文导致 $c_{\text{err}}$ 较高时，简单多数决准确率 $P(n, p, c_{\text{err}})$ 可能低于单体准确率 $p$；Fan-out 评审必须强制隔离上下文（不传父级结论）或采用异构工具/确定性验证器打破误差同源性。 | 让多个共享完整历史的同构子代理投票表决，耗费成倍 Token 却放大共同幻觉。 |
-| **`T_pivot`** | **不可逆枢轴事务边界（Pivot Transaction）**：柔性长事务模型（Mehrotra et al. 1992；Zhang et al. [SIGMOD 1994](https://dblp.org/rec/conf/sigmod/ZhangNBB94.html)）在 1987 Saga 补偿子事务之上划分出的不可逆 Go/No-Go 动作节点（详见 [IST Survey §2.4](https://adapt.ls.fi.upm.es/transactions.pdf/@@download/file/transactions.pdf)）。 | $T_{\text{pivot}}$ 之前的步骤须配置可补偿逆操作 $C_i$（Saga 向后恢复）；$T_{\text{pivot}}$ 自身须挂载前置 dry-run 与人工/策略审批门；$T_{\text{pivot}}$ 之后的步骤须凭唯一操作身份实现幂等可重试子事务（向前恢复）。 | 在未定义失败补偿与幂等键的情况下，让多 Agent 并发写同一外部系统或共享输出路径。 |
-| **`C_coord`** | **协调与验证开销比**：多智能体通信、上下文重复注入、角色偏航（[MAST FC1/FC2](https://arxiv.org/abs/2503.13657)）与合并校验消耗的额外成本占单 Agent 基线成本的比值。 | 仅当子任务天然可分片且独立验证收益显著大于 $C_{\text{coord}}$ 时采用 Fan-out 或 Supervisor-Worker；若轨迹中频繁出现步骤重复（`FM-1.3`）或推理—动作脱节（`FM-2.6`），应回退至单 Agent + 窄工具顺序流水线。 | 为强耦合顺序任务搭建多层角色对话群（如虚拟 CEO/CTO/CPO 传话），导致高失败率与高延迟。 |
+| 维度 | 测量或识别方法 | 影响编排的判断 |
+| :--- | :--- | :--- |
+| **`pass^k` 重复运行可靠性** | 同一任务独立同分布运行 $k$ 次全部通过的概率，再对任务取均值，即 $\mathbb{E}_{\text{task}}[p_{\text{task}}^k]$。`pass@k` 则问至少一次通过。估计方法见 [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification)。 | [τ-bench §3](https://arxiv.org/html/2406.12045v1) 核对数据库终态和回复中的必要信息。即使每次都得分，也可能漏掉用户确认。高风险写入须另查授权与操作轨迹。 |
+| **`c_err` 错误相关性** | 在同一批任务上比较两个 Agent 各自出错与否的二元指标，计算相关系数。它与双方都错时选中相同错项的频率不同。 | [相关投票模型，式 1–6](https://www.lse.ac.uk/cpnss/assets/documents/voting-power-and-procedures/workshops/2011/Kaniovski-Paper.pdf)中，多数决可能弱于单体。一般不能仅凭两两相关性预测投票结果。隔离意见后还应核查是否共用错误来源，详见 [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)。 |
+| **`T_pivot` 恢复方向的分界** | [Saga 模式中的枢轴事务](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga)成功后，流程转向完成剩余步骤。分界可落在不可补偿的操作、最后一个可补偿步骤或首个可重试步骤。 | 分界前为有副作用的步骤安排补偿。不可逆操作前核对授权并在可行时预演。分界后用稳定操作标识支持幂等重试，结果不明时先对账。 |
+| **`C_coord` 协调开销比** | 用通信、重复上下文和合并校验等额外成本除以同一批任务的单 Agent 基线成本，保持单位一致。 | 若开销偏高，按 [MAST §4](https://arxiv.org/html/2503.13657v3)排查重复步骤（`FM-1.3`）或推理与动作不符（`FM-2.6`）。与简化后的流程对照，再决定是否保留分工。 |
 
 ## Language-native durable execution before platform orchestration
 
-[vercel-best-workflow-engine-programming-language-2026-08-27](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/vercel-best-workflow-engine-programming-language-2026-08-27.md) adds a narrower carrier-selection principle: once durable execution is genuinely required, first test whether ordinary language control flow plus a library can preserve the existing program shape. Native conditions, loops, exceptions, functions and async calls are easier to keep beside business logic than a second platform-specific DAG when both satisfy the same recovery model.
+[vercel-best-workflow-engine-programming-language-2026-08-27](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/vercel-best-workflow-engine-programming-language-2026-08-27.md) adds a narrower carrier-selection principle: once durable execution is genuinely required, first test whether ordinary language control flow plus a library can preserve the existing program shape. Native conditions, loops, exceptions, functions and async calls are easier to keep beside business logic than a second platform-specific DAG when both satisfy the same recovery model.
 
 The article's strongest reusable evidence is not the claim that one product is the “best” engine. It is the boundary exposed by long-running workflow evolution: replay/checkpoint support is incomplete unless an in-flight run can still reach compatible code. Vercel addresses this by pinning each run to its original immutable deployment; its official Postgres backend did not yet provide equivalent version routing at publication time. A unified Hook/Webhook API may improve developer experience, but it does not prove idempotency, compensation, schema migration or exactly-once external effects.
 
@@ -95,117 +86,47 @@ AI Agent interpretation: escalate from scripts and authoritative project artifac
 
 Limits: this is a Vercel vendor article, deployment pinning depends on infrastructure that retains and routes immutable versions, and the reported Workflow v5 performance gain was not independently reproduced here. It is selection evidence, not an AI Agent default or a reason to adopt the TypeScript SDK.
 
+### 已验收产物的条件复用与局部重跑
+
+[Whitemon（2026-11-08）](https://x.com/0xWhitemon/status/2119430401701621865) 建议将通过检查的节点输出保留为只读产物，失败时把反馈交给失败节点重试。**旧产物用于新任务前，仍须核对复用条件。**
+
+**[推论] 对可重算的任务，先确定失效范围，再比较恢复成本。**
+
+1. **核对复用条件。** 确认当前任务有权读取和使用旧产物，再对照输入快照、实际依赖的版本、执行与验收契约、数据有效期及产物完整性。若只有验收标准改变，先按新标准复验旧产物，通过后即可复用。
+2. **沿实际依赖检查下游。** 从失败或已失效节点开始，重新验证或重算受影响的结果。例如，报告只在排版时失败，可复用有效的统计结果。若修正了统计口径，则重算相关指标，并更新引用这些指标的图表和结论。若能证明下游所用数据和契约未变，失效无需继续传播。
+3. **比较两种代价。** 局部恢复需要追查依赖、核验产物和重新合并。若这些成本超过从可信输入重建的成本，或无法可靠界定影响范围，就在安全范围内重建。两种路径都要对最终交付物整体验收。
+
+**外部操作先对账。** 例如发送请求后丢失回执，先按请求标识核实外部状态和当前授权。已生效的操作只补记结果，状态不明时暂停，避免重复发送。
+
 ## Four production orchestration patterns
 
-### 1. Sequential pipeline: cost and scale first
+| 模式 | 何时值得采用 | 要验证的风险 |
+| :--- | :--- | :--- |
+| **顺序流水线**（Sequential pipeline） | 步骤依赖明确，执行顺序固定，便于逐步审计。可作为定时任务、抽取和清理作业的基线。 | 步骤固定仍可能遇到工具延迟。若每步传递全部历史，Token 消耗会随上下文增长，早期错误也会继续传播。在关键交接点校验输入。 |
+| **并行分派与合并**（Parallel fan-out with merge） | 来源收集、独立评审或分片审计能并行，分支间没有写冲突，并有足够并发资源。 | 比较最慢分支加调度、排队和合并耗时与顺序执行耗时。明确部分失败如何处理、冲突由谁裁决，父级核对分支返回的原始证据。 |
+| **分层调度**（Hierarchical supervisor-worker） | 任务难度差异明显，主控可按需分派模型和工具、限制子任务上下文，选择性重试或升级。 | 主控错判会影响下游。用历史样本校验路由信号，记录分派和升级依据，让父级承担最终验收。 |
+| **生成与复核循环**（Reflexive self-correcting loop） | 错误代价较高，有可执行的测试、基线或评审准则，且预算容许多轮修订。 | 复核者可能重复原错误或改坏正确结果。设置轮次与时间上限，未通过时停止交付或交给人工复核，记录负载下的超时和排队。 |
 
-Agents run in a fixed chain. Each step consumes the accumulated output from previous steps and passes its result downstream.
+## SEC 文件抽取基准的成本、延迟和准确性
 
-Use when:
-- the process is simple and ordered
-- budget is strict
-- throughput and predictability matter more than peak accuracy
-- the workload is large enough that coordination overhead becomes dangerous
+[Kulkarni 与 Kulkarni（2026，v1，§IV、表 III 和 X）](https://arxiv.org/html/2603.22651v1)在 10,000 份 2021–2024 财年的 SEC 文件上比较四种架构和五个模型，抽样时提高了复杂文件的比例。下表固定为 Claude 3.5 Sonnet。字段级 micro-F1 对分类字段要求精确匹配，数值字段允许 ±2% 误差。整份文件的严格准确率要求 25 个字段全部正确。
 
-Strengths:
-- deterministic execution path
-- predictable latency
-- cheap and stable at large scale
-- easiest to audit step by step
+| 架构 | 字段 micro-F1 | 整份文件严格准确率 | 每份成本（美元） | 端到端延迟 p50 / p95（秒） |
+| :--- | ---: | ---: | ---: | ---: |
+| 顺序 | 0.903 | 64.8% | 0.187 | 38.7 / 62.4 |
+| 并行 | 0.914 | 67.2% | 0.221 | 21.3 / 41.7 |
+| 分层 | 0.929 | 71.8% | 0.261 | 46.2 / 78.3 |
+| 复核循环 | 0.943 | 75.8% | 0.430 | 74.1 / 148.7 |
 
-Failure modes:
-- token use grows as context accumulates
-- early mistakes propagate downstream
-- no natural correction point unless one is deliberately inserted
+比较分层与复核循环时，字段 F1 仅差 `0.014`，整份文件全对的比例相差 **4 个百分点**。若下游按整份文件验收，后者更贴近返工量。
 
-AI Agent interpretation: this maps to ordinary tool/skill pipelines and should remain the default for stable cron, extraction, cleanup, and low-risk repeated work.
-
-### 2. Parallel fan-out with merge: latency first
-
-A router sends independent subtasks to workers concurrently, then a merge step reconciles outputs.
-
-Use when:
-- subtasks are genuinely independent
-- latency matters more than total token cost
-- partial failure can be isolated
-- the merge criteria are explicit enough to resolve conflicts
-
-Strengths:
-- fastest wall-clock path when branches are independent
-- isolates failures across branches
-- useful for parallel source collection, independent review angles, or sharded audits
-
-Failure modes:
-- duplicate context increases token cost
-- workers may return conflicting or assumption-mismatched outputs
-- the merge agent may not have enough evidence to decide which output is correct
-
-AI Agent interpretation: host-supported batch delegation is valuable for independent research/review, but parent synthesis and verification are mandatory. Subagent self-reports are claims, not facts.
-
-### 3. Hierarchical supervisor-worker: balanced production default
-
-A supervisor plans the task, assigns work to specialists, receives outputs and confidence signals, then retries, reroutes, or escalates weak results.
-
-Use when:
-- task types vary
-- some subtasks deserve cheaper models/tools and others need stronger handling
-- confidence scoring, retries, or escalation materially improve reliability
-- accuracy matters but fully reflexive loops are too expensive
-
-Strengths:
-- balances accuracy, cost, latency, and operational control
-- gives workers only the context they need
-- supports model/tool routing and selective escalation
-- can add retries without making every task reflexive
-
-Failure modes:
-- supervisor routing becomes a single point of failure
-- message contracts must be tight or workers return unusable outputs
-- debugging is harder than a linear pipeline because the execution path is conditional
-
-AI Agent interpretation: this is the right shape for non-trivial project execution lanes: parent agent owns the goal, decomposition, and final verification; workers stay narrow; promotion requires project-local evidence.
-
-### 4. Reflexive self-correcting loop: high-stakes accuracy first
-
-A generator produces an output, a verifier critiques it, and the generator revises until the output passes or an iteration limit is reached.
-
-Use when:
-- error cost is high
-- volume is low enough to afford repeated passes
-- the evaluator has a concrete check, baseline, test, or rubric
-- ambiguity has stop conditions instead of infinite revision
-
-Strengths:
-- best path for catching mistakes before delivery
-- makes verification explicit
-- improves reliability for high-risk tasks
-
-Failure modes:
-- highest cost and latency
-- queueing delays and timeouts at scale
-- over-revision can make ambiguous outputs less stable
-- without hard checks, the loop becomes aesthetic rewriting rather than validation
-
-AI Agent interpretation: this maps to [agent-self-validation-loops](/concepts/agent-self-validation-loops), code review gates, browser/test verification, and promotion audits. It should not become the default for low-risk bulk work.
-
-## Benchmark claims to preserve（历史参考口径：2024 代际模型）
-
-> 以下数据来自 2024 代际模型（GPT-4o、Claude 3.5 Sonnet、Gemini 1.5 Pro、Llama 3 70B、Mixtral 8x22B）的二手转述，仅保留为“不同拓扑在精度、成本与吞吐之间存在结构性权衡”的历史方向性参考，不作为当前代际模型的绝对成本或 F1 常数。
-
-AlphaSignal cites an NYU benchmark by Siddhant and Yukta Kulkarni that evaluated four orchestration architectures across 10,000 documents / SEC filings and five models: GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, Llama 3 70B, and Mixtral 8x22B.
-
-Reported article-level claims:
-- Reflexive self-correcting loop achieved the highest accuracy: 0.943 F1 with Claude 3.5 Sonnet.
-- Hierarchical supervisor-worker reached 0.929 F1, about 98.5% of the reflexive score, while costing 60.7% as much as the reflexive system.
-- Parallel fan-out was fastest when latency mattered most.
-- Sequential pipeline was cheapest and most stable at large scale, especially around 100,000 documents/tasks per day.
-- Reflexive loops can degrade beyond about 25,000 tasks/day because correction rounds create queueing delays, timeouts, and cut-short iterations.
-
-Treat these as source-backed directional claims, not as universal constants. The operating rule matters more than the exact numbers: orchestration patterns trade off differently under scale, cost, latency, and risk.
+[表 IX 的负载实验](https://arxiv.org/html/2603.22651v1)固定为 8 节点集群。每天 2.5 万份时，复核循环的 F1 仍高于分层（`0.924` 对 `0.919`），每天 5 万份时已落后（`0.898` 对 `0.907`）。作者归因于排队和超时截断修订，未测出通用切换阈值。作者还称顺序架构降幅最小，但按表中每日 1,000 至 100,000 份的显示值计算，顺序下降 `0.017`，并行下降 `0.016`。差值只有表格末位一个单位，无法据此断言哪种架构更稳定。
 
 ## Conversation programming is one orchestration abstraction
 
-AutoGen ([arxiv-2308-08155-autogen](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/papers/arxiv-2308-08155-autogen.md)) models LLMs, humans, tools and code executors as conversable agents connected by programmable message patterns. Its application cases support role separation and dynamic interaction as useful design options, but the paper is early, uses heterogeneous evaluations, and leaves optimal topology, efficiency, safety and accountability open. 演进边界：**Microsoft Agent Framework（MAF）** 于 2026-04-02 发布 1.0 GA，汇合 AutoGen 与 Semantic Kernel（[Microsoft Build 2026 公告](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/)）；Microsoft 已归档 AutoGen 并引导新项目改用 MAF（据 [arXiv:2611.28173v1 §IV-A](https://arxiv.org/html/2611.28173v1) 的框架文档审计），生产选型不应再以已归档的早期 AutoGen 为默认运行时基线。AI Agent should reuse the abstraction only when role separation or dynamic coordination solves an observed problem; it does not overturn the sequential-first and smallest-sufficient-topology rules on this page. See [agent-architecture-primary-paper-map](/queries/agent-architecture-primary-paper-map).
+[arxiv-2308-08155-autogen](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/papers/arxiv-2308-08155-autogen.md) 将模型、人、工具和代码执行器抽象成可对话的参与者，用消息模式表达角色分工与动态协作。论文案例使用不同评价方法，不能据此确定最优拓扑。架构原典见 [agent-architecture-primary-paper-map](/queries/agent-architecture-primary-paper-map)。
+
+[Microsoft Build 2026 公告](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/)记录了 Microsoft Agent Framework（MAF）于 2026-04-02 发布 1.0 GA，整合 AutoGen 与 Semantic Kernel。[AutoGen 官方仓库](https://github.com/microsoft/autogen)于 2026-11-20 归档，README 建议新项目从 MAF 开始。选型时可借鉴消息协作的抽象，独立核对候选运行时的维护状态和恢复能力。
 
 ## AI Agent mapping
 
@@ -223,17 +144,15 @@ New orchestration patterns should be validated in project-local lanes before pro
 
 ### Cron/runtime
 
-Cron jobs should default to sequential or narrow pipeline designs. Fan-out or reflexive loops are justified only when missed changes, wrong alerts, or high-risk outputs make the overhead worthwhile.
+定时任务可从简单流水线开始。若顺序执行赶不上处理窗口，先测有限并行能否缩短耗时。若漏报或误报代价较高，按错误分布评估哪些结果值得复核。
 
 ## Operating rules for future AI Agent workflows
 
-- Choose orchestration by dominant constraint, not by architectural ambition.
-- Start sequential unless independence, routing, or verification risk proves otherwise.
-- Use fan-out only when branches are independent and the merge contract is explicit.
-- Use supervisor-worker when routing, confidence, retry, or model/tool escalation are real requirements.
-- Use reflexive loops only for low-volume, high-stakes tasks with concrete checks and stop conditions.
-- Keep the parent agent responsible for synthesis and final verification.
-- Measure latency/cost/failure behavior before promoting a complex pattern into a default skill, cron, or runtime behavior.
+**[推论]** 将候选方案设为默认流程前，先在目标负载下核对三个问题。
+
+1. 与基线相比，改善的是整项任务的交付质量、耗时还是成本？是否满足该任务的验收标准？
+2. 有分支失败、结果冲突或复核超时时，谁负责最终裁决，能否查到原始证据？
+3. 中途停止后能否确定哪些操作已经生效，哪些结果可复用，哪些动作需要重新授权？
 
 ## What this adds to the existing wiki
 
@@ -246,10 +165,7 @@ Cron jobs should default to sequential or narrow pipeline designs. Fan-out or re
 
 ## Limits
 
-- The article is a secondary write-up of benchmark results, not the benchmark paper itself.
-- The benchmark task type was document/SEC filing extraction; the exact numbers may not transfer to coding, research, wiki ingestion, or chat-channel workflows.
-- Cost and latency depend heavily on model pricing, context size, retries, tool latency, and implementation details.
-- AI Agent should treat this as a decision framework, then validate locally before changing defaults.
+SEC 抽取基准反映论文采用的模型版本、计价和集群，未在此复现实验。编码、研究、知识入库或聊天任务应按本地的上下文长度、工具延迟、重试与验收成本重测，再调整默认流程。
 
 ## Relations
 

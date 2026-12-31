@@ -34,10 +34,10 @@ title: Wiki Schema
 - 已有 `hermes-*` 路径保留为稳定兼容标识，避免破坏 raw 快照与外部链接；其通用知识通过标题、description、tags 和索引显示名识别。新通用页采用中性命名，旧路径不表示产品依赖。
 - 正式知识页放在 `entities/`、`concepts/`、`comparisons/`、`queries/`、`operations/`
 - 公开可访问不等于允许再发布。第三方全文、长摘录、译文或配图只有在核对适用的许可、可公开引用的明确授权或其他适用依据，并满足署名、改编、商业使用等条件后，才可归档到公开仓库。归档时记录适用范围与依据（如许可条款链接）；依据不明时只保留来源链接、书目信息与自行撰写的摘要，不把全文先提交再复核。
-- 只有适合公开的原始材料才进入 `raw/`，且不得修改原文。`_meta/raw-source-hashes.json`（由 `_meta/scripts/wiki_raw_hashes.py` 生成）记录每个 raw 文件的 SHA-256，不符即 P1 `raw_source_drift`；新 ingest 后更新清单并与内容一起提交（命令见 `wiki-health-check-runbook`）。已有文件的 hash 变化是要解释的发现，不是重新生成就能抹掉的噪音。公开边界整改可删除私有指针或移除不适合公开的 raw，但必须在公共日志中记录不含个人信息的例外理由，并只更新对应 manifest 项。
+- 只有适合公开的原始材料才进入 `raw/`，且不得修改原文。`_meta/raw-source-hashes.json`（由 `_meta/scripts/wiki_raw_hashes.py` 生成）记录每个 raw 文件的 SHA-256，不符即 P1 `raw_source_drift`；常规同步只加入新文件，旧文件改动或缺失时停止写入。例外按路径逐项确认，清单与内容一起提交（命令见 `wiki-health-check-runbook`）。已有文件的 hash 变化是要解释的发现，不是重新生成就能抹掉的噪音。公开边界整改可删除私有指针或移除不适合公开的 raw，但必须在公共日志中记录不含个人信息的例外理由，并只更新对应 manifest 项。
 - 每个正式知识页必须包含 YAML frontmatter
 - 每个正式知识页至少包含 2 个 `[[wikilinks]]` 指向其他页面或索引页
-- 新建或更新可检索的正式页面后，同步 `_meta/topic-index.md` 的目录条目和计数；只有任务入口变化时修改 `index.md`。`queries/` 中 `status: closed` 的历史计划/审查记录可退出目录。
+- 新建或更新可检索的正式页面后，人工维护 `_meta/topic-index.md` 的分类、条目、摘要与编辑日期。由同步脚本从实际覆盖的页面、目录的 `updated` 和正文标题分别生成计数、显示日期与章节路由；只有任务入口变化时修改 `index.md`。`queries/` 中 `status: closed` 的历史计划/审查记录可退出目录。
 - 人类入口 `index.md` 保存任务导航，链接到完整主题目录 `_meta/topic-index.md`；二者使用标准相对 Markdown 链接。健康检查只将首页实际链接的主题目录计入索引覆盖，不把其他管理文档当作入口；正式页的关系语法不变。
 - 每次影响公开仓库知识或验证契约的关键操作都必须追加到 `log.md`；不记录个人运行状态、会话过程、授权对话或私有任务台账
 - `memory` 只存适合保留的稳定偏好与长期事实；Wiki 承载可复用知识，项目实际行为仍以适用的项目规则、源码和当前证据为准，不能从 Wiki 或记忆推断部署状态
@@ -66,9 +66,10 @@ status: raw | captured
 ```
 
 Frontmatter rules:
+- 正式页顶层字段名必须唯一。重复字段会导致不同读者采用不同的状态或日期，健康检查按 P1 报告。
 - 正式页必须包含 `title`、`created`、`updated`、`type`、`tags`、`sources`、`status`；health check 会校验字段存在性以及 `type` / `status` 枚举。
 - `status` 只使用 `draft | stable | active | closed | current`。日期属于 `created`、`updated`、`review_by` 或正文，不编码进 status。
-- `source_policy: normative` is only for wiki rules, standards, operating policies, and self-authored governance pages. It is a documentation marker only; current health-check scripts do not enforce that policy value.
+- `source_policy: normative` is only for wiki rules, standards, operating policies, and self-authored governance pages. It is not enforced by health-check scripts, and `wiki_status_projection.py` uses it to distinguish normative rule pages from prose-gap candidates.
 - 正式页遵守上述枚举；raw、`_meta/` 和根目录文件的历史字段不因此成为新正式页模板，也不构成默认待办。只有实际修改需要时才处理相关兼容问题。
 
 ### Agent-readable knowledge object convention
@@ -97,20 +98,22 @@ Rules:
 
 #### Local fields vs OKF (v0.2 / v0.3)
 
-本表是本地字段与 [OKF v0.3 规范仓库](https://github.com/open-knowledge-format/open-knowledge-format)（参阅 [OKF 注释规范](https://okf.md/spec/) 与 [Introducing OKF v0.3](https://cloud.google.com/blog/products/data-analytics/introducing-okf-v0-3)；原 [GoogleCloudPlatform/open-knowledge-format](https://github.com/GoogleCloudPlatform/open-knowledge-format) 已于 2026-11-18 标记弃用并定格于 v0.2）的唯一对照位置；其他页面引用本表，不另写“参考 OKF”的字段说明。本地字段名不迁移。
+本表集中说明本库与 [OKF v0.3 原文](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) 的差异。背景见 [OKF 注释规范](https://okf.md/spec/) 与 [Introducing OKF v0.3](https://cloud.google.com/blog/products/data-analytics/introducing-okf-v0-3)，原 [GoogleCloudPlatform 仓库](https://github.com/GoogleCloudPlatform/open-knowledge-format) 仅作 v0.2 历史参考。其他页面引用本表，本地字段名不迁移。
 
-| 本地 | OKF v0.2 / v0.3 | 差异 |
+判定时分开看两件事。§11.1 检查整包 Markdown 的 frontmatter 与保留文件。§11.2 规定读者如何处理可选字段缺失、没有必填键的来源条目或未知状态值。这些情况本身不让整包失格，但可能使读者漏掉来源或从现行检索结果中排除某页。
+
+| 本地 | OKF v0.3 | 差异 |
 |---|---|---|
-| Frontmatter 块（含标准 YAML 1.2 兼容写法） | YAML 1.2 映射；无 `type` 的 `.md`（如 `SCHEMA.md`）由消费者跳过共存 | 本地要求正式页的 frontmatter 可被标准 YAML 1.2 解析（由 `_meta/scripts/wiki_health_check.py` 以零外部依赖的 YAML 1.2 受控子集校验并剥离标量外层引号）；此要求不追溯历史 `raw/` 快照。正式页写法：含 `?` 查询串或 `#` 锚点的 `sources` 优先采用多行块序列（`sources:\n  - ...`），多段标题使用 `—` 或 `：` |
-| 根 `index.md`（`type: meta` + 路由 `description`） | 根 `index.md` 可选 `okf_version`、`title`、`description`、`license` | 本地保留 `type: meta` 与一句话路由 `description`，暂不声明 `okf_version: "0.3"`，避免外部工具误判整库采用原生 OKF 路径语法 |
-| `type`（受控枚举） | `type`（概念唯一必填，自由文本） | 本地收窄为枚举以便确定性检查 |
-| `status`: `draft` / `stable` / `closed` | `status`: `draft` / `stable` / `deprecated`（v0.3 新增 `superseded_by` 转发路径） | `closed` 可表示完成或被替代，不能统一映射为 `deprecated`；本地在现行页 `## Relations` 记录 `supersedes` 并由反向查询定位现行页，`active`、`current` 为本地扩展 |
+| 正式页 frontmatter | §3.1–3.2、§4、§11.1 要求包内已有的 frontmatter 为 YAML 1.2 Core 映射，键不重复。排除隐藏路径及保留文件后，有非空 `type` 的 Markdown 才是概念 | 本地 `_meta/scripts/wiki_markdown.py` 校验正式页受控子集。`raw/`、`_meta/` 的本地豁免不适用于 OKF 整包扫描，其中有 `type` 的页面也可能被收录。带查询串或锚点的来源优先用多行块序列 |
+| `index.md`、`log.md` | §8–9 保留这两个文件名。索引中只有根索引可带 frontmatter，重新生成时须保留。日志无 frontmatter，按 `YYYY-MM-DD` 标题倒序分组 | 根索引保留 `type: meta` 与路由说明，不声明 `okf_version`。本地日志沿用带方括号和操作主题的日期标题，与原生日分组不同 |
+| `type`（受控枚举） | `type`（§4.1，普通概念唯一必填，自由文本。§10.2 的 Attested Computation 还要求 `runtime`） | 本地收窄为枚举以便确定性检查 |
+| `status` | §5.4 的 `draft` / `stable` / `deprecated` 中，缺省按 `stable`，未知值保留原文并从现行知识筛选中排除。仅 `deprecated` 的旧页可用 `superseded_by` 指向一篇替代页 | `active`、`current`、`closed` 均属本地扩展。`closed` 可能仅表示完成。若有替代，由现行页声明 `supersedes` 指向旧页，命中旧页查入边并核对替代范围 |
 | `title` / `description` / `tags` | 同名 | 一致（`description` 保持一句话路由预览，不替代 `## Summary`） |
-| `sources`（字符串列表） | `sources[]`（`id`、`resource` 等对象） | 本地不做逐条 `id` 与脚注归因；局部 claim 用 `[!volatile]` block |
-| `verified_at`（日期） | `verified[]`（`by`、`at`；v0.3 中，缺省 `generated` 时所有有效核验事件均计入当前信任层级；有 `generated` 时仅计入 `at >= generated.at` 的事件，新增 `team:` 主体但仅 `human:` 获 `human-reviewed`） | 本地只记日期且普通编辑只改 `updated`、不伪造 `verified_at`；核验者、范围与来源版本按需记入正文，不自动推导 OKF trust tier |
-| `review_by`（日期，到期当天仍有效） | `stale_after`（RFC 3339 时间戳或 UTC 日期，`now >= stale_after` 即过期；有效期窗口在 v0.3 列为延后） | 换算为时间点时取 `review_by` 次日 `00:00Z` |
-| 正文 `[[wikilinks]]` 与 `## Relations`（受控类型边） | 标准 Markdown 链接（v0.3 规定 `/` 相对根、其余相对当前文件目录；类型化关系在 v0.3 列为延后） | 本地保留 Obsidian 兼容 wikilinks 与 `## Relations` 供 catalog 与证据导航；若未来向外部导出原生扩展键，遵守 OKF v0.3 `x-<producer>-<name>` 无冲突前缀 |
-| — | `generated`、`resource`、Attested Computation 字段 | 未采用。若需区分生成者与核验者，直接采用 OKF 原生 `generated` / `verified` 与 actor 前缀（`human:`、`process:`、`team:`、`<producer>/<version>`），不另造近似字段 |
+| `sources`（字符串列表） | §4.2、§5.1、§11.2 要求每条来源有 `resource`，可为绝对 URL、包内路径或范围说明。逐条归因用稳定 `id` 对应脚注标签 | 本地字符串不能直接当作原生条目，缺 `resource` 的条目会被忽略。库内来源路径从仓库根起算。重要断言就近引源，局部核验可用 `[!volatile]` |
+| `updated`、`verified_at` | §5.2–5.3、§7 的 `generated.at` 记录最近实质改动。`verified` 事件须有 `by` 和 `at`，仅不早于该改动的事件计入信任层级，缺省 `generated` 时计入所有有效事件。只有当前 `human:` 核验可获 `human-reviewed` | `updated` 也含排版或修链，`verified_at` 不含主体与逐条范围。两者不能直接生成原生事件或推导信任层级。普通编辑只改 `updated` |
+| `review_by`（UTC 当天仍有效） | §5、§5.5 的 `stale_after` 为带时区的日期时间或日期（当日 `00:00Z`），到达时即需复查，无法解析时不得视为新鲜 | 仅换算已知期限时取 `review_by` 次日 `00:00Z`。不猜测缺失日期。到期只触发复核，事实适用性仍要看来源 |
+| `[[wikilinks]]` 与 `## Relations` | §6 的图包含指向概念的标准 Markdown 链接和路径字段。包内 `/` 开头从根解析，其余从所在文件目录解析。§12.1 只允许旧版或未声明版本的未解析相对路径字段回退到根 | wikilinks 不产生 OKF 链接。保留本地语法与类型边，catalog 的关系只采集 `## Relations`。读外部材料时不得沿路径或符号链接越出包根读取本机文件 |
+| 本地扩展与验证 | §4.1 允许各层扩展，建议 `x-<producer>-<name>`，编辑须保留未知键。§10 区分定义核验与逐次计算证明 | 本库未采用 Attested Computation。结构检查、来源复核和离线回放均不提供某次运行的证明 |
 
 Formal pages may also include an optional `## Relations` section when the relationship is useful for agent retrieval or maintenance:
 
@@ -128,7 +131,7 @@ Formal pages may also include an optional `## Relations` section when the relati
 
 Rules:
 - Allowed relation keys are strictly limited to: `depends_on`, `refines`, `conflicts_with`, `supersedes`, `related`.
-- Values must be `[]` or a comma-separated list of `[[page-name]]` wikilinks. Free text, trailing non-link comments, or unregistered keys are rejected.
+- Values must be `[]` or a comma-separated list of `[[page-name]]` wikilinks. HTML comments and code examples are ignored. Malformed rows, free text and unregistered keys are P1 because the reverse lookup cannot safely interpret them.
 - Each relation key appears at most once per `## Relations` section as a single comma-separated list; omit unused keys rather than leaving empty `[]` placeholders (`[]` remains accepted by the parser for compatibility).
 - `## Relations` targets formal wiki pages (`entities/`, `concepts/`, `comparisons/`, `queries/`, `operations/`); `_meta/...` operational runbooks are linked in body prose rather than `## Relations`, and `raw/...` source captures belong in frontmatter `sources` (never under `depends_on` or `refines`).
 - In prose and `## Relationship to ...` sections, write formal-page `[[wikilinks]]` without inline backticks (except when showing literal syntax examples such as `` `[[wikilinks]]` `` or `` `[[page-name]]` ``) so links remain clickable for human readers and visible to graph-context inspection (`via: body`).
@@ -141,6 +144,8 @@ Allowed `sources` forms:
 - `repository:<relative-path-or-commit>`：本 Wiki 仓库内可回读的规范、代码或提交证据；外部仓库使用公开 URL，引用历史行为时尽量定位到具体提交和文件，不能只给本机仓库名或未公开 ref
 - `docs:<name-or-url>`：官方或外部文档来源
 - `https://...`（及历史无 HTTPS 学术/机构站点的 `http://...`）：公开可访问的外部来源
+
+新增公开网页来源直接写完整 URL。已有 `docs:<URL>` 保持原样，反查直接依赖时只将 HTTP(S) URL 的可选 `docs:` 前缀视为等价。协议、版本、查询串、片段和末尾斜杠均保留。快照路径与在线来源各自独立，局部断言仍按下述规则逐字匹配。
 
 其他前缀和 `/tmp/...` 等非持久路径产生 P2 提醒。
 
@@ -270,7 +275,7 @@ Rules:
 - `comparisons/`：横向对比
 - `queries/`：值得沉淀的问题与答案；计划、验收和 closeout 类内容不进入正式页（见下节）
 - `operations/`：健康检查方法、runbook、维护契约和 recurring governance surface；不保存某个作者实例今天的健康状态，也不放一次性项目计划或 raw review artifact
-- `_meta/`：主题目录、维护文档、机器可读目录清单（`_meta/catalog.json`）、公开评测用例（`_meta/retrieval-benchmark.json`、`_meta/retrieval-benchmark-q5-q8.json`）、公开内容复核基线（`_meta/public-content-reviewed.json`）、外链检查配置（`_meta/lychee.toml`）与素材指纹（`_meta/raw-source-hashes.json`）；模型回答和运行包留在外部临时输出，不作为 Wiki 正文
+- `_meta/`：主题目录、维护文档、机器可读目录清单（`_meta/catalog.json`）、公开评测用例（`_meta/retrieval-benchmark.json`、`_meta/retrieval-benchmark-q5-q8.json`、`_meta/retrieval-packing-cases.json`、`_meta/navigation-ablation-cases.json`）、公开内容复核基线（`_meta/public-content-reviewed.json`）、外链检查配置（`_meta/lychee.toml`）与素材指纹（`_meta/raw-source-hashes.json`）；模型回答和运行包留在外部临时输出，不作为 Wiki 正文
 - `_meta/scripts/`：wiki 只读检查、审计和维护脚本（统一门禁入口为 `_meta/scripts/wiki_maintain.py`）
 
 ## Lifecycle and Review Retention

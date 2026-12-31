@@ -1,7 +1,7 @@
 ---
 title: Agent Evaluation Rubric Calibration
 created: 2026-07-31
-updated: 2026-12-02
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -13,13 +13,13 @@ sources:
   - raw/articles/langchain-similarweb-long-form-agent-report-evaluation-2026-07-29.md
   - raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md
   - raw/articles/langchain-human-insight-strategic-advantage-agents.md
-  - https://arxiv.org/abs/2306.05685
-  - https://arxiv.org/abs/2301.09633
-  - https://arxiv.org/abs/2605.06939
+  - https://arxiv.org/pdf/2306.05685v4
+  - https://arxiv.org/pdf/2301.09633v4
+  - https://arxiv.org/html/2605.06939v1
   - https://machinelearningmastery.com/the-complete-guide-to-llm-evaluation/
-  - https://arxiv.org/abs/2601.08654
-  - https://arxiv.org/abs/2601.04171
-  - https://arxiv.org/abs/2605.18261
+  - https://arxiv.org/html/2601.08654v3
+  - https://arxiv.org/html/2601.04171v1
+  - https://arxiv.org/html/2605.18261v1
 status: stable
 description: 说明评分器选择、可执行锁定 Rubric（Rulers）、上下文动态验证器（Agentic Rubrics）与裁判回归，并结合
   MT-Bench 偏差分类、Rogan–Gladen 与 PPI 诊断和校准 Agent 评测器。
@@ -39,7 +39,7 @@ verified_at: 2026-11-02
 
 Agent 评测器本身也是需要调试的测量系统。聚合分数只能指出“哪里可能变化”，不能单独证明真实回归；当分数、逐项评语、人工复核或 Trace 互相冲突时，应先校准 Rubric，再修改 Agent。
 
-本页提炼自 [langchain-similarweb-long-form-agent-report-evaluation-2026-07-29](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-similarweb-long-form-agent-report-evaluation-2026-07-29.md)，并与 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 和 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 衔接。
+本页提炼自 [langchain-similarweb-long-form-agent-report-evaluation-2026-07-29](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-similarweb-long-form-agent-report-evaluation-2026-07-29.md)，并与 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework) 和 [agent-failure-closed-loop-evaluation](/concepts/agent-failure-closed-loop-evaluation) 衔接。
 
 章节路由：`Match the evaluator to the output shape` · `评分器选择与可审计 Rubric` · `Treat the score as a diagnostic pointer` · `Audit the ruler before changing the Agent` · `Efficiency rubric must respect the execution contract` · `Turn expert review into reusable evaluation data` · `Calibration loop` · `Evidence boundary` · `AI Agent mapping` · `Relations`
 
@@ -89,15 +89,17 @@ Bala Priya C 的 [The Complete Guide to LLM Evaluation](https://machinelearningm
 
 ### LLM-as-a-Judge 的三大系统性偏差（MT-Bench 分类学）
 
-Lianmin Zheng 等（2023, NeurIPS Datasets and Benchmarks Track, *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*, [arXiv:2306.05685](https://arxiv.org/abs/2306.05685)）系统实证了大模型作为自动裁判（LLM-as-a-Judge）时的三类固有偏差，它们直接对应 Rubric 失准的高发机理：
+[Zheng 等，MT-Bench §3.3–3.4](https://arxiv.org/pdf/2306.05685v4) 讨论了三种风险，证据强度各异。
 
-1. **位置偏差（Position Bias）**：在成对基线 A/B 比较中，LLM 裁判往往倾向于固定偏爱排在前面（或后面）的候选回答。**[推论]** 执行基线 A/B 评测时，应对同一案例执行正反双向位置调换（$(A, B)$ 与 $(B, A)$），仅将两次顺序下均判定同一版本胜出的结果计为一致胜出。换序后结论不一致应保留为待审信号，不能仅凭两次结果断定偏差根因或答案质量相同；若汇总时计为平局（Tie），须另行报告不一致率，与内容等质的平局区分。
-2. **冗长偏差（Verbosity Bias）**：LLM 裁判普遍偏爱篇幅更长、结构看似饱满或罗列更多泛化引用的输出，即便额外内容属于冗余套话或无出处断言。这直接解释了 Similarweb 案例中“堆砌 9 个无名来源仍拿 0.7 高分”以及“简洁度与完整性维度相互拉扯”的根源——评分锚点必须显式考核**单位关键主张的具名可核验支撑率**，而非表面字数或引用计数。
-3. **自我强化偏差（Self-Enhancement Bias）**：裁判模型倾向于偏好与其自身同属一个模型家族生成的文本分布（印证 [production-agent-evaluation-baselines](/concepts/production-agent-evaluation-baselines) 关于“同一模型兼任生成与裁判会虚高分数”的警示）。跨模型选型或路由评估时，应优先依靠确定性工具/状态断言，或使用经人工校准的独立裁判族。
+| 风险 | 论文观察 | 校准建议（推论） |
+| --- | --- | --- |
+| 位置 | 表 2 对调同题两份相近回答的顺序，部分裁判随位置改变选择。§3.4 的保守做法只认两次都胜出的答案，换序不一致计平局。 | 同时报告换序不一致率，和两次均判平局的比例分开。换序一致也可能两次都判错。 |
+| 冗长 | 表 3 取 23 份含编号列表的回答，把原列表改写后再插入一次。部分裁判更喜欢冗余版本，幅度因裁判而异。 | 用信息量相同、篇幅不同的样本查误奖。具名来源能否支撑关键主张要另查。该实验无法解释 Similarweb 个案的具体失分原因。 |
+| 自我偏好 | 图 3(b) 比较排除平局后的胜率。部分裁判比人类更偏爱自己的回答，也偏爱其他模型。作者明确说数据不足以确认自我偏好。 | 分生成模型检查人机分歧，不能据此认定同一家族的裁判必然给高分。 |
 
 ## Efficiency rubric must respect the execution contract
 
-[motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md) 的工具效率评估明列“不计浪费”的产品动作：首次使用前各读一次指南、保存后立即查看结果、每次异步运行后等待一次；失败调用后一次纠正重试也不计浪费。它同时展示效率评分与主要浪费标签不一致的轮次，将其作为回查信号，而不是用任一标签自动裁定根因。
+[motherduck-jev-analytics-use-cases-2026-10-06](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/motherduck-jev-analytics-use-cases-2026-10-06.md) 的工具效率评估明列“不计浪费”的产品动作：首次使用前各读一次指南、保存后立即查看结果、每次异步运行后等待一次；失败调用后一次纠正重试也不计浪费。它同时展示效率评分与主要浪费标签不一致的轮次，将其作为回查信号，而不是用任一标签自动裁定根因。
 
 **[推论]** 将此方法迁移到其他 Agent 时，先明确其实际执行契约，再评价可省步骤：
 
@@ -110,7 +112,7 @@ Lianmin Zheng 等（2023, NeurIPS Datasets and Benchmarks Track, *Judging LLM-as
 
 ## Turn expert review into reusable evaluation data
 
-[langchain-human-insight-strategic-advantage-agents](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-human-insight-strategic-advantage-agents.md) 提出三个原则：专家定义特定任务中的质量标准；审查上下文应支持该判断；将专家判断转化为可复用评估数据。文章展示的标注包含评分及其理由，既可暴露 Agent 的问题，也可指出 evaluator 奖励了错误行为或 Rubric 存在空白。
+[langchain-human-insight-strategic-advantage-agents](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-human-insight-strategic-advantage-agents.md) 提出三个原则：专家定义特定任务中的质量标准；审查上下文应支持该判断；将专家判断转化为可复用评估数据。文章展示的标注包含评分及其理由，既可暴露 Agent 的问题，也可指出 evaluator 奖励了错误行为或 Rubric 存在空白。
 
 - **审查相关会话与工具结果，而不只看最终答案。** 原文建议以完整会话作为多轮 Agent 的审查单元；其 Fetch Rewards 案例也说明，单轮输入输出只是起点，还需核对真实工具调用、商品规格和该用户实际可用的优惠。流畅或局部正确不等于符合用户意图。
 - **保存理由与未确定事项，不只保存分数。** 把标签绑定到对应交互，并记录核对了什么、哪项证据支撑评分、哪里仍有歧义，以及什么行为才算合格；不把“未通过”直接当成根因。
@@ -121,25 +123,37 @@ Lianmin Zheng 等（2023, NeurIPS Datasets and Benchmarks Track, *Judging LLM-as
 
 ### 小样本专家标注与大规模自动裁判的统计偏差校正（Rogan–Gladen 与 PPI）
 
-当使用自动裁判对大规模样本（容量 $N$）打分，并辅以小样本专家审查集（容量 $n \ll N$）进行对齐时，不能仅靠反复改写裁判 Prompt 追求表面一致，还应区分**表观裁判通过率**与**经校准的真实通过率**（参见 W. J. Rogan & B. Gladen 1978, *American Journal of Epidemiology* 107(1): 71–76；以及 [*Bias and Uncertainty in LLM-as-a-Judge Estimation*, arXiv:2605.06939](https://arxiv.org/abs/2605.06939)）：
+**二值通过率。** 约定 1 表示通过。令 $Z$ 为人工参照，$\hat Z$ 为裁判标签，$\theta=\Pr(Z=1)$。在有配对标签的校准集上，灵敏度 $q_1$ 的估计以人工判通过者为分母，统计裁判也通过的比例。特异度 $q_0$ 的估计以人工判失败者为分母，统计裁判也判失败的比例。缺少任一类就无法从该样本估齐两项。
 
-- **未校准表观通过率的固有偏差**：设真实质量标签为 $Z \in \{0, 1\}$（真值通过率为 $\theta = \Pr(Z = 1)$），自动裁判预测为 $\hat{Z} \in \{0, 1\}$。设在小样本专家校准集 $n$ 上测得裁判的**灵敏度（Sensitivity / TPR）**为 $\hat{q}_1 = \Pr(\hat{Z} = 1 \mid Z = 1)$，**特异度（Specificity / TNR）**为 $\hat{q}_0 = \Pr(\hat{Z} = 0 \mid Z = 0)$。则自动裁判在 $N$ 个样本上的原始表观通过率 $\hat{p}_{\text{raw}} = \frac{1}{N}\sum_{j=1}^N \hat{Z}_j$ 的期望值为：
-  $$\mathbb{E}[\hat{p}_{\text{raw}}] = \theta \hat{q}_1 + (1 - \theta)(1 - \hat{q}_0)$$
-  只要 $\hat{q}_1 < 1$ 或 $\hat{q}_0 < 1$，$\hat{p}_{\text{raw}}$ 就是有偏估计（尤其当真实故障率很低而假阳性 $1 - \hat{q}_0$ 不可忽略时，表观故障率会被严重夸大）。
-- **Rogan–Gladen 线性反转偏差校正**：利用校准集估计的 $(\hat{q}_1, \hat{q}_0)$ 对表观通过率做无偏校正：
-  $$\hat{\theta}_{\text{RG}} = \text{clip}_{[0, 1]}\!\left(\frac{\hat{p}_{\text{raw}} + \hat{q}_0 - 1}{\hat{q}_1 + \hat{q}_0 - 1}\right), \quad J = \hat{q}_1 + \hat{q}_0 - 1 > 0$$
-  其中分母 $J = \hat{q}_1 + \hat{q}_0 - 1$ 为 **Youden 指数（Youden's $J$ statistic）**，度量裁判的信息区分能力。若 $J \le 0$，说明裁判不优于随机抛硬币，必须重修 Rubric；且由于校正方差按 $1 / J^2$ 放大，低区分度裁判会显著拉宽置信区间。
-- **预测驱动推断（Prediction-Powered Inference, PPI）**：对于多维连续评分或非二值 Rubric，Anastasios N. Angelopoulos 等（2023, *Science* 382(6671): 669–674, *Prediction-Powered Inference*, [arXiv:2301.09633](https://arxiv.org/abs/2301.09633)）提出的 PPI 框架通过从大规模自动裁判均值中减去小样本配对专家集上的经验偏差整流项（Rectifier），构造渐近无偏估计与有效置信区间：
-  $$\hat{\theta}_{\text{PPI}} = \underbrace{\frac{1}{N}\sum_{j=1}^{N} f(X_j)}_{\text{大规模自动裁判均值}} + \underbrace{\frac{1}{n}\sum_{i=1}^{n} \bigl(Y_i - f(X_i)\bigr)}_{\text{小样本专家配对偏差修正项}}$$
-  **[推论]** 这为“把有上下文的专家审查转化为可复用评估资产”提供了严格的数学闭环：小样本黄金标注集 $n$ 不仅用于定性启发 Prompt 修改，还可直接量化自动裁判的灵敏度 $\hat{q}_1$、特异度 $\hat{q}_0$ 与经验偏差 $\frac{1}{n}\sum(Y_i - f(X_i))$，防止把裁判漂移误判为 Agent 回归。
+按 [Fiedler §3.1–3.3，式 (1)](https://arxiv.org/html/2605.06939v1)，总体表观通过率为 $p=\theta q_1+(1-\theta)(1-q_0)$。由此可得
+
+$$p-\theta=(1-\theta)(1-q_0)-\theta(1-q_1).$$
+
+右侧是误放过减误拦截在**全部样本**中的概率。两项在特定通过率下可能抵消，所以总分相符仍需检查两类错误。
+
+**Rogan–Gladen（RG）。** 若校准集中两类条件错误率均可估计且适用于目标输出，令 $\hat p$ 为目标样本中裁判判通过的比例，反解得
+
+$$\hat{\theta}_{\mathrm{RG}}=\frac{\hat p+\hat q_0-1}{\hat J},\qquad \hat J=\hat q_1+\hat q_0-1.$$
+
+$\hat J$ 接近零会放大误差，等于零无法反解，负值提示检查标签方向与抽样波动。估计值可能越界，截到 $[0,1]$ 也不能保证无偏。跨模型共用校准集前须分别核对两项条件错误率，单看 $\hat J>0$ 不够。区间应同时反映校准和测试抽样误差，同题比较保留配对关系（同文 §4）。
+
+**原表反例。** [Fiedler §6 表 2，附录 E.2–E.4](https://arxiv.org/html/2605.06939v1) 的 MMLU-Pro 生物学子集共 717 题，随机取三分之一校准，其余测试。以 Gemma 3 12B 减 Qwen 2.5 7B 计，测试集答案标签给出的准确率差为 **+4.8 个百分点**。用 Mistral Large 作裁判、只用 Qwen 的标签校准两模型时，共享 RG 估计的 bootstrap 中位数却为 **−33.0 个百分点**。该结果说明共享校准可能把比较方向判反，幅度限于这组数据与判分设置。
+
+**预测驱动推断（PPI）。** [Angelopoulos 等 §1.2–1.3](https://arxiv.org/pdf/2301.09633v4) 的均值示例也适用于二值标签。设评分器 $f$ 已固定且独立于本次数据，两批样本从同一总体独立同分布抽取。对 $N$ 条未人工标注样本的自动均分，加上 $n$ 条独立标注样本中人工分 $Y_i$ 与对应自动分的平均差。
+
+$$\hat\theta_{\mathrm{PPI}}=\frac1N\sum_{j=1}^{N}f(\tilde X_j)+\frac1n\sum_{i=1}^{n}\bigl(Y_i-f(X_i)\bigr).$$
+
+**[推论]** 专挑低分、争议或已知失败案例有助于改 Rubric，却不能直接套用上述随机抽样公式估计总体表现。若人工复核样本来自同一批自动打分结果，也需按实际抽样设计处理依赖。
 
 ### 可执行锁定 Rubric 与上下文动态验证器（Rulers / Agentic Rubrics）
 
-当评分对象从二值/单均值转向多档有序量表、复杂代码仓库或开放式知识推理时，仅靠自由文本 Rubric 提示词与事后均值校正仍面临尺度漂移与上下文失焦两类瓶颈：
-- **可执行锁定 Rubric 编译器（Rulers）**：[*Rulers: Locked Rubrics and Evidence-Anchored Scoring for Robust LLM Judging*](https://arxiv.org/abs/2601.08654)（2026-01）将裁判对齐重构为“编译—执行”问题，直接针对三类高发失效——提示词敏感导致的 Rubric 不稳定、缺乏可审计证据的推理，以及与人类分档边界错位的尺度漂移——提出三步收敛方案：将自然语言标准编译为版本化不可变包（Locked Bundle）、强制结构化解码并绑定确定性证据核验、最后施加轻量 **Wasserstein 分布后校准**以对齐人工评分尺度（在不更新模型参数的前提下，补齐了二值 Rogan–Gladen 与均值 PPI 之外的有序分档校准）。
-- **上下文感知动态验证器（Agentic Rubrics 与回答门控清单）**：对依赖仓库上下文的软件工程任务，[*Agentic Rubrics as Contextual Verifiers for SWE Agents*](https://arxiv.org/abs/2601.04171)（2026-01）让专家代理先交互式读取代码库，再针对具体问题合成结构化 `rubrics.yaml` 对候选补丁评分重排，弥补静态通用 Rubric 对局部约束不敏感的短板；对开放知识推理任务，[*Exploring RLVR for LLMs in Knowledge-Intensive Domains*](https://arxiv.org/abs/2605.18261)（2026-05）将推理过程拆解为可逐项判定“是/否”的子任务核验清单，并引入**终态答案门控（Answer-Gated Reward）**——仅在最终答案正确时才计入过程推理分，防止模型在错误结论上靠形式流畅套取过程奖励（Reward Hacking）。
+下列工作分别处理文本分档、补丁排序和训练奖励，验收目标各不相同。
 
-**[推论]** 动态生成的上下文 Rubric 仍须继承本页的审计纪律：生成物（如 `rubrics.yaml` 或核验清单）应与被评轨迹一并落盘留证，并抽查清单本身是否遗漏关键约束或过度偏向表面格式，避免把一次性的上下文提取错误伪装成客观评分尺。
+- [Rulers v3，§3 表 1、式 (5)–(6)](https://arxiv.org/html/2601.08654v3) 对同一文本评分任务锁定一套标准，按条目核对引用证据。在人工标注的校准集上用二阶多项式特征拟合岭回归，再通过单调分位数映射对齐人工分档。两步拟合结果在留出集上固定。
+- [Agentic Rubrics §3.1–3.2](https://arxiv.org/html/2601.04171v1) 让代理查阅仓库并为具体问题生成 `rubrics.yaml`，用加权的逐项二值判断重排候选补丁。排序分不能代替运行测试的结果。
+- [Knowledge-to-Verification §3.2–3.3](https://arxiv.org/html/2605.18261v1) 把推理核验拆成是非项，仅当最终答案匹配参考答案时才把清单通过率计作推理奖励。该机制依赖可核验的答案。
+
+**[推论]** 动态生成清单时，保留生成所依据的上下文版本、清单和评分记录。抽查清单是否遗漏关键约束。
 
 ## Calibration loop
 
@@ -156,9 +170,7 @@ Similarweb 案例来自单一内部工作流，文章没有公开 Benchmark 数�
 
 Human insight 文章是围绕 LangSmith 功能和一个客户案例的厂商方法说明，没有提供人工审查成本、效果提升或专家一致性的量化对照；它支持上述方法线索，不足以证明人工审查必然优于自动评估、已提升通过率或在所有业务中划算。
 
-Machine Learning Mastery 的文章是方法教程，未给出自身系统性对照实验或完整可运行评测实现。其“标注 30–50 条”“Cohen’s kappa 约 0.6 以上”等数值仅作来源特定起步参考，不是覆盖充分、裁判可靠或允许发布的通用门槛；还需检查类别覆盖、误放过与误拦截及统计不确定性。文章涉及的 QAG、G-Eval 仅作延伸阅读，本页不据此定义统一算法或声称多次评分平均与原论文实现等价；具体实现须另核一手论文与接口能力。
-
-本次新增的三篇 2026 年 arXiv 预印本——Rulers（[arXiv:2601.08654](https://arxiv.org/abs/2601.08654)）、Agentic Rubrics（[arXiv:2601.04171](https://arxiv.org/abs/2601.04171)）与知识密集型清单验证（[arXiv:2605.18261](https://arxiv.org/abs/2605.18261)）——于 2026-11-23 核对公开摘要与方法章节，未在本地复跑代码；其架构机制作为 Rubric 设计与校准范式参考，不直接设定全局默认评测框架。
+Machine Learning Mastery 是方法教程，示例标注量和一致性指标不能证明某个裁判足以用于发布。上述论文支持各自的实验观察和方法，不提供跨场景通用阈值，本页未复跑实验。
 
 ## AI Agent mapping
 

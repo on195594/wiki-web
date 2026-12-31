@@ -1,7 +1,7 @@
 ---
 title: Software Engineering Laws — Scale
 created: 2026-08-10
-updated: 2026-11-29
+updated: 2026-12-26
 type: concept
 tags:
   - research
@@ -14,6 +14,8 @@ sources:
   - raw/articles/laws-of-software-engineering/metcalfes-law.md
   - docs:https://www3.cs.stonybrook.edu/~rezaul/Spring-2012/CSE613/reading/Amdahl-1967.pdf
   - docs:http://www.johngustafson.net/pubs/pub13/amdahl.pdf
+  - https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf
+  - https://gwern.net/doc/economics/automation/metcalfes-law/2013-metcalfe-2.pdf
 status: stable
 description: 用于检索和比较软件系统扩展中的串行瓶颈、固定工作负载与规模化加速公式（Amdahl / Gustafson）及网络效应。
 volatility: low
@@ -32,7 +34,7 @@ aliases:
 
 ## 使用边界
 
-这些记录主要是经验法则，而非法律或具有统一证据强度的科学定律。使用时应先确认讨论对象、工作负载假设和价值度量，不应把模型中的趋势直接当作系统必然结果。
+计算加速比前，先问“同一任务能快多少”还是“同样时间能多做多少”。前者用单处理器运行时间作基准，后者从扩展任务的并行运行时间估算同一任务的单处理器耗时。两种串行占比的分母不同，不能直接混用。讨论网络效应时，还要另行定义价值指标。
 
 ## 法则记录
 
@@ -40,38 +42,37 @@ aliases:
 
 - **ID**：lse-amdahls-law
 - **原陈述**：The speedup from parallelization is limited by the fraction of work that cannot be parallelized.
-- **核心机制**：增加处理器、机器或人员时，只有可并行部分能够随资源增长而加速；串行部分保持不变，并逐渐主导总耗时。按 Gene M. Amdahl（AFIPS Spring Joint Computer Conference，1967，[*Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities* PDF](https://www3.cs.stonybrook.edu/~rezaul/Spring-2012/CSE613/reading/Amdahl-1967.pdf)）的固定工作负载延迟加速比定义，若可并行部分占比为 $p$、串行部分占比为 $s = 1 - p$、并行资源倍数为 $N$，则总加速比为：
-  $$S_{\text{latency}}(N) = \frac{1}{(1 - p) + \frac{p}{N}} = \frac{1}{s + \frac{1 - s}{N}}, \quad \lim_{N \to \infty} S_{\text{latency}}(N) = \frac{1}{1 - p} = \frac{1}{s}$$
-  例如当 $p = 0.90$（串行比例 $s = 0.10$）时，即使并行资源无限增加，理论加速上限也仅为 $10\times$。同一机制也适用于单一数据库、共享服务或集中决策者形成的瓶颈。
-- **适用与评审问题**：[综合] 当前流程中哪些工作必须串行执行？新增资源是否仍会经过同一数据库、共享依赖或决策节点？在扩大资源投入前，能否先缩短或拆除这些串行路径？[推论] 在 LLM 与多智能体系统工程（[llm-engineering-knowledge-map](/concepts/llm-engineering-knowledge-map)）中，父节点规划、上下文汇集、冲突消解与验证门禁构成串行比例 $s$；在扩大并发度 $N$ 前，是否先测量了串行协调与合并耗时占比？
-- **误用与限制**：不能据此断言增加并行资源完全无效；它描述的是串行部分对固定工作量延迟加速上限的约束，不直接刻画随资源同步扩大工作负载规模时的吞吐收益。来源未系统给出反例。
-- **来源**：[amdahls-law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/amdahls-law.md)；[canonical URL](https://lawsofsoftwareengineering.com/laws/amdahls-law/)；[Amdahl (1967, AFIPS) PDF](https://www3.cs.stonybrook.edu/~rezaul/Spring-2012/CSE613/reading/Amdahl-1967.pdf)
+- **核心机制**：Amdahl（1967）讨论了串行开销对并行收益的限制。按 Gustafson（1988，pp. 532–533、图 2a）给出的固定工作量模型，设同一任务在**单处理器**上耗时为 $T_1$，其中串行占比为 $s_A$。若串行耗时不变，其余工作可在 $N$ 个同速处理器上均分，且忽略额外开销，则
+  $$S_{\text{latency}}(N) = \frac{T_1}{T_N} = \frac{1}{s_A + (1-s_A)/N}.$$
+  当 $s_A>0$ 时，$N$ 趋于无穷的加速比极限为 $1/s_A$。例如 $s_A=0.10$ 时，用 10 个处理器可达约 $5.26$ 倍，极限为 $10$ 倍。若 $s_A=0$，模型给出 $S=N$。
+- **适用与评审问题**：[综合] 哪些步骤必须串行？共享数据库能并发处理请求，还是必须逐个执行？[推论] 评估 [多智能体协作](/concepts/llm-engineering-knowledge-map) 时，先测单个执行者完成固定任务的耗时，单列增员后才出现的分工、同步与合并成本。
+- **误用与限制**：新增开销、负载不均或资源竞争会改变实测加速比。仅凭共享服务、人员或智能体的数量，无法确定串行占比。
+- **来源**：[amdahls-law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/amdahls-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/amdahls-law/) · [Amdahl（1967，2007 年重印，见编者按）](https://www3.cs.stonybrook.edu/~rezaul/Spring-2012/CSE613/reading/Amdahl-1967.pdf) · [Gustafson（1988，pp. 532–533）](https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf)
 
 ### Gustafson's Law
 
 - **ID**：lse-gustafsons-law
 - **原陈述**：It is possible to achieve significant speedup in parallel processing by increasing the problem size.
-- **核心机制**：当计算资源增加时，可以扩大待处理的问题规模，让并行部分随处理器数量增长，而串行部分大致保持不变。按 John L. Gustafson（*Communications of the ACM* 31(5): 532–533，1988，[*Reevaluating Amdahl's Law* PDF](http://www.johngustafson.net/pubs/pub13/amdahl.pdf)；与 Edwin H. Barsis 共同提出）的固定时间规模化加速比模型，若在放大后的并行总运行时间中串行与并行占比分别为 $s$ 与 $p$（$s + p = 1$），则相对于单处理器执行同一放大任务的时间，规模化加速比为：
-  $$S_{\text{scaled}}(N) = s + p \cdot N = N + (1 - N)s$$
-  扩展的目标因此可以是相同时间内处理更多数据或更高分辨率的问题，而不只是更快完成同一固定任务。
-- **适用与评审问题**：[综合] 新增核心或机器后，工作负载能否按资源拆分并扩大？额外容量是否承担了更多有效计算？系统设计是否允许通过增加分区、数据量或模型精度来利用扩展资源？
-- **误用与限制**：该机制依赖问题规模能够增长、并行部分能够持续占用新增资源，以及串行部分大致稳定；不能据此假定任意工作负载都可获得近线性的规模化加速。此外，非线性算法会限制新增资源所能换取的问题规模增长：若计算工作量与问题尺寸 $n$ 的三次方成正比，即使理想加速使可处理工作量翻倍，$n$ 也仅增至原来的 $\sqrt[3]{2}$ 倍。这不等于工作量意义上的并行加速失效，须区分问题尺寸、计算工作量与加速比（[Gustafson 1988 原文 PDF](http://www.johngustafson.net/pubs/pub13/amdahl.pdf)）。
-- **来源**：[gustafsons-law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/gustafsons-law.md)；[canonical URL](https://lawsofsoftwareengineering.com/laws/gustafsons-law/)；[Gustafson (1988, CACM) PDF](http://www.johngustafson.net/pubs/pub13/amdahl.pdf)
+- **核心机制**：固定时间预算，随资源增加扩大任务。设扩展任务在 $N$ 个处理器上运行时，串行与并行阶段各占总耗时的 $s_G$ 和 $p_G=1-s_G$。若单处理器完成同一任务的串行耗时不变，并行部分耗时是原来的 $N$ 倍，则
+  $$S_{\text{scaled}}(N) = \frac{T_1(\text{scaled})}{T_N(\text{scaled})} = s_G + Np_G.$$
+  例如扩展任务在 10 个处理器上耗时 10 分钟，其中串行 1 分钟。按模型，单处理器完成它需要 $1+10\times9=91$ 分钟，加速比为 $9.1$ 倍。这里的 $s_G=0.10$ 对应同一任务的 $s_A=1/91$。
+- **适用与评审问题**：[综合] 增加资源后，哪些工作可以继续拆分？同一时间内能处理多少数据或达到多高分辨率？新增的通信、同步与 I/O 是否会挤占有效计算时间？
+- **误用与限制**：近线性扩展依赖并行工作能随资源增加、串行耗时大致稳定。[推论] 还要区分计算量和问题尺寸。若计算量正比于 $n^3$，同样时间能完成两倍计算量，也只能把尺寸 $n$ 增至原来的 $\sqrt[3]{2}$ 倍。
+- **来源**：[gustafsons-law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/gustafsons-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/gustafsons-law/) · [Gustafson（1988，p. 533，图 2b 及正文，公式归功于 E. Barsis 的建议）](https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf)
 
 ### Metcalfe's Law
 
 - **ID**：lse-metcalfes-law
 - **原陈述**：The value of a network is proportional to the square of the number of users.
-- **核心机制**：网络用户增加时，潜在的成对连接数量增长得比用户数量更快；每个新用户可以为既有用户增加新的互动机会，因此网络效应可能推动平台价值快速增长。反向来看，用户流失也会减少其余用户之间的潜在连接。
+- **核心机制**：Metcalfe（2013，p. 28）按每个节点能连接其余 $n-1$ 个节点计数，得到 $n(n-1)$ 条潜在有向连接，以此解释平方近似。[推论] 若按无向配对计，则有 $n(n-1)/2$ 对。从 $n$ 人中离开一人，减少的是涉及该人的 $n-1$ 对，其余用户之间的潜在配对不变。
 - **适用与评审问题**：[综合] 产品价值是否确实来自用户之间的连接与互动？新增用户能否为既有用户创造可用的连接机会？评估增长或流失时，是否区分了用户数、潜在连接数与实际产生的增量价值？
-- **误用与限制**：这是简化模型，并非所有用户都会彼此连接，新增连接的边际价值也可能递减；因此不能把用户数平方直接视为实际业务价值。
-- **来源**：[metcalfes-law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/metcalfes-law.md)；[canonical URL](https://lawsofsoftwareengineering.com/laws/metcalfes-law/)
+- **误用与限制**：从潜在连接数推到总价值，还要假设连接的价值可累加且平均贡献大致稳定。实际互动可能稀疏，新增连接的边际价值也可能递减。
+- **来源**：[metcalfes-law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/metcalfes-law.md) · [汇编条目](https://lawsofsoftwareengineering.com/laws/metcalfes-law/) · [Metcalfe（2013），Metcalfe’s Law after 40 Years of Ethernet，pp. 28–29](https://gwern.net/doc/economics/automation/metcalfes-law/2013-metcalfe-2.pdf)
 
 ## 类别内关系
 
-- [综合] [Amdahl's Law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/amdahls-law.md) 与 [Gustafson's Law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/gustafsons-law.md) 从不同工作负载假设观察并行扩展：前者关注固定问题规模下串行部分形成的上限，后者关注资源增加时扩大问题规模所获得的规模化吞吐。
-- [综合] [Amdahl's Law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/amdahls-law.md) 提醒评审者先识别不会随资源增长而缩短的瓶颈；[Gustafson's Law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/gustafsons-law.md) 则说明，当问题能够拆分和扩大时，新增资源仍可承担有效工作。
-- [综合] [Metcalfe's Law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/metcalfes-law.md) 衡量的是参与者增长带来的潜在连接价值，而 [Amdahl's Law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/amdahls-law.md) 与 [Gustafson's Law](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/laws-of-software-engineering/gustafsons-law.md) 衡量的是计算或组织工作随资源变化的扩展表现；三者均被来源互列为相关法则，但分析对象不同。
+- [综合] [Amdahl's Law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/amdahls-law.md) 提醒评审者识别不会随资源增长而缩短的瓶颈。[Gustafson's Law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/gustafsons-law.md) 则说明，当问题能够拆分和扩大时，新增资源仍可承担有效工作。
+- [综合] [Metcalfe's Law](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/laws-of-software-engineering/metcalfes-law.md) 讨论连接带来的潜在价值，与并行计算的耗时模型分属不同问题。
 
 ## 使用方法
 

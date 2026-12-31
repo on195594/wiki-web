@@ -1,7 +1,7 @@
 ---
 title: 文档解析的结构保真与中间表示
 created: 2026-10-09
-updated: 2026-12-02
+updated: 2026-12-26
 type: concept
 tags:
   - llm
@@ -13,11 +13,12 @@ sources:
   - raw/articles/llamaindex-markdown-is-all-you-need-2026-10-08.md
   - docs:https://www.llamaindex.ai/blog/introducing-the-document-parsing-protocol
   - docs:https://www.parseprotocol.com/
+  - https://www.parseprotocol.com/guide/diagrams-diagrams-and-flowcharts
   - https://epubs.siam.org/doi/10.1137/0218082
   - https://arxiv.org/abs/1911.10683
 status: stable
-description: 结合树编辑距离相似度（TEDS / Zhang–Shasha）、关系元组投影与 DPP 0.1 的 140
-  条裁决约定，解释文档解析中内容与关系的保真边界及中间表示职责分工。
+description: 结合树编辑距离相似度（TEDS / Zhang–Shasha）、关系元组投影与 DPP 0.1
+  的表头与图示规则，解释文档解析中内容与关系的保真边界及中间表示职责分工。
 aliases:
   - document-parsing-fidelity
   - document-intermediate-representation
@@ -34,7 +35,7 @@ volatility: low
 
 **表格验收先查归属，再查数值。** 跨列表头展平后，金额可能一分不差，却被放到了错误的年份。回到原表，沿所选单元格核对表头、单位和脚注；用 HTML `colspan` 表达合并表头，也不能省掉这一步。
 
-本页基于 LlamaIndex 的 [llamaindex-markdown-is-all-you-need-2026-10-08](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/llamaindex-markdown-is-all-you-need-2026-10-08.md) 和 [Document Parsing Protocol（DPP）介绍](https://www.llamaindex.ai/blog/introducing-the-document-parsing-protocol)，适用于 PDF 入库、文档搜索、RAG 和字段抽取的表示选择与质量检查。Markdown 可作为正文的实用起点，复杂表格可补充 HTML，应用字段可用 JSON，视觉信息及溯源需求则按需保留图片、页码与坐标；这不是产品选型或统一格式的强制要求。
+本页基于 LlamaIndex 的 [llamaindex-markdown-is-all-you-need-2026-10-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/llamaindex-markdown-is-all-you-need-2026-10-08.md) 和 [Document Parsing Protocol（DPP）介绍](https://www.llamaindex.ai/blog/introducing-the-document-parsing-protocol)，适用于 PDF 入库、文档搜索、RAG 和字段抽取的表示选择与质量检查。Markdown 可作为正文的实用起点，复杂表格可补充 HTML，应用字段可用 JSON，视觉信息及溯源需求则按需保留图片、页码与坐标；这不是产品选型或统一格式的强制要求。
 
 章节路由：`失败机制：内容留下了，关系丢失了` · `格式按职责分工` · `何时需要独立中间层` · `最小质量检查` · `解析裁决与评估参考：DPP` · `证据与采用边界` · `Relations` · `Related`
 
@@ -96,6 +97,8 @@ $$\text{原始文档 } D_0 \xrightarrow{\pi\text{ (TEDS / DPP)}} M_0 \xrightarro
 
 ## 解析裁决与评估参考：DPP
 
+下列裁决以 DPP 0.1 为范围。读取[流程图规则](https://www.parseprotocol.com/guide/diagrams-diagrams-and-flowcharts)时先核对版本和章节，站点更新后不要仅凭章节号套用旧判据。
+
 LlamaIndex 于 2026-10-28 发布的 [Document Parsing Protocol（DPP）介绍博客](https://www.llamaindex.ai/blog/introducing-the-document-parsing-protocol)（Gauthami Polasani、Pierre-Loic Doulcet）及 [DPP 0.1 规范站点](https://www.parseprotocol.com/)（2026-11-09 在线复核，共 13 章、140 条规则与 145 条说明笔记，源码 MIT 许可、协议与示例 CC BY 4.0，源摘要 `b63884001dbc`）将“页面应如何表示”写成可公开讨论的裁决规则（涵盖文档级约定、版面、标题、正文、列表、表格、表单、图表、图像与流程图等），可作为构造解析检查样例的参考，而不只是统计 OCR 字符是否正确：
 
 - **关系正确**：多层表头、跨列归属、行层级及数值要对应原页面。DPP 博客的同店销售表例子中，年份与季度属于不同表头层级（2023 含 Q1–Q4 与 FY 五列，2024 含 Q1–Q3 三列）；将季度推入正文、丢弃年份或自行拼接原文未印刷的“2024 Q2”标签，在 DPP 下均判为错误。DPP 使用 HTML `<table>` 的 `colspan` 与行缩进 `data-level` 属性保留原印刷层级。
@@ -110,7 +113,7 @@ LlamaIndex 于 2026-10-28 发布的 [Document Parsing Protocol（DPP）介绍博
 
 ## 证据与采用边界
 
-- 来源一为 Murtaza Khomusi 于 2026-10-08 发布的 LlamaIndex 厂商文章（[llamaindex-markdown-is-all-you-need-2026-10-08](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/llamaindex-markdown-is-all-you-need-2026-10-08.md)，选取式来源笔记）；来源二、三为 2026-10-28 发布的 [DPP 介绍博客](https://www.llamaindex.ai/blog/introducing-the-document-parsing-protocol) 与 [DPP 0.1 官方网站](https://www.parseprotocol.com/)（2026-11-09 核对博客、站点规则目录与部分条文；并非逐条合规审计）。未独立测试解析器，也未核验正文链接中的其他商业产品（如 OCRia-1、Extract V2.6）。
+- 来源一为 Murtaza Khomusi 于 2026-10-08 发布的 LlamaIndex 厂商文章（[llamaindex-markdown-is-all-you-need-2026-10-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/llamaindex-markdown-is-all-you-need-2026-10-08.md)，选取式来源笔记）；来源二、三为 2026-10-28 发布的 [DPP 介绍博客](https://www.llamaindex.ai/blog/introducing-the-document-parsing-protocol) 与 [DPP 0.1 官方网站](https://www.parseprotocol.com/)（2026-11-09 核对博客、站点规则目录与部分条文；并非逐条合规审计）。未独立测试解析器，也未核验正文链接中的其他商业产品（如 OCRia-1、Extract V2.6）。
 - 文章足以支持格式能力、失败机制与检查思路，不足以证明 LlamaParse 优于其他工具、Markdown 对所有任务最佳，或中间层一定降低端到端成本。
 - HTML、JSON 和包围盒都不能单独保证解析或语义正确；纯 Markdown 也不能完整替代复杂表格及视觉信息。
 - DPP 是 LlamaIndex 提出的 0.1 工作草案，源自 ParseBench 的标注约定，“settled”仅代表在该草案内部定稿，并非已独立认证或证明行业普遍采用的标准。官网明确说明其下载包中的 checker 是审查指导 skill，不是自动化合规测试套件；没有证据表明采用 DPP 必然提高特定工作流的准确率。

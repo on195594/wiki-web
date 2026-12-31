@@ -1,7 +1,7 @@
 ---
 title: Wiki 知识新鲜度改造：通用原则与历史决策
 created: 2026-08-26
-updated: 2026-11-29
+updated: 2026-12-26
 type: query
 tags:
   - governance
@@ -16,7 +16,7 @@ sources:
   - concepts/hermes-wiki-page-writing-standards.md
   - concepts/hermes-wiki-lint-and-health-check-standards.md
 status: closed
-description: 面向任意知识库提炼证据绑定、时间区分与局部复查原则，保留已关闭的改造决策并与现行 Wiki 规则明确分开。
+description: 已关闭的 2026-08-26 新鲜度改造决策，现行证据规则见「Wiki 知识新鲜度与断言证据绑定」，检索按 Freshness Gate 判断。
 aliases:
   - wiki-freshness-migration-principles
   - wiki-freshness-plan
@@ -28,7 +28,7 @@ volatility: low
 
 # Wiki 知识新鲜度改造：通用原则与历史决策
 
-> 本页保留 2026-08-26 的已关闭决策，不是当前执行入口。现行规则见 [SCHEMA.md](/schema)、[hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards) 与 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path)；旧决策中的“立即生效”和“仅外部厂商”等表述不覆盖现行规范。
+> **历史决策已关闭。** 2026-08-26 方案中的证据维护方法由[现行证据页](/concepts/hermes-knowledge-freshness-and-claim-evidence#当前规则与历史边界)承接。判断一条结论能否使用请读 [Freshness Gate](/concepts/hermes-retrieval-priority-and-answer-path#freshness-gatecanonical-agent-契约)，字段和写作要求见 [SCHEMA.md](/schema) 与 [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)。
 
 ## Summary
 
@@ -51,7 +51,7 @@ volatility: low
 
 > 以下至“目标”均记录 2026-08-26 的历史约定，不能作为当前通用限制或执行规则。
 
-当时决定把 OpenWiki（[langchain-self-correcting-memory-openwiki-2026-08-26](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md)）中有价值的内核吸收到本 Wiki 的日常写作和维护中，但只复用现有 Wiki 机制，不引入新的状态机、正文微语法或验证项目。
+当时决定把 OpenWiki（[langchain-self-correcting-memory-openwiki-2026-08-26](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md)）中有价值的内核吸收到本 Wiki 的日常写作和维护中，但只复用现有 Wiki 机制，不引入新的状态机、正文微语法或验证项目。
 
 具体采用：
 
@@ -63,9 +63,11 @@ volatility: low
 - 未解决的新旧来源冲突按现有规则并列保留日期、来源和冲突，不直接删除旧说法；
 - 保留历史来源，不因局部变化整页重写或删除。
 
-这是一条立即生效的 Wiki 写作约定，不是验证项目、试点项目或新的 workflow gate。
+当时这项写作约定随决策生效，没有另立试点或门禁。
 
 ## 日常执行规则
+
+> 以下记录当时的做法。现在按[现行字段规则](/schema#agent-readable-knowledge-object-convention)判断复核范围，易变性不限于外部厂商产品，局部修改不刷新整页核验。
 
 ### 新建或实际编辑页面时
 

@@ -1,7 +1,7 @@
 ---
 title: 盈利质量与现金转化
 created: 2026-11-14
-updated: 2026-12-02
+updated: 2026-12-26
 type: concept
 tags:
   - investment
@@ -18,18 +18,21 @@ sources:
   - https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/
   - https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html
   - https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations
+  - https://storage.fasb.org/ASU%202022-04.pdf
+  - https://www.ifrs.org/content/dam/ifrs/supporting-implementation/agenda-decisions/2020/supply-chain-financing-arrangements-reverse-factoring-december-2020.pdf
   - https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses.html
   - https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html
+  - https://storage.fasb.org/ASU%202024-03.pdf
+  - https://storage.fasb.org/ASU%202025-01.pdf
   - https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/
+  - https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs18.html
   - docs:https://zenodo.org/records/20650537
   - https://www.tandfonline.com/doi/pdf/10.2469/faj.v55.n5.2296
   - https://www.tandfonline.com/doi/pdf/10.2469/faj.v69.n2.1
   - https://gyanresearch.wdfiles.com/local--files/alpha/SSRN-id997483.pdf
   - https://publications.aaahq.org/accounting-review/article/97/6/91/338/The-Cost-of-Fraud-Prediction-Errors
 status: stable
-description: 公司分析方法卡：基于 Sloan (1996) 应计持续性、Dechow–Dichev (2002)
-  营运资本应计模型与反向保理/费用自然属性拆解新规（IAS 7.44H / ASU 2022-04 / DISE / IFRS
-  18），同口径解释利润与经营现金流差异。
+description: 同口径解释利润与经营现金流差异，核查应计、反向保理和费用拆解，按报告期分别查 DISE 与 IFRS 18 的适用范围。
 aliases:
   - 利润现金转化
   - 应计质量
@@ -47,6 +50,8 @@ verified_at: 2026-12-02
 
 先对齐期间、合并范围与公告版本，再解释利润为什么没有同步变成经营现金流。把差异分成正常经营投入、现金时点变化和待核查异常，不由低现金转化直接判定造假。本卡已完成 Sloan（1996）全文及 Dechow–Dichev（2001/2002）核心回归设定与现金流补充资料规则核对。
 
+核查新披露时先读第 2.1 节。年度报告期从哪一天开始、企业实际采用哪项准则、财报何时发布，是三个不同的问题。准则切换的局部复核期限早于整页期限。
+
 关键词：盈利质量、现金转化、经营现金流、CFO、应计、应收账款、票据、存货、营运资本、一次性损益、会计估计、Sloan、Dechow–Dichev、Dechow-Dichev、未来经营现金流、前视偏差、汇兑损益、汇率、同口径、剔除。
 
 章节路由：`问题` · `来源与实际核对范围` · `适用条件` · `所需证据` · `分析方法` · `常见误判` · `后续验证` · `Relations`
@@ -63,7 +68,7 @@ verified_at: 2026-12-02
 - **Dechow–Dichev（2001/2002）核对范围**：公开工作稿《The Quality of Accruals and Earnings: The Role of Accrual Estimation Errors》（SSRN 277231 / DOI 10.2139/ssrn.277231，2001）与正式版（*The Accounting Review* 77(s-1)，35–59，DOI 10.2308/accr.2002.77.s-1.35，2002）。2026-11-15 核对登记摘要与核心回归设定：模型采用 SFAS No. 95 现金流量表数据（1987–1999 年样本，避免资产负债表法在并购等事件下的测量偏误），将公司层面的营运资本变动对过去、当期和**未来一期经营现金流**回归：$\Delta\text{WC}_t = b_0 + b_1\text{CFO}_{t-1} + b_2\text{CFO}_t + b_3\text{CFO}_{t+1} + \varepsilon_t$（全样本公司层面均值约为 $b_1 = 0.17, b_2 = -0.62, b_3 = 0.09$），以公司残差 $\varepsilon_t$ 的时间序列标准差度量应计质量，数值越大表示质量越低；单期残差绝对值不能无说明替代原指标，并指出该论文不区分“蓄意操纵”与“无意估计误差”，因为两者均降低盈利质量与持续性。
 - **中国现金流量表补充资料核对**：对照 [《企业会计准则第 31 号——现金流量表》应用指南](https://cas.xmu.edu.cn/info/2083/4954.htm)，一般企业在附注补充资料中按间接法披露从净利润到经营现金流净额的调节明细。以下定性检查为**本页推论**，不是直接实施原回归模型。
 - **Brina（2026）大盘股横截面对照**：2026-11-21 读取 Fabio Brina（2026-06-12，[Zenodo:20650537](https://zenodo.org/records/20650537)）《Which Stock Screens Actually Work?》全文，核对表 1 与 §5.10 中 2010–2024 年标普 500 非金融子样本上 Sloan 应计（`n = 1,906`）与 Piotroski F-score（`n = 946`）的秩相关结果；未在本地复跑随附代码与数据集。
-- **供应链金融与费用自然属性拆解披露新规核对**：2026-11-25 在线核对 [IASB 供应商融资安排项目页](https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/)、[IAS 7 汇编版 §44F–44H](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html)（2024-01-01 生效）与 [FASB ASU 2022-04（Subtopic 405-50）](https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations) 的反向保理披露要求，以及 [FASB ASU 2024-03（DISE 损益表费用拆解）](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses.html)、[FASB ASU 2025-01（生效日澄清：2026-12-15 后开始的年度报告期及 2027-12-15 后的中期报告期生效）](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html) 和 [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/)（2027-01-01 生效）按性质拆解关键经营费用的附注规则。
+- **反向保理与费用拆解**。2026-11-25 核对 [IASB 供应商融资修订](https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/)、[FASB ASU 2022-04](https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations)、[FASB ASU 2024-03](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses.html) 及其[生效日澄清](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html)、[IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) 等项目资料。各准则条文与应用推论见第 2.1 节。
 - **盈余操纵与重大错报诊断模型边界核对**：2026-12-02 核对 Messod D. Beneish（1999，*Financial Analysts Journal*，[全文 PDF](https://www.tandfonline.com/doi/pdf/10.2469/faj.v55.n5.2296)）与 Beneish、Lee & Nichols（2013，*FAJ*，[全文 PDF](https://www.tandfonline.com/doi/pdf/10.2469/faj.v69.n2.1)）的 8 变量 M-Score，Patricia M. Dechow、Weili Ge、Chad R. Larson & Richard G. Sloan（2011，*Contemporary Accounting Research*，[SSRN 工作稿 PDF](https://gyanresearch.wdfiles.com/local--files/alpha/SSRN-id997483.pdf)）基于 2,190 份 SEC AAER 的 F-Score，以及 Beneish & Vorst（2022，*The Accounting Review*，[AAAHQ](https://publications.aaahq.org/accounting-review/article/97/6/91/338/The-Cost-of-Fraud-Prediction-Errors)）样本外假阳性/真阳性比率评估。
 
 ## 适用条件
@@ -97,15 +102,29 @@ verified_at: 2026-12-02
 
 ### 2.1 供应链金融（反向保理）与损益费用自然属性拆解核查
 
-- **排查反向保理（Supplier Finance / Reverse Factoring）虚增当期 CFO**：企业在供应商融资安排下由金融机构先行向供应商付款、自身在延长账期后再向金融机构偿付时，若仍将该义务留在“应付账款”或“其他应付款”内，拉长应付周转天数（DPO）会在扩张期一次性推高当期 CFO，却在实质上累积短期刚性偿债义务。对照 2024 年起生效的 [IASB 供应商融资安排修订（IAS 7.44F–44H 及 IFRS 7）](https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/)（条文见 [IAS 7 §44F–44H](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html)）与美股 [FASB ASU 2022-04（ASC 405-50）](https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations)，核查附注三项硬指标：（1）纳入供应商融资计划的负债账面余额及期初期末调节表（rollforward）；（2）**供应商已从融资方收到款项的对应账面金额**（IAS 7.44H(b)(ii)）；（3）计划内应付款的付款期限区间与同类非计划应付账款正常账期的对比。若高 CFO 伴随反向保理余额快速膨胀或付款期显著拉长，不能将该部分营运资本释放外推为可持续经营造血，并须转入 [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk) 检验授信收缩时的现金流回吐风险。
-- **利用费用自然属性附注交叉核验存货积压与资本化异动**：按功能列报营业成本（COGS）与销售管理费用（SG&A）的报表，过去常掩盖计入成本的折旧摊销与当期真实采购现金流出差异。随着美股 [FASB ASU 2024-03（DISE）](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses.html)（经 [ASU 2025-01](https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html) 明确自 2026-12-15 后开始的财年生效）要求公众公司在附注中拆解披露损益表费用项目所含的**存货采购、员工薪酬、不动产厂房设备折旧、无形资产摊销**，以及 [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/)（2027-01-01 生效）要求按功能列报经营费用的企业披露折旧、摊销、员工福利、减值与存货减记的自然属性总额，分析时可将附注“当期存货采购 + 员工薪酬”与现金流量表“购买商品、接受劳务支付的现金 / 支付给职工的现金”及资产负债表存货增幅三方对账，识别固定制造费用吸收在累库期对毛利率的虚增效应。
+**反向保理先查谁提前收款、谁延期付款。** 供应商提前收到融资方付款时，买方可能仍按发票原到期日结算。先按买方采用的准则读附注，再判断是否延付。
+
+| 准则 | 年报核查重点 | 解释边界 |
+|---|---|---|
+| [IAS 7 §§44F–44H、62–63](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html) | 查条款、期初期末负债账面额与列报项目、其中供应商已获融资方付款的部分、计划内与可比计划外应付款的到期日区间，以及非现金变动的类型和影响 | 自 2024-01-01 及以后开始的年度报告期强制适用。首次采用时，比较信息、期初已获付款部分和到期日区间等有过渡豁免 |
+| [US GAAP ASC 405-50-15、50、65](https://storage.fasb.org/ASU%202022-04.pdf) | 查付款与担保条款、买方已向融资方或中介确认有效且尚未支付的义务、列报项目和年度余额调节表（期初、新增、结清、期末） | 供应商可选择是否提前收款，不能把买方确认未付额当作融资方已付款额。常规中期披露要求为期末确认未付额，首次采用年度另查过渡要求 |
+
+[IFRIC 反向保理议程决定，第 2 页](https://www.ifrs.org/content/dam/ifrs/supporting-implementation/agenda-decisions/2020/supply-chain-financing-arrangements-reverse-factoring-december-2020.pdf) 按负债性质区分结算现金流。属于主营业务营运资本的应付款结算计经营活动，实质借款的偿还计筹资活动。买方没有现金收付的融资转换另行披露。ASU 2022-04 规定披露要求，未规定买方如何确认、计量或列报这类义务。
+
+**本页推论。** 若经营性付款实际推迟到下期，当期 CFO 可能暂时增加。结合采购量、应付周转天数（DPO）、非现金变动及期后付款估计影响，不能把计划余额增量直接当作 CFO 增量。授信收缩的影响见 [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk)。
+
+**费用拆解要看准则和年度报告期起点。**
+
+- 采用 US GAAP 的公众企业按 [ASU 2024-03（DISE），Summary 第 2 页](https://storage.fasb.org/ASU%202024-03.pdf) 查持续经营相关费用项目中的存货采购、员工薪酬、折旧和无形资产摊销等。中期适用时间按 [ASU 2025-01 §220-40-65-1(a)](https://storage.fasb.org/ASU%202025-01.pdf) 判断。例如，假设财年从 7 月 1 日开始且未提前采用，2028 年 1–3 月仍属 2027 年 7 月开始的财年，尚未到中期强制披露期。
+- [IFRS 18 §§83、C1](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs18.html) 自 2027-01-01 及以后开始的年度报告期强制适用。经营类别中只要有一项费用按功能列报，就要在同一附注核对折旧、摊销、员工福利、减值损失及转回、存货减记及转回。存货减记不能替代采购额。
+- 有采购和薪酬明细时，与现金支出、存货变化对照，解释付款时点和资本化差异。两套准则均允许提前采用，实际采用和比较数处理以财报附注为准。下方记录的来源仅覆盖 DISE 生效安排。
 
 > [!volatile]
 > verified_at: 2026-12-01
 > review_by: 2027-03-31
 > source: https://www.fasb.org/page/PageContent?pageId=/projects/recently-completed-projects/disaggregation-income-statement-expenses-clarifying-the-effective-date.html
 >
-> 近期准则生效切换窗口：美股公众实体损益表费用拆解准则 FASB ASU 2024-03（经 ASU 2025-01 澄清）自 `2026-12-15` 之后开始的年度报告期（及 `2027-12-15` 之后的中期报告期）强制生效，IFRS 18 自 `2027-01-01` 及以后开始的年度报告期强制生效。本方法卡主体维持 `volatility: low`，但跨 2026–2027 财年首批新规年报披露落地的实务口径与过渡期比较数重述须在 `2027-03-31` 前后定向复核。
+> FASB ASU 2024-03（经 ASU 2025-01 澄清）对采用 US GAAP 的公众企业分两步强制生效。年度披露适用于 `2026-12-15` 之后开始的年度报告期，中期披露适用于 **`2027-12-15` 之后开始的年度报告期内的各中期**。在 `2027-03-31` 前后复核过渡期的实际披露和比较数处理。
 
 ### 3. 一次性损益与估计：拆可持续性，不先判动机
 

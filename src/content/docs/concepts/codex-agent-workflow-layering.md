@@ -1,7 +1,7 @@
 ---
 title: Codex Agent Workflow Layering
 created: 2026-04-17
-updated: 2026-12-01
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -19,7 +19,7 @@ sources:
   - raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md
 status: stable
 volatility: high
-description: 说明 Codex agent 工作流中 prompt、计划、AGENTS、skills、MCP 和自动化的分层职责。
+description: 区分 Codex 的单次任务、仓库规则、配置、技能与自动化职责，按文档快照排查指令发现、配置优先级和技能加载。
 aliases:
   - codex-workflow-layering
   - Codex工作流分层职责
@@ -31,11 +31,13 @@ review_by: 2027-02-10
 # Codex Agent Workflow Layering
 
 ## Summary
-这页提炼 OpenAI 的 Codex best practices（[openai-codex-best-practices-2026-04-17](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/openai-codex-best-practices-2026-04-17.md)）：高质量 agent 工作流不是靠一次性 prompt magic，而是靠分层设计。单次任务目标放在 prompt，长期仓库规则放进 `AGENTS.md`，某类任务的方法沉淀成 skill，repo 外的实时上下文通过 MCP 接入，成熟后的稳定流程再交给 automation 调度。这样才能把“会写代码的助手”变成“可持续复用的工程代理”。
+单次目标和验收条件写进 prompt，长期规则留在 `AGENTS.md`，重复方法沉淀为 skill，需要外部上下文时再接入 MCP，流程稳定后再考虑自动化。依据是 [Codex 最佳实践摘录](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/openai-codex-best-practices-2026-04-17.md)，2026-04-17 是采集日期，原文发布日期未记录。
+
+**排查配置时分三步。** 先看第 3 节的[指令发现范围](https://learn.chatgpt.com/docs/agent-configuration/agents-md)，再看第 4 节的[配置与项目信任](https://learn.chatgpt.com/docs/config-file/config-basic)，最后看第 7 节的[技能发现与启用](https://learn.chatgpt.com/docs/build-skills)。下文保留文档快照，不能直接推定目标版本的默认值和实际加载结果。
 
 ## Freshness scope
 
-本页为混合知识：分层工程方法论可独立复用；文中所涉 Codex 的 `AGENTS.md` 发现链、`config.toml` 层级优先级与 `SKILL.md` 扫描预算已于 2026-11-10 对照官方文档完成核验（各节 `[!volatile]` 块仅作支撑分层职责的时点取证快照，不在库内充当完整配置手册镜像；现行参数语法直接查核官方文档），页面级 `verified_at` 仅代表本页引用的官方文档配置面已全部核对，不代表已完成本机客户端运行测试；Codeplain 案例保留为 2026-06-26 的行业报道参考。使用前按 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 检查关系及适用范围。
+2026-12-26 对照官方文档核对以下指令、配置与技能发现行为，未对每个客户端实测。Codeplain 案例仍是 2026-06-26 的行业报道。
 
 ## Layer model
 ### 1. Prompt defines the current task
@@ -63,13 +65,11 @@ prompt 的职责是把这一次要做什么说清楚。
 ### 3. AGENTS.md stores durable repo rules
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://learn.chatgpt.com/docs/agent-configuration/agents-md
 >
-> 当前官方文档说明 Codex 启动时先取全局指导（`CODEX_HOME`，默认 `~/.codex/`，其下优先 `AGENTS.override.md`，否则 `AGENTS.md`，只取首个非空文件），再沿项目根到当前工作目录逐层发现指令：每目录依次检查 `AGENTS.override.md`、`AGENTS.md` 和 `project_doc_fallback_filenames`，每目录至多取一个文件；没有项目根时只检查当前目录。文件按根到工作目录串接（默认总上限 `project_doc_max_bytes = 32 KiB`），较近目录的指导因出现在后面而覆盖先前指导，不是删除先前文件。此外，可在距离受治理代码最近的 `AGENTS.md` 中添加 `## Code Review Rules` 段落为 GitHub 代码审查定制规则，并可通过 `codex -c log_dir=./.codex-log` 在 `./.codex-log/codex-tui.log` 中审计实际加载的指令文件。此核验仅覆盖文档中的指令发现规则，不验证具体客户端是否正确加载、执行或遵守这些指令。
-
-_As of: 2026-11-10 · Source: [官方文档：How Codex discovers guidance](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance)_
+> 先读全局指导，再从项目根走到工作目录。每个项目目录依次查 `AGENTS.override.md`、`AGENTS.md` 和配置的回退文件，最多选一个。不同层按顺序拼接，较近指导优先；项目文档默认合计上限 32 KiB。没有项目根时只查当前目录的项目指导。
 
 `AGENTS.md` 负责承载仓库级长期规则，例如：
 - 关键入口与非标准目录边界（避免堆砌完整静态目录树概览，实证边界见 [repository-level-code-intelligence-layer](/concepts/repository-level-code-intelligence-layer)）
@@ -83,16 +83,16 @@ _As of: 2026-11-10 · Source: [官方文档：How Codex discovers guidance](http
 核心原则：
 - 短而准，比长而空更有用
 - 同类错误重复出现时再补规则
-- 规则离当前目录越近，优先级越高
+- 比较仓库规则优先级时，先确认文件在本次发现链内，相关文字也没有被读取上限截断。更深子目录的文件不一定进入了当前工作目录的指令链。
 
 ### 4. Config makes behavior consistent
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://learn.chatgpt.com/docs/config-file/config-basic
 >
-> 官方 Config Basics 文档说明：Codex CLI 与 IDE 扩展共享同一配置层，优先级从高到低依次为 CLI flags / `--config`、受信任项目的 `.codex/config.toml`（从项目根到当前目录，越近越优先；未信任项目跳过 `.codex/` 层）、`--profile` 指定的 `~/.codex/<name>.config.toml`、用户级 `~/.codex/config.toml`、云端托管默认项、系统级 `/etc/codex/config.toml` 及内置默认项（组织级强制约束如禁用 `approval_policy = "never"` 或 `sandbox_mode = "danger-full-access"` 则通过独立的 `requirements.toml` 施加）。常用键包括 `model`（文档示例为 `"gpt-6.1-sol"`）、`approval_policy`（如 `on-request`、`never`，旧 `untrusted` 已退役）、`sandbox_mode`（如 `workspace-write`）、命名权限 profile（`:read-only`、`:workspace`、`:danger-full-access`）、`web_search`（默认 `"cached"`，可选 `"indexed"`、`"live"`、`"disabled"`；旧 `[features].web_search*` 布尔开关已弃用）、`personality = "none"`（省略内置风格指令；旧 `friendly` / `pragmatic` 与 `/personality` 命令已移除）、控制子进程环境变量过滤的 `[shell_environment_policy]`（默认拦截含 `KEY`、`SECRET`、`TOKEN` 的变量并支持 `filters` 规则）、Windows 沙箱设置（`[windows]` 配置 `sandbox` 传统回退与 `[features]` 中设置 `prefer_mxc = true` 优先 MXC）、`[features]` 表（如稳定开启的 `apps`、`goals`、`hooks`、`fast_mode`、`multi_agent`、`prefer_mxc`、`remote_plugin`、`shell_snapshot`、`shell_tool`、`unified_exec` 与默认关闭的 `memories`）以及 MCP 配置。
+> 配置默认值从高到低为：命令行覆盖、受信任项目配置（近目录优先）、指定的 profile、用户配置、工作区下发的云端默认值、系统配置、内置默认值。强制要求另行限制可用值，不能靠更高优先级的默认配置绕过。
 
 很多“模型表现不好”的问题，其实是配置问题，例如：
 - 工作目录不对
@@ -125,13 +125,13 @@ MCP 的职责是提供外部实时能力，不负责定义规则、方法或调�
 ### 7. Skills package repeatable methods
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://learn.chatgpt.com/docs/build-skills
 >
-> 官方 Build Skills 文档说明：Codex skill 是包含必填 `SKILL.md`（需含 `name` 与 `description` frontmatter）及可选 `scripts/`、`references/`、`assets/`、`agents/openai.yaml` 的目录，采用渐进披露（初始列表默认最多占用模型上下文窗口的 2% 或 8,000 字符，可通过 `skills.max_context_tokens` 调整至最多 10,000 tokens）。`agents/openai.yaml` 支持配置 UI 展示（`interface`）、隐式触发策略（`policy.allow_implicit_invocation`，默认 `true`；设为 `false` 时仅响应显式 `$skill` 调用）与外部工具依赖（`dependencies.tools`，如 `streamable_http` MCP 服务）。本地发现路径涵盖仓库层 `.agents/skills`（从当前工作目录向上至仓库根）、用户层 `$HOME/.agents/skills`、系统管理层 `/etc/codex/skills` 与内置系统层（如 `$skill-creator`、`$skill-installer`）；可在 `~/.codex/config.toml` 中通过 `skills.config` 表数组（按 `path` 或 `name` 设 `enabled = false`）或 `[skills.bundled]`（`enabled = false`）非破坏性禁用技能，亦可将技能与 MCP 连接器打包为 **plugins** 分发。
+> `SKILL.md` 仍须有 `name` 和 `description`。但从 Codex CLI 0.176.0 起，模型初始列表默认只有名称与位置，选中后再读正文。若任务关键词只在描述中，优先用 `$技能名` 显式指定；`allow_implicit_invocation: false` 禁止隐式调用。初始列表默认上限为上下文的 2%，仅在窗口大小未知时回退到 8,000 字符。
 
-当某类任务反复出现，而且你总在重复同一套 prompt、步骤或纠错逻辑时，它就应该升级成 skill。
+重复出现且验证路径稳定的任务才值得做成 skill。命名要让任务本身可被识别；不要指望加长描述就能改善默认发现。
 
 skill 适合承载：
 - 明确输入/输出
@@ -179,7 +179,7 @@ automation 不负责设计方法，只负责按时间和环境调度已经成熟
 
 ## Spec layer before generation layer
 
-The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）补充了一个 AI coding 分层原则：当 AI 让代码生成变得便宜时，真正应该长期维护的可能不是生成出的实现代码，而是表达业务意图、约束和验收边界的 spec。实现代码更接近派生产物；spec、测试、接口契约和审查记录才是跨 agent、跨会话保留上下文的事实源。
+The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）补充了一个 AI coding 分层原则：当 AI 让代码生成变得便宜时，真正应该长期维护的可能不是生成出的实现代码，而是表达业务意图、约束和验收边界的 spec。实现代码更接近派生产物；spec、测试、接口契约和审查记录才是跨 agent、跨会话保留上下文的事实源。
 
 AI Agent 对这篇文章的采纳边界：
 - 对中等以上 AI 编程任务，先按项目现有方法将需求收敛为可验证 contract，再派生 plan、tests、subagent/coding-agent 任务和 code review。

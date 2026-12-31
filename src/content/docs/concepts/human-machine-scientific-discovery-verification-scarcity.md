@@ -1,7 +1,7 @@
 ---
 title: Human-Machine Scientific Discovery and Verification Scarcity
 created: 2026-08-18
-updated: 2026-12-02
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -12,7 +12,12 @@ tags:
   - decision
 sources:
   - raw/articles/towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15.md
+  - https://arxiv.org/abs/2607.27197
+  - https://arxiv.org/abs/2607.28785
+  - https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/
+  - https://openai.com/index/model-disproves-discrete-geometry-conjecture/
   - docs:https://arxiv.org/pdf/2609.19644
+  - https://arxiv.org/html/2609.19644v1
   - https://lawrencecpaulson.github.io/2022/01/05/LCF.html
   - https://arxiv.org/abs/1501.02155
   - https://pages.ucsd.edu/~cmckenzie/Rosenthal1979PsychBulletin.pdf
@@ -39,7 +44,7 @@ verified_at: 2026-11-02
 
 这不是“AI 已经自动化科学发现”的结论，而是一条更窄的工作原则：**实验产量增加不会自动增加可信知识；验证器、形式化工具和同行评审各自只覆盖不同的证明义务。**
 
-原有数学案例来自 Sean Moran 的个人实验 [towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15.md)：原文不是同行评审研究，其 Hadamard 搜索范围和四平衡点 Maxwell 候选均保留为作者自述，不能升级为数学事实。下文另以 ScientistTwo 预印本提供机器学习研究闭环的实证案例，同样区分作者报告与独立验证。
+原有数学案例来自 Sean Moran 的个人实验 [towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15.md)：原文不是同行评审研究，其 Hadamard 搜索范围和四平衡点 Maxwell 候选均保留为作者自述，不能升级为数学事实。下文另以 ScientistTwo 预印本提供机器学习研究闭环的实证案例，同样区分作者报告与独立验证。
 
 章节路由：`Core distinction: abundance is not acceptance` · `Verification is a coverage lattice, not one score` · `Negative results are bounded knowledge assets` · `Status ledger before narrative confidence` · `Human role moves upstream and downstream` · `Skill formation and reviewer supply` · `Knowledge infrastructure implications` · `Empirical case: ScientistTwo and the cost of closing the loop` · `EVA：基准、结构相似度与功能验证` · `Evidence boundary` · `Layer routing` · `Relations`
 
@@ -72,7 +77,7 @@ verified_at: 2026-11-02
 
 ### Complete deterministic certificate
 
-对一个具体 Hadamard 候选矩阵，验收谓词可以被完整编码：用精确整数计算 `H × Hᵀ`，要求结果等于 `668I`。如果输入候选完整、实现正确，这个检查可以对该候选给出无歧义裁决。
+验收一个 668 阶 Hadamard 候选时，先确认矩阵是 `668 × 668` 且各项都是 `+1` 或 `−1`，再用精确整数运算检查 `H × Hᵀ = 668I`。仅检查乘积会漏掉非法元素。
 
 这种门禁适合：
 
@@ -98,7 +103,7 @@ verified_at: 2026-11-02
 
 #### 理论锚点：候选核验、de Bruijn 准则与规约翻译边界
 
-1. **有限候选的确定性核验**：对阶数 $n=668$ 的 Hadamard 候选，未经约简的 $\{\pm1\}^{n\times n}$ 空间有 $2^{n^2}$ 个矩阵；单个完整候选的谓词 $\mathcal{V}_{\text{det}}(H) \iff H H^\top = nI_n$ 可用 $\mathcal{O}(n^3)$ 次整数算术操作检查。大候选空间与廉价核验形成搜索/检查的不对称，但不能据此证明所有构造算法都需指数时间，或把特定阶数的搜索当作已证明 NP 完全的问题。核验结论仍以输入完整、候选元素合法和实现正确为前提。
+1. **有限候选的确定性核验**。对 $n$ 阶候选，直接计算上述乘积需要 $\mathcal{O}(n^3)$ 次整数算术操作。候选空间大、检验单个候选相对容易，不能据此断言所有构造算法都需要指数时间。
 2. **de Bruijn 准则与 LCF 架构并不相同**：Lawrence C. Paulson（2022，[The de Bruijn criterion vs the LCF architecture](https://lawrencecpaulson.github.io/2022/01/05/LCF.html)）区分两种信任边界：de Bruijn 准则要求可由独立检查器核验的证明对象；LCF 架构则通过抽象定理类型，使定理只能经可信推理规则构造，并不要求实际导出低层证明对象。不能把 HOL Light、Rocq 与 Lean 一概描述为相同的“证明项类型检查”实现。
 3. **形式化规约边界**：Thomas Hales 等人的开普勒猜想形式化证明（Flyspeck，2017 年论文，[arXiv:1501.02155](https://arxiv.org/abs/1501.02155)）可用于理解大型形式化的验证边界。形式推导 $\Gamma_{\text{formal}} \vdash \phi_{\text{formal}}$ 的可信性以所用逻辑、假设和可信计算基正确为条件；它不自动证明形式命题忠实表达了领域原问题。本页将这一边界迁移至 Maxwell 案例是工程解释，而非 Flyspeck 对该案例的验证：若只有代数核心进入 Lean，其他几何、分析与量词桥梁仍停留在非形式草稿中，内核通过不能推出整条物理/数学定理已被验证。
 
@@ -198,11 +203,17 @@ known_failures
 
 ## Empirical case: ScientistTwo and the cost of closing the loop
 
-Jaehyun Nam 等人的 [ScientistTwo 预印本](https://arxiv.org/pdf/2609.19644)（arXiv:2609.19644v1，2026-09-17）研究的是给定已有顶会论文对应的问题后，自动提出改进方案，而不是由系统独立选择值得研究的问题。其流程将局限诊断、假设生成、子集筛选与完整基准测试、消融剪枝、模拟同行评审及补充实验串成有界循环；这为“候选生成之后，验证和评审仍是瓶颈”提供一个具体工程案例，不替代本页对知识准入的分层判断。
+[Nam 等人的 ScientistTwo 预印本 v1](https://arxiv.org/html/2609.19644v1)研究给定已有论文的问题与代码后，系统能否提出改进。系统先在子集上筛选方案，再做完整实验、消融和模拟评审，并按评审意见追加实验（§3）。选题已由输入限定。
 
-**作者报告的范围内结果**：在选取的 107 个机器学习研究问题中，86 个相对原有人类方法取得改进（80.4%），平均相对提升 25.2%。论文用 ScholarPeer 和开发时未使用的 Stanford Agentic Reviewer 评估生成论文，分别报告 91.9% 和 72.1% 的模拟接受率；这不是实际会议录用率，前者还参与了论文迭代。另有 9 名人类评审者评价 33 篇生成论文：整体成熟度单独评分为 3.7/5，与人类论文比较的整体偏好为 3.0/5（持平），不能概括为“超越人类评审”。同一批 NeurIPS 来源问题的成本分析报告平均每项约 2.5 天、3,765 美元（模型调用及虚拟机），说明多轮实验和评审反馈并非低成本默认流程。
+读这项结果时，先区分**全部问题、成功案例和接受人工评审的子集**。
 
-**证据边界**：上述数字是作者在自选任务、模型和评审器下的报告；本页未重跑代码、核查全部 71 页附录，亦未获得真实会议录用结果。2026-11-02 在线复核了 `raw/` 快照及 arXiv:2609.19644v1 摘要与第 3 节方法描述，实验比例与成本数值沿用入库时对 PDF 正文至结论的核读记录（图表及嵌入的样例论文页存在文本提取局限）；早先自动摘要误称正文没有成本分析和人类评审，不能将该摘要当作原始证据。可迁移的是“子集筛选后再扩大实验、把消融和反驳落成可执行验证、区分模拟评分与专家/共同体认可”的判断框架，不是其成功率、评审阈值或整套昂贵多智能体流程。
+| 要回答的问题 | 原文的统计范围与结果 |
+| --- | --- |
+| 多少问题做出了改进？ | [表 3–4](https://arxiv.org/html/2609.19644v1)中，107 个问题有 86 个成功（80.4%）。**仅在这 86 个成功案例中**，相对人类基线的提升均值为 25.2%，中位数为 7.7%。不能把均值当成随机选一个问题的预期增益。 |
+| 生成稿件能否通过模拟评审？ | [§3.5、§4 Common Setup 和表 2](https://arxiv.org/html/2609.19644v1)中，86 篇生成稿件的模拟接受率分别为 91.9% 和 72.1%。前者来自参与改稿的 ScholarPeer，后者来自开发时未用的 Stanford Agentic Reviewer。两者都不代表真实会议录用率。 |
+| 人工比较与成本覆盖哪些任务？ | [表 3、表 10 和图 11](https://arxiv.org/html/2609.19644v1)中，NeurIPS 来源的 38 个问题有 33 个成功。9 位评审者对这 33 篇稿件与人类论文的总体相对偏好均分为 3.0/5，恰为量表中点。成本分析也只覆盖 33 个 NeurIPS 来源问题，平均每项约 2.5 天、3,765 美元，含模型调用和虚拟机。 |
+
+**审查建议**。把失败任务留在成功率的分母里，另报成功后的增益分布。记录评审器是否参与迭代，说明人工抽查和成本统计涵盖哪些任务。此处核对的是论文正文和原表，未独立复现实验或重算单篇论文增益。
 
 ## EVA：基准、结构相似度与功能验证
 
@@ -218,10 +229,12 @@ Jaehyun Nam 等人的 [ScientistTwo 预印本](https://arxiv.org/pdf/2609.19644)
 
 ### Primary-source points independently checked
 
-- arXiv:2607.27197 的摘要确实报告五个正点电荷产生至少 24 个非退化临界点，并反驳一般 Maxwell 猜想；论文披露构造想法由模型建议、数学细节由作者验证。
-- arXiv:2607.28785 的摘要和 Theorem 1.1 确实把三个正电荷的上界从 12 改进到 6，并披露 Claude 辅助及作者独立验证。
-- Google DeepMind 官方 AlphaEvolve 文章确实报告“50 多个问题、约 75% 重现已知最佳、约 20% 改进”，但这是组织自报结果，只能保留为来源特定证据。
-- OpenAI 官方页面确实报告模型提出单位距离反例并由外部数学家检查；这不能外推为一般自治科研能力。
+以下四项沿用[入库时记录的原始来源](https://github.com/on195594/wiki/blob/main/raw/articles/towardsdatascience-mathematical-experiments-human-machine-teaming-2026-08-15.md)。前两篇论文分别研究五个电荷与三个电荷的情形，不能据此确认个人实验提出的四平衡点候选。
+
+- [arXiv:2607.27197](https://arxiv.org/abs/2607.27197) 的摘要报告五个正点电荷产生至少 24 个非退化临界点，并反驳一般 Maxwell 猜想；论文披露构造想法由模型建议、数学细节由作者验证。
+- [arXiv:2607.28785](https://arxiv.org/abs/2607.28785) 的摘要和 Theorem 1.1 把三个正电荷的上界从 12 改进到 6，并披露 Claude 辅助及作者独立验证。
+- [Google DeepMind 的 AlphaEvolve 公告](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)报告“50 多个问题、约 75% 重现已知最佳、约 20% 改进”，但这是组织自报结果，只能保留为来源特定证据。
+- [OpenAI 的单位距离问题公告](https://openai.com/index/model-disproves-discrete-geometry-conjecture/)报告模型提出单位距离反例并由外部数学家检查；这不能外推为一般自治科研能力。
 
 ### Not independently established
 

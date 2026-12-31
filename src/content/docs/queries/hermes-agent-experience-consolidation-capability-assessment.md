@@ -1,7 +1,7 @@
 ---
 title: Agent 经验固化能力评估：通用框架与历史案例
 created: 2026-05-11
-updated: 2026-11-29
+updated: 2026-12-26
 type: query
 tags:
   - agent
@@ -17,8 +17,13 @@ sources:
   - concepts/production-ai-agent-evaluation-framework.md
   - raw/articles/venturebeat-anthropic-dreaming-ai-agents-2026-05-07.md
   - docs:https://hermes-agent.nousresearch.com/docs
+  - https://github.com/NousResearch/hermes-agent/issues/10771
+  - https://github.com/NousResearch/hermes-agent/issues/5533
+  - https://github.com/NousResearch/hermes-agent/issues/18885
+  - https://github.com/NousResearch/hermes-agent/issues/7816
 status: closed
-description: 以通用职责、提供方式和验证程度评估 Agent 经验固化闭环，并将具体产品能力隔离为已关闭的版本历史案例。
+description: 已关闭的 Hermes v0.13.0 评估，保留 2026-05-11 的文档与提案线索，现行方法见 Agent
+  Experience Consolidation Loops。
 volatility: low
 aliases:
   - agent-experience-capability-assessment
@@ -32,9 +37,9 @@ aliases:
 
 ## Summary
 
-评估任意 Agent 的经验固化能力，应检查“取得授权证据 → 提炼候选经验 → 路由到合适载体 → 验证效果 → 后续复用与失效处理”的完整链路，而不是由某个产品名、记忆工具或“自学习”宣传推断闭环已经成立。方法 owner 是 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)；效果与工具行为的评估边界见 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)。
+**历史评估已关闭。** 需要设计或审查当下的经验固化流程，请先读[现行方法](/concepts/agent-experience-consolidation-loops)和 [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)。下面的产品案例只回答 2026-05-11 当时从 Hermes v0.13.0 材料中能看到什么。
 
-本页保留已关闭的研究记录；下面的通用核查框架是可迁移的设计建议，不表示重新开启旧版本评估，也不声称任何当前产品已实现这些能力。
+可复用的是核查顺序。先找有权使用的原始证据，再看候选经验如何提炼、保存、验证、复用和失效。文档描述、社区提案与实际部署效果要分别判断。
 
 ## 通用能力核查框架
 
@@ -63,7 +68,7 @@ aliases:
 以下保留基于 2026-05-11 时 Hermes Agent v0.13.0 公开文档与公开 issue 的历史评估，2026-08-18 关闭。具体功能、命令和 issue 状态只属于该快照，不能推广为其他 Agent 的必备接口或当前 Hermes 能力；使用前须重新核验官方资料与目标部署。
 
 ## Question recorded for the 2026-05-11 / v0.13.0 snapshot
-结合 Anthropic `dreaming` / `outcomes` / multi-agent orchestration 这篇文章（[venturebeat-anthropic-dreaming-ai-agents-2026-05-07](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/venturebeat-anthropic-dreaming-ai-agents-2026-05-07.md)），当时评估的 Hermes Agent v0.13.0 是否原生具备类似能力？哪些在该版本中有公开原生证据，哪些只能组合实现，哪些尚未确认？
+结合 Anthropic `dreaming` / `outcomes` / multi-agent orchestration 这篇文章（[venturebeat-anthropic-dreaming-ai-agents-2026-05-07](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/venturebeat-anthropic-dreaming-ai-agents-2026-05-07.md)），当时评估的 Hermes Agent v0.13.0 是否原生具备类似能力？哪些在该版本中有公开原生证据，哪些只能组合实现，哪些尚未确认？
 
 ## Snapshot answer
 截至 2026-05-11 / v0.13.0 这一历史快照，公开文档描述了 memory、session search、skills、skill curator、cron、subagent delegation、goal/judge loop 和工具验证面；公开证据没有证明存在完整等价 Anthropic Dreaming 的一键原生闭环，也没有证明 `/dreaming` 或 Auto Dream 已成为该版本的公开能力。
@@ -81,7 +86,7 @@ session/project evidence
 
 ## Evidence checked for the 2026-05-11 / v0.13.0 snapshot
 
-以下条目记录当时检查到的材料，不声明当前版本仍具备相同行为。
+下列文档描述来自当时的评估记录。所列 [Hermes 文档入口](https://hermes-agent.nousresearch.com/docs) 会随版本变化，本页没有固定到 v0.13.0 的文档或源码提交。复查旧行为时须另找对应版本材料。议题链接按原记录的编号定位，提案和当时的开闭状态都不能证明功能已交付。
 
 ### Official Hermes docs reviewed for the 2026-05-11 / v0.13.0 snapshot
 - Main docs describe Hermes as having a closed learning loop: agent-curated memory, skill creation from experience, skill self-improvement, FTS5 session search, and Honcho user modeling.
@@ -95,10 +100,10 @@ session/project evidence
 ### Community signals recorded for the 2026-05-11 / v0.13.0 snapshot
 Relevant public issues found during that assessment:
 
-- `NousResearch/hermes-agent#10771` — Automatic Memory Consolidation / Auto Dream: open when checked on 2026-05-11. Proposed scheduled memory cleanup, deduplication, contradiction handling, and pruning.
-- `NousResearch/hermes-agent#5533` — first-class Dreaming reflection mode: open when checked on 2026-05-11. Proposed `/dreaming` across CLI and gateway; it was not present in the snapshot's reviewed checkout evidence.
-- `NousResearch/hermes-agent#18885` — allow memory provider tools in cron jobs: open when checked on 2026-05-11. It indicated that cron-based memory maintenance was desired but constrained in that evidence window.
-- `NousResearch/hermes-agent#7816` — skill lifecycle management: the snapshot recorded curator-side work as largely landed, with remaining gaps around negative-claim revalidation / stale prompt filtering.
+- [NousResearch/hermes-agent#10771](https://github.com/NousResearch/hermes-agent/issues/10771) — Automatic Memory Consolidation / Auto Dream: open when checked on 2026-05-11. Proposed scheduled memory cleanup, deduplication, contradiction handling, and pruning.
+- [NousResearch/hermes-agent#5533](https://github.com/NousResearch/hermes-agent/issues/5533) — first-class Dreaming reflection mode: open when checked on 2026-05-11. Proposed `/dreaming` across CLI and gateway; it was not present in the snapshot's reviewed checkout evidence.
+- [NousResearch/hermes-agent#18885](https://github.com/NousResearch/hermes-agent/issues/18885) — allow memory provider tools in cron jobs: open when checked on 2026-05-11. It indicated that cron-based memory maintenance was desired but constrained in that evidence window.
+- [NousResearch/hermes-agent#7816](https://github.com/NousResearch/hermes-agent/issues/7816) — skill lifecycle management: the snapshot recorded curator-side work as largely landed, with remaining gaps around negative-claim revalidation / stale prompt filtering.
 
 ## Capability classification
 

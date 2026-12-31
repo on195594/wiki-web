@@ -1,7 +1,7 @@
 ---
 title: 资产负债表、偿债能力与财务困境风险
 created: 2026-11-19
-updated: 2026-12-02
+updated: 2026-12-26
 type: concept
 tags:
   - investment
@@ -16,10 +16,12 @@ sources:
   - https://www.tylergshumway.org/Shumway-ForecastingBankruptcyAccurately-2001.pdf
   - https://www.tylergshumway.org/Bharath-ForecastingDefaultMerton-2008.pdf
   - https://www.nber.org/system/files/working_papers/w12362/w12362.pdf
+  - https://campbell.scholars.harvard.edu/sites/g/files/omnuum5881/files/campbell/files/campbellhilscherszilagyi_jf2008.pdf
   - https://www.emerald.com/rbf/article/18/6/590/1393252/The-distress-risk-puzzle-in-China-a-mispricing
   - https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/
   - https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html
   - https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations
+  - https://www.ifrs.org/content/dam/ifrs/supporting-implementation/agenda-decisions/2020/supply-chain-financing-arrangements-reverse-factoring-december-2020.pdf
 status: stable
 description: 公司分析方法卡：基于 Damodaran 困境估值截断模型、Altman Z-score、Shumway 动态风险率与
   Bharath–Shumway 朴素违约距离、Campbell 困境风险之谜及反向保理隐性负债核查，检验债务到期墙与永久本金损失风险。
@@ -48,8 +50,8 @@ verified_at: 2026-12-02
 
 - Aswath Damodaran，《[Valuing Distressed and Declining Companies](https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/NewDistress.pdf)》（2009-06）、《[The Cost of Distress: Survival, Truncation Risk and Valuation](https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/distresspaper.pdf)》与专题说明页《[Dealing with Distress in Valuation](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/distresspaper.htm)》。2026-11-19 核对持续经营估值与困境出售价值加权框架（预期破产成本与困境概率 $\pi_{\text{distress}}$ 的三种估计路径：债券评级累计违约率、Probit 模型、债券市场价格反推）；未逐项复算原文个股算例。
 - Edward I. Altman（1968，*The Journal of Finance* 23(4), 589–609，[DOI 10.1111/j.1540-6261.1968.tb00843.x](https://doi.org/10.1111/j.1540-6261.1968.tb00843.x)）与 Edward I. Altman（2000，NYU Stern，《[Predicting Financial Distress of Companies: Revisiting the Z-Score and ZETA Models](https://scispace.com/pdf/predicting-financial-distress-of-companies-revisiting-the-z-53ar9ue50t.pdf)》）。2026-11-19 核对经典公开制造业五因子实用小数口径（$X_1$–$X_4$ 取小数、$X_5$ 取倍数且系数由 `0.99` 圆整为 `1.0`）、1997–1999 年 120 家违约样本的事前 1 期第一类检验准确率（`2.67` 阈值下 `94%`，`1.81` 阈值下 `84%`；论文发表前十年的 Compustat 制造业第二类误报率升至约 `15%–20%`）以及约 2 年（平均约 20 个月）的有效预警窗口；`Z'` 与 `Z''` 变体的分区阈值沿用后续文献常见口径，未逐页复算 2000 年论文全部附表。
-- [IASB 供应商融资安排披露修订（IAS 7.44F–44H 及 IFRS 7）](https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/)（条文见 [IAS 7 汇编版](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html)）与 [FASB ASU 2022-04（Subtopic 405-50）](https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations)。2026-11-25 在线核对反向保理余额调节表、融资方已代付金额与账期区间披露规则在偿债压力测试中的应用边界。
-- **动态风险率、朴素违约距离与“困境风险之谜”**：2026-12-02 核对 Tyler Shumway（2001，*The Journal of Business*，[全文 PDF](https://www.tylergshumway.org/Shumway-ForecastingBankruptcyAccurately-2001.pdf)）离散时间 Hazard Model、Sreedhar T. Bharath & Tyler Shumway（2008，*The Review of Financial Studies*，[全文 PDF](https://www.tylergshumway.org/Bharath-ForecastingDefaultMerton-2008.pdf)）Naive DD 近似方程，以及 John Y. Campbell、Jens Hilscher & Jan Szilagyi（2008，*The Journal of Finance*，[NBER WP 12362 全文 PDF](https://www.nber.org/system/files/working_papers/w12362/w12362.pdf)）8 变量动态 Logit 模型与困境风险异象（另核对 2026 年中国 A 股 4,700 余家公司复现研究 [Review of Behavioral Finance 2026](https://www.emerald.com/rbf/article/18/6/590/1393252/The-distress-risk-puzzle-in-China-a-mispricing) 摘要）。
+- [IASB 供应商融资安排披露修订（IAS 7.44F–44H 及 IFRS 7）](https://www.ifrs.org/projects/completed-projects/2023/supplier-finance-arrangements/)（条文见 [IAS 7 汇编版](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html)）与 [FASB ASU 2022-04（Subtopic 405-50）](https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations)。2026-11-25 在线核对供应商融资披露项目。两套准则的余额口径与调节表要求分见 [earnings-quality-and-cash-conversion](/concepts/company-analysis/earnings-quality-and-cash-conversion) 第 2.1 节，本页按 [IFRIC 反向保理议程决定，第 2 页](https://www.ifrs.org/content/dam/ifrs/supporting-implementation/agenda-decisions/2020/supply-chain-financing-arrangements-reverse-factoring-december-2020.pdf) 讨论集中付款与融资撤回风险。
+- **动态风险率、朴素违约距离与“困境风险之谜”**：2026-12-02 核对 Tyler Shumway（2001，*The Journal of Business*，[全文 PDF](https://www.tylergshumway.org/Shumway-ForecastingBankruptcyAccurately-2001.pdf)）离散时间 Hazard Model、Sreedhar T. Bharath & Tyler Shumway（2008，*The Review of Financial Studies*，[全文 PDF](https://www.tylergshumway.org/Bharath-ForecastingDefaultMerton-2008.pdf)）Naive DD 近似方程，以及 John Y. Campbell、Jens Hilscher & Jan Szilagyi（[NBER 工作稿 12362](https://www.nber.org/system/files/working_papers/w12362/w12362.pdf)）的动态 Logit 模型与困境风险异象（另核对 2026 年中国 A 股研究 [Review of Behavioral Finance 2026](https://www.emerald.com/rbf/article/18/6/590/1393252/The-distress-risk-puzzle-in-China-a-mispricing) 摘要）。下文美国收益数据取自 [2008 年期刊版](https://campbell.scholars.harvard.edu/sites/g/files/omnuum5881/files/campbell/files/campbellhilscherszilagyi_jf2008.pdf) 表 VI。
 
 标为“本页推论”的内容是应用建议，原文没有。
 
@@ -103,19 +105,28 @@ Z-score 的有效预警窗口主要在破产前约两年内（Altman 2000 指出
 
 ### 2.1 动态风险率模型、朴素违约距离与“困境风险之谜”
 
-- **超越静态判别（Shumway 2001 Hazard Model）**：[Shumway（2001）](https://www.tylergshumway.org/Shumway-ForecastingBankruptcyAccurately-2001.pdf) 指出，Altman 静态单期判别模型只取每家公司破产前一年或期末单点，忽略了此前的风险暴露期（period at risk），导致样本选择偏差且估计量不一致；在多期 Logit（等价于离散时间 Hazard Model）下重估 Altman 五变量，超过一半会计比率（`WC/TA`、`RE/TA`、`S/TA`）不再显著。在 1984–1992 年样本外预测中，按 Altman 原系数排序，风险最高的 10% 公司覆盖了全部实际破产事件的 `42.3%`；改用 `NI/TA`、`TL/TA` 加相对市值、过去 1 年超额收益和特质波动率的混合 Hazard Model，风险最高的 10% 公司覆盖 **`75.0%`** 的实际破产事件，风险最高的 20% 覆盖 `87.5%`，说明**价格与波动率等前瞻性市场变量比纯滞后财报比率更能及时捕捉信用恶化**。
-- **朴素违约距离（Bharath & Shumway 2008 Naive DD）**：[Bharath & Shumway（2008）](https://www.tylergshumway.org/Bharath-ForecastingDefaultMerton-2008.pdf) 证明无需迭代求解 Merton (1974) 非线性方程，直接令违约点 $F = \text{短期债务} + 0.5\times\text{长期债务}$、资产波动率近似为 $\text{naive }\sigma_V = \frac{E}{E+F}\sigma_E + \frac{F}{E+F}(0.05 + 0.25\sigma_E)$，即可算得：
+- **动态破产风险。** [Shumway（2001）表 2、3、6、7](https://www.tylergshumway.org/Shumway-ForecastingBankruptcyAccurately-2001.pdf) 用多期 Logit 纳入公司各年面临破产风险的观测，避免单期抽样遗漏早期信息。重估 Altman 五变量时，仅 EBIT/总资产和股权市值/总负债显著。在 1984–1992 年样本外检验中，按原 Altman 系数排序，最高风险十分位覆盖 111 起破产中的 `42.3%`，同一变量组改用动态模型后为 `67.6%`。加入市场变量的另一模型使用净利润/总资产、总负债/总资产、相对市值、过去一年超额收益和特质波动率，最高风险十分位覆盖 112 起中的 `75.0%`，前两个十分位合计覆盖 `87.5%`。两表样本和变量不同，不能将覆盖率差全部归给市场信息。
+- **朴素违约距离。** [Bharath & Shumway（2008）§§2.3、3](https://www.tylergshumway.org/Bharath-ForecastingDefaultMerton-2008.pdf) 构造了无需迭代的近似指标。用股权市值 $E$、债务近似值 $F = \text{流动负债中的债务} + 0.5\times\text{长期债务}$、股票收益年化波动率 $\sigma_E$、上年股票收益率 $r_{i,t-1}$ 和以年计的期限 $T$，估算资产波动率 $\text{naive }\sigma_V = \frac{E}{E+F}\sigma_E + \frac{F}{E+F}(0.05 + 0.25\sigma_E)$，再计算
 
 $$\text{naive } DD = \frac{\ln[(E+F)/F] + (r_{i,t-1} - 0.5\,\text{naive }\sigma_V^2)T}{\text{naive }\sigma_V\sqrt{T}}$$
 
-在 1980–2003 年 1,449 起违约样本外检验中，$\pi_{\text{naive}} = N(-\text{naive }DD)$ 选出的最高风险十分位覆盖了全部实际违约事件的 **`65.8%`**；用迭代版 Merton DD 排序，覆盖率为 `64.9%`，与 `NI/TA` 结合的扩展 Hazard Model 为 `75.8%`。这些比例的分母是实际违约事件数，不是最高风险组的公司数。但市场结构模型依赖市场有效性（如安然舞弊曝光前股价高企会低估违约概率），且不适用于金融股。
-- **困境风险之谜（Campbell, Hilscher & Szilagyi 2008）**：[Campbell 等（2008）](https://www.nber.org/system/files/working_papers/w12362/w12362.pdf) 用市场总资产（$MTA = E + TL$）替代账面总资产构建 8 变量动态模型（伪 $R^2 = 0.312$），实证发现**高困境风险股票不仅没有正风险溢价补偿，反而产生显著异常低收益**：1981–2003 年最危险 `1%` 组合年化超额收益 **`-16.30%`**（FF 三因子 Alpha **`-24.25%`**，年化波动率 `39.4%`），做多最安全 `10%` 兼做空最危险 `10%` 组合年化三因子 Alpha 达 `+22.89%`（2026 年中国 A 股 4,700 余家公司研究亦复现该错误定价异象，见 [RBF 2026](https://www.emerald.com/rbf/article/18/6/590/1393252/The-distress-risk-puzzle-in-China-a-mispricing)）。这从资产定价层面否定了“低市净率/跌深困境股自带高补偿”的直觉，为规避高违约概率标的提供直接实证支撑。
+[论文表 4](https://www.tylergshumway.org/Bharath-ForecastingDefaultMerton-2008.pdf) 按季度排序，比较各模型最高风险十分位覆盖的实际违约事件占比。朴素模型用 $\pi_{\text{naive}}=N(-\text{naive }DD)$ 排序，$N$ 为标准正态累积分布函数。
+
+| 表 4 样本 | 实际违约数 | 迭代 Merton DD | 朴素 DD | 扩展风险率模型 7 |
+|---|---:|---:|---:|---:|
+| A，1980–2003 年 | 1,449 | 64.9% | 65.8% | 该期未报告 |
+| B，1991–2003 年 | 847 | 69.4% | 70.0% | 75.8% |
+
+分母是对应样本的实际违约数。覆盖率衡量排序能力，不能当作入组企业的违约概率。市场信息滞后会影响估计，对金融企业也须另行验证。
+
+- **困境风险与股票回报。** [Campbell、Hilscher 与 Szilagyi（2008）表 III、VI](https://campbell.scholars.harvard.edu/sites/g/files/omnuum5881/files/campbell/files/campbellhilscherszilagyi_jf2008.pdf) 区分失败预测与收益检验。表 III 的伪 $R^2=0.312$ 对应 1963–2003 年的月度失败模型。表 VI 按未来 12 个月的预测失败概率分组，1981–2003 年美国样本中，风险最高的 1% 组按市值加权后年化平均跑输市场 16.14 个百分点，三因子年化 $\alpha$ 为 $-24.15\%$。[中国 A 股研究摘要](https://www.emerald.com/rbf/article/18/6/590/1393252/The-distress-risk-puzzle-in-China-a-mispricing) 用违约距离或 Z″ 衡量困境风险，在 2005–2025 年逾 4,700 只股票中也观察到负相关，但在低估组及控制错误定价后的回归中关系不显著。两项研究都不足以从单家公司的低市净率推断其回报。
 
 ### 3. 下行情景下的偿债与再融资压力检查（本页推论）
 
 - **自由现金 vs. 短期到期债务**：核对“非受限现金 + 可在偿付期限内变现的短期金融资产”是否覆盖未来 12–24 个月到期的全部有息负债（含一年内到期非流动负债及可在期内回售的债券）。静态覆盖率只是初筛。按月从期初可用资金起算，加入压力情景下的经营净现金流与可实际提取的承诺授信，扣除必要资本开支、到期本金及尚未计入现金流的利息，定位首个资金缺口。短期可变现资产与现金等价物去重，未承诺的续贷不作可用资金。
 - **周期下行时的利息保障**：对周期股结合 [cyclical-earnings-normalization](/concepts/company-analysis/cyclical-earnings-normalization)，用**周期低谷情景的 EBIT**（而非景气高位利润）计算利息保障倍数（EBIT / 利息费用），再对照贷款契约规定的指标、最低阈值与测试日期，判断是否可能触约。
-- **隐性负债、供应链反向保理与资产质量**：检查租赁负债、对外担保、明股实债、质押受限资产、商誉占净资产比例及存货/应收减值风险（衔接 [earnings-quality-and-cash-conversion](/concepts/company-analysis/earnings-quality-and-cash-conversion)），防止“账面低有息负债率”掩盖高实质杠杆。重点核查附注中的**供应商融资安排 / 反向保理及商业承兑汇票敞口**（[IAS 7.44H](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias7.html) 与 [FASB ASU 2022-04](https://fasb.org/projects/recently-completed-projects/disclosure-of-supplier-finance-program-obligations)）：当融资方已先行向供应商结清货款、且计划账期显著长于行业正常商业信用时，该余额虽列示于经营性应付款项，债权人已变成银行或保理商。一旦企业信用评级下调或行业步入下行期，金融机构往往不予续作非承诺性反向保理额度，迫使公司在数月内集中偿付原由融资方垫付的货款并同步恢复对供应商的现款结算，瞬间引爆流动性挤兑；压力测试中应将该部分超长账期反向保理余额视同**一年内到期的准有息短期债务**纳入到期墙测算。
+- **其他偿付义务与资产质量。** 核对租赁负债、商业承兑汇票、担保、明股实债、受限资产、商誉与存货及应收款减值，区分已入账负债与或有义务。
+- **供应商融资停止续作。** 按 [earnings-quality-and-cash-conversion](/concepts/company-analysis/earnings-quality-and-cash-conversion) 核清计划余额和付款条件后，分开测算存量与新增采购。存量按合同到期日排入现金流，查同一融资方是否还提供其他授信、是否存在提前到期条款。新增采购若失去延长账期，按供应商可能恢复的付款条件重算现金缺口。若经营现金流已包含该笔结算，勿在偿债时再扣一次。期限不明就列出缺口，不将计划余额一律当作一年内到期的有息借款。
 
 ## 常见误判
 

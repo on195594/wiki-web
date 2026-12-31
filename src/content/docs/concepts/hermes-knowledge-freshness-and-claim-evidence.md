@@ -1,7 +1,7 @@
 ---
 title: Wiki 知识新鲜度与断言证据绑定
 created: 2026-08-26
-updated: 2026-12-02
+updated: 2026-12-31
 type: concept
 tags:
   - agent
@@ -19,6 +19,7 @@ sources:
   - https://arxiv.org/abs/2305.14251
   - https://arxiv.org/abs/2305.14627
 status: stable
+source_policy: normative
 description: 定义 AI Agent Wiki 的知识新鲜度、断言级来源绑定，结合 FActScore 原子事实精度、ALCE 引用召回/精度与多轮
   Jaccard 稳定性规范 locate/expand 两步证据导航。
 aliases:
@@ -37,7 +38,7 @@ verified_at: 2026-11-02
 
 ## Summary
 
-外部来源沉淀到 AI Agent Wiki 后，不应只记录“页面来自哪里”，还应尽可能让重要结论回到具体来源，并区分来源事实、AI Agent 推论和待确认内容。OpenWiki（[langchain-self-correcting-memory-openwiki-2026-08-26](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md)、[langchain-agent-memory-openwiki-graphs-2026-10-28](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-agent-memory-openwiki-graphs-2026-10-28.md)）提供了两个核心启发：其一，知识维护应将重要结论绑定到具体证据并在来源行变化时触发复查；其二，编译后的知识页负责领域关系综合，而显式类型化边负责稳定证据导航。AI Agent 采用现有的 `sources`、正文具体来源链接、规范 `## Relations`、可选 `volatility/verified_at/review_by`、`updated` 和 `[推论]` 表达这两层职责，不照搬 OpenWiki 的 claims 状态机或图运行时。
+外部来源沉淀到 AI Agent Wiki 后，不应只记录“页面来自哪里”，还应尽可能让重要结论回到具体来源，并区分来源事实、AI Agent 推论和待确认内容。OpenWiki（[langchain-self-correcting-memory-openwiki-2026-08-26](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md)、[langchain-agent-memory-openwiki-graphs-2026-10-28](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-agent-memory-openwiki-graphs-2026-10-28.md)）提供了两个核心启发：其一，知识维护应将重要结论绑定到具体证据并在来源行变化时触发复查；其二，编译后的知识页负责领域关系综合，而显式类型化边负责稳定证据导航。AI Agent 采用现有的 `sources`、正文具体来源链接、规范 `## Relations`、可选 `volatility/verified_at/review_by`、`updated` 和 `[推论]` 表达这两层职责，不照搬 OpenWiki 的 claims 状态机或图运行时。
 
 章节路由：`可迁移原则` · `知识综合与证据导航` · `AI Agent 适用边界` · `建议的页面实践` · `当前规则与历史边界` · `Relations` · `Related`
 
@@ -51,13 +52,14 @@ verified_at: 2026-11-02
 
 ## 知识综合与证据导航
 
-编译后的知识页负责解释概念与跨源关系（综合层）；证据导航负责沿稳定路径回到支撑结论的具体材料（取证层），两者不能互相替代。详见 [langchain-agent-memory-openwiki-graphs-2026-10-28](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-agent-memory-openwiki-graphs-2026-10-28.md)。
+编译后的知识页负责解释概念与跨源关系（综合层）；证据导航负责沿稳定路径回到支撑结论的具体材料（取证层），两者不能互相替代。详见 [langchain-agent-memory-openwiki-graphs-2026-10-28](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-agent-memory-openwiki-graphs-2026-10-28.md)。
 
 ### 来源实验的机制与诊断信号
 
-- **编译 Wiki 的收益与盲区**：在 111 份合成保险文档（972 条受控事实、含版本修订与交叉引用冲突）的基准中，跨文档关联问题的准确率从纯关键词搜索的 `0.10` 提升至编译 Wiki 的 `0.52`（约 5 倍），单次正确回答的模型成本从约 `$0.55` 降至 `$0.19`；但在单段落简单查询上，搜索与 Wiki 准确率相当（`0.84` vs `0.83`），且 Wiki 延迟更高（`9s` vs `12s`）。同时，Wiki 代理在跨文档问题上的**引用一致性**（三次重复运行引用证据集合的平均成对 Jaccard 相似度）从简单查询的 `0.74` 骤降至 `0.25`——当引用仅以自由文本散落时，代理每次仍需重新搜索证据路径，而在多源冲突或条款修订场景中，支撑证据漂移会直接改变最终结论。
-- **轻量证据图与两步导航（`locate` → `expand`）**：作者以确定性分段的段落（paragraph）为原子证据单元，将已有文本引用与文档显式交叉引用物化为类型化边（`cites`、`refers_to`、`supersedes`、`amends`、`attaches_to` 及其逆边），无需额外模型调用。代理通过两个原语导航：`locate` 匹配问题词与标题、小节、知识页及断言以定位起点；`expand` 打开节点并遍历类型化边（单一路径时自动沿边推进，遇到多路分支时停下由代理判断走向）。相比单独使用 Wiki，附加证据图后报告准确率再升 `27%`、引用一致性翻倍、中位回答耗时降 `40%`、单次正确回答模型成本降 `58%`。
+- **编译 Wiki 的收益与盲区**：在 111 份合成保险文档（972 条受控事实、含版本修订与交叉引用冲突）的基准中，研究者分别提出 80 道简单查询和 50 道跨文档关联问题，每题重复三次。跨文档关联问题的准确率从纯关键词搜索的 `0.10` 提升至编译 Wiki 的 `0.52`（约 5 倍），单次正确回答的模型成本从约 `$0.55` 降至 `$0.19`；但在单段落简单查询上，搜索与 Wiki 准确率相当（`0.84` vs `0.83`），且 Wiki 延迟更高（`9s` vs `12s`）。同时，Wiki 代理在跨文档问题上的**引用一致性**（三次重复运行引用证据集合的平均成对 Jaccard 相似度）从简单查询的 `0.74` 骤降至 `0.25`——当引用仅以自由文本散落时，代理每次仍需重新搜索证据路径，而在多源冲突或条款修订场景中，支撑证据漂移会直接改变最终结论。
+- **轻量证据图与两步导航（`locate` → `expand`）**：作者以确定性分段的段落（paragraph）为原子证据单元，将已有文本引用与文档显式交叉引用物化为类型化边（`cites`、`refers_to`、`supersedes`、`amends`、`attaches_to` 及其逆边），无需额外模型调用。代理通过两个原语导航：`locate` 匹配问题词与标题、小节、知识页及断言以定位起点；`expand` 打开节点并遍历类型化边（单一路径时自动沿边推进，遇到多路分支时停下由代理判断走向）。相比单独使用 Wiki，附加证据图后报告准确率相对提高 `27%`、引用一致性翻倍、中位回答耗时降 `40%`、单次正确回答模型成本降 `58%`。
 - **证据与成本边界**：上述数据来自厂商合成保险语料实验，不是生产基准或对所有 RAG 形态的比较；引用一致性衡量重复取证的稳定性与可审计性，不等于事实正确性；确定性构图不校验上游模型生成引用的真伪；回答成本不含离线编译（111 份文档 `$4.15`）与增量更新（每篇约 `$0.09`）。
+- 另一项 [OpenWiki 断言回放](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-self-correcting-memory-openwiki-2026-08-26.md) 考察了**来源变动后的局部复核**。研究者在 2,000 条断言上跟踪底层代码证据的变化，将受影响的断言标为待复核，在读取或更新页面时重新检查。作者报告陈旧断言占比从 `3.5%` 降至 `0.5%`。这组结果仅限该回放配置，不能据此设定本库的复核阈值或排除其他维护方法。
 
 ### 理论形式化：原子事实精度（FActScore）、引用召回/精度（ALCE）与跨运行引用一致性
 

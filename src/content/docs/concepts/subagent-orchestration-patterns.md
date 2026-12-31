@@ -1,7 +1,7 @@
 ---
 title: Subagent Orchestration Patterns
 created: 2026-05-07
-updated: 2026-12-07
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -11,6 +11,9 @@ tags:
   - workflow
   - governance
 sources:
+  - raw/articles/minimax-bunny-attention-efficiency-2026-12-26.md
+  - https://x.com/Shijie_MiniMax/status/2135958034560291222
+  - https://arxiv.org/abs/2612.13801
   - raw/articles/philschmid-subagent-patterns-2026-05-05.md
   - raw/articles/alphasignal-agent-orchestration-patterns-2026-05-05.md
   - raw/articles/gptcentral-ultimate-guide-building-ai-agents-2026-06-05.md
@@ -35,15 +38,18 @@ sources:
   - concepts/agent-orchestration-production-tradeoffs.md
   - concepts/mcp-stateless-architecture-and-authorization-boundaries.md
   - comparisons/agent-tool-and-interoperability-paradigms.md
+  - https://x.com/0xWhitemon/status/2119430401701621865
 status: stable
 volatility: medium
 review_by: 2027-01-24
-description: 分类 subagent 编排中的 inline、fan-out、pool、team 及跨边界 A2A v1.0.1
-  不透明代理协作模式，结合单 Agent 基线、角色上下文交接、Bernstein 并发不交条件与 A2ABreak 委托隔离门禁。
+description: 分类 inline、fan-out、pool、team 与跨边界 A2A v1.0.1 协作模式，用提前启动测试识别并行候选，再检查
+  Bernstein 读写不交条件、协调成本与 A2ABreak 委托隔离。
 aliases:
   - subagent-patterns
   - 子代理编排模式
   - 并发分片与跨边界委托模式
+  - 提前启动测试
+  - early-start-test
 verified_at: 2026-11-02
 ---
 
@@ -53,9 +59,9 @@ verified_at: 2026-11-02
 
 Subagent orchestration should be chosen by lifecycle complexity, not by how impressive the architecture sounds. The useful ladder is: one-shot subagent calls, parallel fan-out, persistent agent pools, and direct agent teams. AI Agent should default to the simplest mode that gives isolation and verifiable output, then only move up the ladder when the task has real concurrency or stateful-collaboration needs.
 
-This page synthesizes Phil Schmid's 2026 article [philschmid-subagent-patterns-2026-05-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/philschmid-subagent-patterns-2026-05-05.md) into AI Agent operating knowledge, and is complemented by AlphaSignal's benchmark-oriented trade-off analysis ([alphasignal-agent-orchestration-patterns-2026-05-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/alphasignal-agent-orchestration-patterns-2026-05-05.md), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs)). It complements [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules), which says when to use subagents, and [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), which classifies external coding-agent interaction modes.
+This page synthesizes Phil Schmid's 2026 article [philschmid-subagent-patterns-2026-05-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/philschmid-subagent-patterns-2026-05-05.md) into AI Agent operating knowledge, and is complemented by AlphaSignal's benchmark-oriented trade-off analysis ([alphasignal-agent-orchestration-patterns-2026-05-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/alphasignal-agent-orchestration-patterns-2026-05-05.md), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs)). It complements [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules), which says when to use subagents, and [ai-coding-agent-workflow-types](/concepts/ai-coding-agent-workflow-types), which classifies external coding-agent interaction modes.
 
-章节路由：`Core pattern` · `Single-agent first escalation rule` · `Four orchestration modes` · `Production trade-off layer` · `AI Agent adoption order` · `Operating rules` · `What uncertainty this solves` · `What this adds to the existing wiki` · `Evidence boundary for adoption` · `Relations`
+章节路由：`Core pattern` · `Single-agent first escalation rule` · `Four orchestration modes` · `提前启动测试` · `Production trade-off layer` · `AI Agent adoption order` · `Operating rules` · `What uncertainty this solves` · `What this adds to the existing wiki` · `Evidence boundary for adoption` · `Relations`
 
 ## Core pattern
 
@@ -70,7 +76,7 @@ Each step increases infrastructure burden, context risk, observability difficult
 
 ## Single-agent first escalation rule
 
-GPT Central's 2026 guide [gptcentral-ultimate-guide-building-ai-agents-2026-06-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/gptcentral-ultimate-guide-building-ai-agents-2026-06-05.md) adds a useful pre-orchestration rule: before adding subagents, first decide whether the task needs an agent at all, then maximize the simplest single-agent design.
+GPT Central's 2026 guide [gptcentral-ultimate-guide-building-ai-agents-2026-06-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/gptcentral-ultimate-guide-building-ai-agents-2026-06-05.md) adds a useful pre-orchestration rule: before adding subagents, first decide whether the task needs an agent at all, then maximize the simplest single-agent design.
 
 AI Agent interpretation:
 
@@ -89,9 +95,15 @@ This source is a general tutorial rather than production evidence, so it strengt
 
 ### Single-agent baseline before multi-agent escalation
 
-[nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md)（Yubin Kim 等，2026，[*Nature Machine Intelligence*](https://www.nature.com/articles/s42256-026-01268-y)，预印本 [arXiv:2512.08296](https://arxiv.org/abs/2512.08296)）证实多智能体协作并不天然优于单 Agent：收益取决于**任务可分解性**与**协调损耗边界**，而非名义任务难度或代理人数；弱耦合、可独立核验的子任务才适合 fan-out，强顺序依赖或共享可变状态的任务拆分为多代理反而容易因协调开销与共模误差导致净收益转负（260 种配置基准对比、错误放大倍数、净效用账本 $\Delta U_{\text{multi}}(k)$ 及 `pass^k / c_err / T_pivot / C_coord` 四维裁决矩阵统一由 [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs) 主维护；失效模式分类见 [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)）。
+[nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-capable-language-models-can-outgrow-the-benefits-of-collaboration-2026.md)（Yubin Kim 等，2026，[*Nature Machine Intelligence*](https://www.nature.com/articles/s42256-026-01268-y)，预印本 [arXiv:2512.08296](https://arxiv.org/abs/2512.08296)）证实多智能体协作并不天然优于单 Agent：收益取决于**任务可分解性**与**协调损耗边界**，而非名义任务难度或代理人数；弱耦合、可独立核验的子任务才适合 fan-out，强顺序依赖或共享可变状态的任务拆分为多代理反而容易因协调开销与共模误差导致净收益转负（260 种配置基准对比、错误放大倍数、净效用账本 $\Delta U_{\text{multi}}(k)$ 及 `pass^k / c_err / T_pivot / C_coord` 四维裁决矩阵统一由 [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs) 主维护；失效模式分类见 [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)）。
 
 [推论] AI Agent rule: establish the single-agent baseline, identify a real bottleneck, confirm genuine parallelism, define merge and verification criteria, then run a small comparison. Agreement among similar agents is not independent evidence; parent-level evidence review remains mandatory. Do not create a multi-agent workflow, pool, team, or router without local evidence that the gain exceeds communication, context, latency, and error-propagation costs.
+
+### 单任务长跑与多任务统筹
+
+[推论] 一件事跨日执行，先问中断后能否从检查点恢复并验证结果；多件事独立推进，才问是否值得由一个协调者维护各自的约束、汇总阻塞并核验产物。统一汇报入口不要求把执行上下文合并。若下一步必须等上一步的结果，优先保留单会话，避免反复交接。
+
+[MiniMax Bunny 案例](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/minimax-bunny-attention-efficiency-2026-12-26.md) 中，团队对并行三件或五件任务做了模拟比较。阅读与切换开销的折算结果支持试验集中协调，但不是并发门槛。可先比较独立窗口与统一汇报下的重读时间、遗漏约束和返工，见 [ai-agent-human-outcome-design-principle](/concepts/ai-agent-human-outcome-design-principle)。
 
 ## Four orchestration modes
 
@@ -117,7 +129,7 @@ Failure mode:
 
 ### Context handoff by role (`Isolated` vs. `Fork` cost–bias trade-off)
 
-The lifecycle mode and the context-handoff mode are separate decisions. [langchain-organizing-context-multi-agent-harness-2026-09-08](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-organizing-context-multi-agent-harness-2026-09-08.md) proposes full-context forks (`mode: "fork"`) for workers that continue a supervisor's diagnosis and isolated contexts (`mode: "isolated"`) for reviewers and self-contained researchers. `[推论]` Treat this as a role-first decision, not a measured optimum: independent reviewers and self-contained researchers receive isolated task context without the parent's expected conclusion. For continuation workers, compare evidence rediscovery cost, anchoring risk and duplicated history, then prefer a bounded evidence packet; a full fork is optional only when the history itself is necessary evidence and sharing it is authorized. If roles overlap, preserve the independent-review boundary or split the roles rather than silently selecting a mode.
+The lifecycle mode and the context-handoff mode are separate decisions. [langchain-organizing-context-multi-agent-harness-2026-09-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-organizing-context-multi-agent-harness-2026-09-08.md) proposes full-context forks (`mode: "fork"`) for workers that continue a supervisor's diagnosis and isolated contexts (`mode: "isolated"`) for reviewers and self-contained researchers. `[推论]` Treat this as a role-first decision, not a measured optimum: independent reviewers and self-contained researchers receive isolated task context without the parent's expected conclusion. For continuation workers, compare evidence rediscovery cost, anchoring risk and duplicated history, then prefer a bounded evidence packet; a full fork is optional only when the history itself is necessary evidence and sharing it is authorized. If roles overlap, preserve the independent-review boundary or split the roles rather than silently selecting a mode.
 Without assuming that AI Agent exposes a literal fork mode, preserve the useful distinction with the smallest existing mechanism:
 
 - **Continuation worker / fixer**: include a bounded evidence packet containing the verified diagnosis, exact paths or SHAs, prior decisions, failing check, constraints and expected artifact. Do not make it rediscover facts the parent has already verified.
@@ -146,9 +158,17 @@ AI Agent mapping:
 Failure mode:
 - Premature fan-out creates duplicate work and inconsistent assumptions. The parent must pass enough shared context to each worker.
 
+#### 提前启动测试
+
+对每条 `A → B`，用 [Whitemon（2026-11-08）的 Early-Start Test](https://x.com/0xWhitemon/status/2119430401701621865) 追问一句，**如果 B 在 A 完成前就开始，具体会破坏什么？** 如果 B 必须等待某项产物、状态变更或审批，就保留这项依赖。如果唯一理由是“一直按这个顺序做”，可将 B 列为并行候选。
+
+例如，修复登录跳转时，可以在同一份只读基线上排查计费模块是否调用了相关函数；要验证计费模块在**修复后**的行为，就必须等补丁可用。拆开“查调用点”和“验证修复”，比让整项排查等待更准确。
+
+**[推论] 启动前还要检查共享状态。** 按下节核对共享文件、数据库记录和完成标记的读写冲突。依赖尚未查清或冲突无法解决时，保留串行。即使并发安全，也要比较能省下的等待时间和分发、合并、复核成本。没有净收益时沿用单一流程。
+
 #### Context isolation is not execution isolation (Bernstein's disjoint state conditions)
 
-[langchain-paid-media-agent-2026-09-13](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-paid-media-agent-2026-09-13.md) reports two concrete parent-worker failures. Two platform workers had separate context windows but wrote to the same report path and shared one `done` flag; the first completion could make the second stop without an artifact. Another worker could not determine whether PDF rendering had succeeded, repeatedly inspected files and eventually tried to rebuild the PDF. (The same report also notes that moving deterministic data aggregation from in-context LLM reasoning—`3.9M` input tokens, `1,112s`, `>$3`—to Python execution cut runtime to `85s` and cost by `~40x`, while progressive 3-step tool discovery reduced first-turn tool context from `~38,000` to `~12,000` tokens across 60 runs.)
+[langchain-paid-media-agent-2026-09-13](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-paid-media-agent-2026-09-13.md) reports two concrete parent-worker failures. Two platform workers had separate context windows but wrote to the same report path and shared one `done` flag; the first completion could make the second stop without an artifact. Another worker could not determine whether PDF rendering had succeeded, repeatedly inspected files and eventually tried to rebuild the PDF. (The same report also notes that moving deterministic data aggregation from in-context LLM reasoning—`3.9M` input tokens, `1,112s`, `>$3`—to Python execution cut runtime to `85s` and cost by `~40x`, while progressive 3-step tool discovery reduced first-turn tool context from `~38,000` to `~12,000` tokens across 60 runs.)
 
 From concurrent programming theory (A. J. Bernstein, 1966, [*Analysis of Programs for Parallel Processing*](https://www.semanticscholar.org/paper/Analysis-of-Programs-for-Parallel-Processing-Bernstein/f262d0aee47c1f9a047750957c25d4ffb9579b21), *IEEE Transactions on Electronic Computers*, EC-15(5), 757–763, DOI: `10.1109/PGEC.1966.264565`), disjoint LLM context windows ($\text{Ctx}_i \cap \text{Ctx}_j = \emptyset$) do not guarantee order-independent parallel execution unless external read sets $\mathcal{R}_i$ and writable state/artifact sets $\mathcal{W}_i$ (output paths, database rows, lifecycle flags) also satisfy pairwise non-interference for all concurrent workers $i \neq j$:
 $$\mathcal{W}_i \cap \mathcal{W}_j = \emptyset \;\land\; \mathcal{R}_i \cap \mathcal{W}_j = \emptyset \;\land\; \mathcal{W}_i \cap \mathcal{R}_j = \emptyset$$

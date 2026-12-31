@@ -2,7 +2,7 @@
 title: Agent Research Evidence Gate
 type: concept
 created: 2026-05-22
-updated: 2026-12-02
+updated: 2026-12-26
 tags:
   - agent
   - multi-agent
@@ -11,22 +11,18 @@ tags:
   - research
   - governance
 sources:
-  - raw/articles/machinelearningmastery-multi-agent-research-assistant-2026-05-21.md
+  - https://machinelearningmastery.com/how-to-build-a-multi-agent-research-assistant-in-python/
   - https://arxiv.org/html/2401.15884v2
-  - https://arxiv.org/abs/2310.11511
+  - https://arxiv.org/pdf/2310.11511
   - https://arxiv.org/html/2409.12941v3
   - https://arxiv.org/html/2503.09516v2
-  - https://arxiv.org/html/2505.17005v1
-  - https://arxiv.org/html/2504.03160v4
   - https://arxiv.org/html/2504.12516v1
   - https://arxiv.org/html/2602.07549v1
-  - https://arxiv.org/html/2602.19127v2
   - https://arxiv.org/html/2606.29718v3
-  - https://arxiv.org/html/2609.10901v1
   - https://arxiv.org/html/2611.20034v1
 status: stable
-description: 结合 CRAG 三路纠偏、Self-RAG 批判维度、2025–2026 RL 搜索损失掩码与 LiveLedger /
-  FoldAgent 过程停止门控，定义研究型 Agent 综合前的证据闸门及槽位可识别度、证据裕度、往返保真、验证覆盖与原子引文账本五维裁决矩阵。
+description: 区分研究教程的补证流程与综合前复判建议，用 LiveLedger、FoldAgent 和 EchoSpec
+  说明如何核查逐条约束、重复来源、未作答率和搜索成本。
 aliases:
   - evidence-gated-research
   - 研究证据闸门
@@ -40,11 +36,11 @@ verified_at: 2026-11-02
 
 ## Summary
 
-Research agents should not be designed as “search plus summarize” chatbots. A reliable research workflow separates orchestration, evidence collection, quality judgment, targeted evidence backfilling, and final synthesis: **Manager orchestrates, tools gather evidence, Judge decides whether evidence is sufficient, and Analyst writes only after the gate passes**.
+In [How to Build a Multi-Agent Research Assistant in Python](https://machinelearningmastery.com/how-to-build-a-multi-agent-research-assistant-in-python/), Abid Ali Awan (Machine Learning Mastery, 2026-05-21) separates research into coordination, evidence collection, review and writing. The Manager uses the Judge’s list of gaps to direct follow-up searches. When the second review still finds weak evidence, the Manager gathers more sources and sends the material to the Analyst without another review.
 
-This page compiles [machinelearningmastery-multi-agent-research-assistant-2026-05-21](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/machinelearningmastery-multi-agent-research-assistant-2026-05-21.md) into a reusable AI Agent concept and connects it with [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs), [agent-self-validation-loops](/concepts/agent-self-validation-loops), and [llm-summary-identification-step](/concepts/llm-summary-identification-step).
+**[推论]** Have the Judge check the new evidence against each key claim. Let the Analyst write only after a passing review. If the evidence remains insufficient when the budget runs out, stop and report the gaps. This stricter rule has not been validated here. The tutorial provides an implementation example and makes no controlled comparison with a single agent.
 
-**Source implementation boundary:** the article's Manager instructions stop calling Judge after a weak second judgment, gather more evidence, and then require Analyst to write the report without a final passing judgment. The source therefore does not implement a strict final evidence gate. **[推论]** The recheck-and-stop contract below is this page's hardening recommendation, not a safeguard already demonstrated by the tutorial; it has not been executed or validated here.
+For related decisions, see [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs), [agent-self-validation-loops](/concepts/agent-self-validation-loops) and [llm-summary-identification-step](/concepts/llm-summary-identification-step).
 
 章节路由：`Core pattern` · `What to preserve from the source` · `Gate contract` · `Failure modes` · `AI Agent mapping` · `Relationship to existing concepts` · `Operating rules` · `Relations`
 
@@ -102,42 +98,38 @@ Recommended interpretation:
    - `Correct` ($s_r > \tau_{\text{high}}$): decompose retrieved documents into fine-grained knowledge strips, filter irrelevant spans, and recompose before synthesis.
    - `Incorrect` ($s_r < \tau_{\text{low}}$): discard ungrounded initial retrieval and route targeted corrective queries to external web search.
    - `Ambiguous` ($\tau_{\text{low}} \le s_r \le \tau_{\text{high}}$): combine filtered internal evidence with targeted web backfilling.
-2. **Self-Reflective Critique Dimensions (Self-RAG)**: Akari Asai et al. (2023/2024, ICLR, *Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection*, [arXiv:2310.11511](https://arxiv.org/abs/2310.11511)) decompose generation quality into distinct critique dimensions: retrieval necessity (`Retrieve`), passage relevance (`IsRel`), factual entailment support (`IsSup`: fully supported, partially supported, or no support), and overall utility (`IsUse`). `[推论]` In this workflow, an evidence gate should evaluate relevance and support independently of overall usefulness or surface fluency, preventing a fluent Analyst from masking `IsSup = No Support`; `IsUse` is a usefulness rating, not merely a style score.
-3. **Bounded Sequential Backfilling State Machine**: `[推论]` To prevent an unsafe bypass (forcing report synthesis after a failed or missing final Judge check) while preventing infinite search loops under `max_turns`, let round $r \in \{1, \dots, R_{\max}\}$ produce evidence set $\mathcal{E}_r$, Judge score $s_r \in [0, 1]$, critical gap set $\mathcal{M}_r^{\text{crit}}$, cumulative cost $C_r$, and marginal non-empty source gain $\Delta G_r = |\text{ValidDocs}(\mathcal{E}_r) \setminus \text{ValidDocs}(\mathcal{E}_{r-1})|$ with $\mathcal{E}_0 = \varnothing$. `ValidDocs` must check source identity/version, relevant non-empty content and task-specific freshness; length alone does not establish validity. Its deduplication rule must allow a corrected or updated source to count as new evidence. A conservative transition policy is:
-   $$\text{GateDecision}(\mathcal{E}_r, r) = \begin{cases} \texttt{SYNTHESIZE}(\mathcal{E}_r) & \text{if } s_r \ge \tau_{\text{gate}} \land \mathcal{M}_r^{\text{crit}} = \varnothing \\ \texttt{BACKFILL}(\mathcal{Q}(\text{reason}_r, \mathcal{M}_r^{\text{crit}})) & \text{if } (s_r < \tau_{\text{gate}} \lor \mathcal{M}_r^{\text{crit}} \ne \varnothing) \land r < R_{\max} \land C_r < B_{\text{cost}} \land \Delta G_r > 0 \\ \texttt{ABSTAIN\_WITH\_GAPS}(\mathcal{E}_r, \mathcal{M}_r^{\text{crit}}) & \text{otherwise} \end{cases}$$
+2. **Self-Reflective Critique Dimensions (Self-RAG)**: Akari Asai et al. (2023/2024, ICLR, *Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection*, [arXiv:2310.11511](https://arxiv.org/pdf/2310.11511)) decompose generation quality into distinct critique dimensions: retrieval necessity (`Retrieve`), passage relevance (`IsRel`), factual entailment support (`IsSup`: fully supported, partially supported, or no support), and overall utility (`IsUse`). `[推论]` In this workflow, an evidence gate should evaluate relevance and support independently of overall usefulness or surface fluency, preventing a fluent Analyst from masking `IsSup = No Support`; `IsUse` is a usefulness rating, not merely a style score.
+3. **Bounded stopping**. `[推论]` Apply the following decisions to the latest evidence set. Check source identity, version, freshness and the passages supporting each claim. Treat copies of the same source as one origin.
 
-Judge errors, malformed output or a non-actionable failure reason must stop with an explicit gap/error status, never pass by default. Zero source gain stops a failed gate under this conservative policy; it does not prove that further search could not help. A passing gate may synthesize with zero gain, because already sufficient evidence need not be new. Round and spend checks below constrain whether another retrieval round may start; hard monetary limits additionally require reserving the next call's maximum cost before dispatch.
+| Decision | Conditions |
+|---|---|
+| `SYNTHESIZE` | The latest review is valid, `is_good_enough` is true, the score meets the task threshold and all critical claims have support. Existing evidence can suffice without a new source. |
+| `BACKFILL` | A valid review reports insufficient evidence, the reason identifies a gap that can be checked, the last round added relevant evidence, and time, rounds and cost permit another search and review. A corrected passage in an existing source can count as progress. |
+| `ABSTAIN_WITH_GAPS` | Otherwise, return the unresolved claims and any review or extraction errors. Missing, malformed or contradictory judgments cannot authorize synthesis. |
+
+Stopping after a failed round with no progress is a conservative budget choice. It leaves open whether a different search would succeed. For a hard cost cap, reserve the next call's maximum cost before dispatch.
 
 ### 2025–2026 Long-Horizon Agentic Search Boundaries and Process-Level Stopping Gates
 
-Empirical studies on reinforcement-learned search agents and long-horizon web forensics from 2025–2026 expose critical failure modes that single-scalar Judge scores fail to intercept:
+The studies below measure different outcomes. Their results motivate separate checks for answer quality, evidence coverage and the cost of continuing a search.
 
-1. **RL Interleaved Search, Retrieved-Token Loss Masking, and Abstention Collapse**:
-   - Bowen Jin et al. (2025, *Search-R1*, [arXiv:2503.09516v2](https://arxiv.org/html/2503.09516v2)) train LLMs via PPO/GRPO to interleave `<think>`, `<search>`, `<information>`, and `<answer>` spans, proving that **retrieved-token loss masking** (zeroing policy and KL gradients on external `<information>` tokens) is required to prevent optimization collapse: removing the mask drops LLaMA3.2-3B-Base 7-dataset mean Exact Match (EM) from `0.305` to `0.147`, whereas masked RL lifts Qwen2.5-7B-Instruct to `0.384` mean EM (exceeding prompted IRCoT `0.239`). Song et al. (2025, *R1-Searcher++*, [arXiv:2505.17005v1](https://arxiv.org/html/2505.17005v1)) incorporate internal-knowledge utilization incentives to cut search calls by `52.9%` relative to Search-R1, while Yuxiang Zheng et al. (2025, *DeepResearcher*, [arXiv:2504.03160v4](https://arxiv.org/html/2504.03160v4)) extend GRPO with tool-observation masking to live open-web browsing (`+28.9` points over prompted baselines and `+7.2` over local-corpus RL on OOD Bamboogle `72.8`).
-   - **Outcome-reward blind spots**: Sparse terminal EM rewards suffer from step-level credit-assignment bias, erase model abstention capability within `100` RL steps when supporting evidence is absent, and amplify capitulation to repeated false web echoes—where `1` false echo overturns `29%–48%` of correct answers and `8` echoes overturn `58%–66%` (*EchoSpec*, 2026, [arXiv:2611.20034v1](https://arxiv.org/html/2611.20034v1)). On 4-hop diagnostic chains, Search-R1 reaches only `6.0%` EM (*AgenticRAGTracer*, 2026, [arXiv:2602.19127v2](https://arxiv.org/html/2602.19127v2)).
-2. **Long-Horizon Planning Gains vs. Browsing Calibration Collapse (`FRAMES` & `BrowseComp`)**:
-   - On the 824-question multi-hop benchmark *FRAMES* (Satyapriya Krishna et al., 2024/2025, [arXiv:2409.12941v3](https://arxiv.org/html/2409.12941v3)), multi-step planning with query deduplication lifts Gemini-Pro-1.5 accuracy from `0.408` (no retrieval) and `0.474` (single-step BM25, 4-document recall `0.15`) to `0.66` (Oracle upper bound `0.729`, with `~80%` of residual Oracle errors concentrated in numerical and tabular post-processing).
-   - On the 1,266-question web forensics benchmark *BrowseComp* (Jason Wei et al., 2025, [arXiv:2504.12516v1](https://arxiv.org/html/2504.12516v1)), persistent browsing raises accuracy from `0.6%` (GPT-4o) and `9.9%` (o1) to `51.5%` (Deep Research), yet **enabling web browsing increases calibration error** (`69% → 82%` on GPT-4o; `91%` calibration error on Deep Research), showing that multi-turn retrieval without strict constraint verification inflates confidence on wrong entity bindings.
-3. **Illusory Completion, Context-Rot Abandonment, and Verifiable Process Gates (`LiveLedger`, `FoldAgent`, `SearchAtlas`)**:
-   - Process-level diagnostics identify two dominant termination failures beyond budget exhaustion: **Illusory Completion**—terminating while atomic query constraints remain `Unknown` or `Refuted` (`93.5%` Under-verified Answer Rate [UAR] on Search-R1 and `52.1%` UAR on TongyiDR across multi-constraint queries, with `19.1%` of ostensibly correct answers unverified; [arXiv:2602.07549v1](https://arxiv.org/html/2602.07549v1))—and **Inconclusive Search Failures (ISF)**, where accumulated dead-end traces induce premature give-up well before exhausting 200K+ context windows (`53.4%` ISF on Qwen3.5-397B ReAct and `58.2%` on GLM-4.7 on BrowseComp; [arXiv:2606.29718v3](https://arxiv.org/html/2606.29718v3)), while failed runs consume more steps than successful ones (GPT-5 4-hop mean `8.25` vs. `4.48` steps; [arXiv:2602.19127v2](https://arxiv.org/html/2602.19127v2)).
-   - `[推论]` High-stakes multi-constraint research gates should pair scalar Judge thresholds with three structural stopping controls:
-     - **Atomic Constraint Ledger (`LiveLedger`, [arXiv:2602.07549v1](https://arxiv.org/html/2602.07549v1))**: decompose the question into atomic verifiable constraints $\mathcal{C} = \{C_1, \dots, C_n\}$ and maintain an objective ledger $E(k, C_i) \in \{\texttt{Satisfied}, \texttt{Refuted}, \texttt{Unknown}\}$ backed by verbatim source quotes; allow synthesis for candidate $k$ only when $\forall C_i \in \mathcal{C},\, E(k, C_i) = \texttt{Satisfied}$ and prune $k$ upon any `Refuted` entry (lifting gpt-oss-120b ReAct accuracy `39.1% → 50.7%` and cutting UAR `76.3% → 49.8%`, `-26.5 pp`).
-     - **Failed-Trace Folding (`FoldAgent`, [arXiv:2606.29718v3](https://arxiv.org/html/2606.29718v3))**: isolate exploration in subagents or fold failed search branches at turn/context/struggle thresholds rather than issuing naive "continue searching" prompts (lifting Qwen3.5-397B BrowseComp accuracy `35.0% → 54.0%` and cutting ISF `53.4% → 6.4%`).
-     - **Query-Evidence DAG Auditing (`SearchAtlas`, [arXiv:2609.10901v1](https://arxiv.org/html/2609.10901v1))**: check sequential backbone concentration and parallel direct constraint coverage while penalizing unretrieved prior-knowledge shortcuts ($\text{PK} \to A$), reaching `0.840–0.856` macro ROC-AUC in separating grounded from drifted trajectories.
-
-*(Scoped verification note: the 2024–2026 preprints in this subsection were checked against public arXiv HTML pages on 2026-11-24 without archiving full texts; page-level `verified_at: 2026-11-02` for earlier sources remains unchanged.)*
+- **Training and retrieval.** [Search-R1 §5.4, Table 4](https://arxiv.org/html/2503.09516v2) reports higher mean exact match across seven datasets with retrieved-token loss masking than without it (0.305 vs 0.147 for LLaMA3.2-3B-Base). This ablation does not establish that all unmasked training collapses. [FRAMES Fig. 4](https://arxiv.org/html/2409.12941v3) reports the best multi-step accuracy of 0.66 with five retrieval rounds on a benchmark of 824 questions. Neither experiment sets a stopping threshold for an individual answer.
+- **Confidence.** On the 1,266-question [BrowseComp benchmark, §§4.1–4.2, Table 3](https://arxiv.org/html/2504.12516v1), GPT-4o and its search preview scored 0.6% and 1.9% accuracy, with calibration errors of 69% and 82%. The checkpoints differed. Deep Research (51.5% accuracy) was separately trained for this type of task. The comparison cannot isolate the effect of switching browsing on.
+- **Missing constraints.** [LiveLedger Eq. 3, §§4–5, Table 1 and Appendix A.1](https://arxiv.org/html/2602.07549v1) tracks which conditions each candidate satisfies. Across 215 English questions with multiple independent constraints, adding LiveLedger to gpt-oss-120b ReAct raised accuracy from 39.1% to 50.7%. The underverified answer rate (UAR) fell from 76.3% to 49.8%. Its denominator is **all instances**. The numerator counts final answers marked active with at least one required condition refuted or unsupported, even if the answer is correct. These table entries imply a 26.5 percentage point drop, although §5.2 states 27.5. The ledger informs the next step. It does not guarantee full verification.
+- **Stopping and cost.** [FoldAgent §§2.2–2.3 and Tables 3 and 10](https://arxiv.org/html/2606.29718v3) used a **100-question BrowseComp subset**. The authors report means across runs, repeating experiments five times by default. For Qwen3.5-397B-A17B, ReAct and FoldAgent scored 35.0% and 54.0% accuracy. The share of trajectories that gave up or ended in an uncertain wrong answer (ISF) fell from 53.4% to 6.4%, while the share with no answer due to context or turn limits rose from 0% to 30.4%. Mean tool calls rose from 21.7 to 57.4. A drop in ISF alone would overstate the improvement.
+- **Repeated sources.** [EchoSpec Fig. 2 and Table 2](https://arxiv.org/html/2611.20034v1) injected paraphrases of a false claim into a Wikipedia corpus. Of questions each model previously answered correctly, 58–66% switched to the injected answer under eight echoes for the four models in Fig. 2. Primary evidence was still in the corpus but less often retrieved. For a real search, trace copied claims to their origin before counting independent support. The synthetic rate does not estimate the prevalence of misinformation on the web.
 
 ### `[推论]` Parameterized Evidence-Gate, Identifiability & Verification Decision Matrix (`I_ident / G_evid / F_rt / V_cov`)
 
-To coordinate pre-synthesis evidence gating across [llm-summary-identification-step](/concepts/llm-summary-identification-step), [human-machine-scientific-discovery-verification-scarcity](/concepts/human-machine-scientific-discovery-verification-scarcity), [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries), [constrained-toolbox-evaluator-loop](/concepts/constrained-toolbox-evaluator-loop), and [hermes-knowledge-freshness-and-claim-evidence](/concepts/hermes-knowledge-freshness-and-claim-evidence), define five auditable governance parameters (structural decision bounds, not hardcoded runtime constants):
+These checks are engineering suggestions. Use the **Gate contract** above to decide whether to synthesize, backfill or stop.
 
-| Parameter | Symbol & Definition | Primary Failure Intercepted | Hardening / Fallback Action |
-|---|---|---|---|
-| **Supported Template-Slot Ratio** | $I_{\text{ident}} = N_{\text{supported slots}} / N_{\text{template slots}}$; count a slot once only if its required factual claims pass the Observed or Inferred support checks; report N/A when the denominator is zero | Template-driven fabrication on thin sources ([llm-summary-identification-step](/concepts/llm-summary-identification-step)); this is an engineering proxy, not a causal-identification theorem | Remove unsupported claims or mark evidence insufficient; a recommendation is not a lower-grade factual claim |
-| **Evidence Gate Margin** | $G_{\text{evid}} = s_r - \tau_{\text{gate}}$; synthesis requires $G_{\text{evid}} \ge 0$ and $\mathcal{M}_r^{\text{crit}} = \varnothing$, regardless of new-source gain | Fluent synthesis over weak snippets or infinite empty-scrape loops | Only a failed gate enters the bounded backfill branch above, including its round, cost and gain checks; otherwise disclose insufficiency |
-| **Round-Trip Structural Fidelity** | $F_{\text{rt}} = \text{Sim}(\pi(D_0), \pi(U(T(D_0))))$ over domain parser $\pi$, where $U$ attempts reversal but is not a proven inverse | Silent semantic distortion or whole-file rewrite corruption across multi-step edits | Replace generic file rewrite with scoped atomic tools ([typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)) and enforce per-step AST/schema diff gates |
-| **Verification Obligation Coverage** | $V_{\text{cov}} = (\text{det}, \text{formal}, \text{bridge}, \text{review})$ vector over target claim scope | Mistaking partial formal/code checks for full domain truth ([human-machine-scientific-discovery-verification-scarcity](/concepts/human-machine-scientific-discovery-verification-scarcity)) | Keep status at `candidate` or `partially-formalized`; log falsified regions $\mathcal{N}_k$ and unformalized bridges explicitly |
-| **Atomic Constraint Ledger Gate** | $L_{\text{ledger}}(k) = \bigwedge_{i=1}^{n} \mathbb{I}[E(k, C_i) = \texttt{Satisfied}]$ with verbatim source span and independent origin check per $C_i \in \mathcal{C}$ | Illusory completion on partially verified multi-constraint queries ([LiveLedger](https://arxiv.org/html/2602.07549v1)), context-rot premature give-up ([FoldAgent](https://arxiv.org/html/2606.29718v3)), and repeated false-echo capitulation ([EchoSpec](https://arxiv.org/html/2611.20034v1)) | Prune any candidate with $E(k, C_i) = \texttt{Refuted}$, fold failed search traces before context saturation, and backfill or abstain when any $C_i$ remains `Unknown` |
+| Check | What to verify |
+|---|---|
+| Supported template slots (`I_ident`) | Count a slot only when all its required facts are supported. Divide by the number of slots, recording N/A for an empty template. Remove unsupported assertions or expose gaps as in [llm-summary-identification-step](/concepts/llm-summary-identification-step). |
+| Evidence margin (`G_evid`) | The score minus the task threshold shows how close a review was. A positive margin cannot override an unresolved critical claim. |
+| Round-trip fidelity (`F_rt`) | If evidence has been transformed, compare it with its source. For reversible edits see [ai-agent-document-fidelity-risk](/concepts/ai-agent-document-fidelity-risk). Recovery can hide two errors that cancel. |
+| Verification coverage (`V_cov`) | Record which parts passed deterministic checks, formal proofs and independent review, including unverified assumptions connecting those parts. See [human-machine-scientific-discovery-verification-scarcity](/concepts/human-machine-scientific-discovery-verification-scarcity). |
+| Atomic constraint ledger (`L_ledger`) | For each candidate and required condition, record `Satisfied`, `Refuted` or `Unknown`, with an exact source span and locator where available. A refuted condition rules out that candidate. Any unknown condition remains a gap. Require all necessary conditions to be satisfied before endorsing the candidate. This is stricter than [LiveLedger's online update](https://arxiv.org/html/2602.07549v1). |
 
 ## Failure modes
 
@@ -190,14 +182,14 @@ Do not create cron jobs, MCP servers, wrappers, or runtime changes from this art
 - [agent-self-validation-loops](/concepts/agent-self-validation-loops) covers validation during iterative execution; this page emphasizes evidence sufficiency and source-grounding before final report generation.
 - [llm-summary-identification-step](/concepts/llm-summary-identification-step) shares the same principle for summarization: identify what the source supports before generating claims.
 - [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) and [hermes-knowledge-freshness-and-claim-evidence](/concepts/hermes-knowledge-freshness-and-claim-evidence) define upstream `locate` → `expand` routing, Freshness Gate qualification, and claim-level citation support (FActScore / ALCE) before candidate evidence reaches this synthesis gate.
-- [agentic-graphrag-pattern-selection](/concepts/agentic-graphrag-pattern-selection) and [wiki-cross-source-evidence-navigation-benchmark](/queries/wiki-cross-source-evidence-navigation-benchmark) pair bounded multi-hop graph expansion with this gate to prevent `NULL`-query hallucination collapse and separate tool-execution authorization from research evidence sufficiency.
+- [agentic-graphrag-pattern-selection](/concepts/agentic-graphrag-pattern-selection) and [wiki-cross-source-evidence-navigation-benchmark](/queries/wiki-cross-source-evidence-navigation-benchmark) discuss testing bounded graph expansion on questions without supporting evidence. Research sufficiency and tool authorization are separate decisions.
 
 ## Operating rules
 
 - Start with the smallest loop that can answer the research question; do not add agents for aesthetics.
 - Make Judge output structured and machine-readable.
 - Use `missing_information` to route the next search; do not blindly broaden the query.
-- Stop on repeated empty results, duplicate sources, timeout, or budget exhaustion.
+- Apply the Gate contract to repeated or empty results and exhausted budgets.
 - Preserve source URLs and extraction limitations in the final report.
 - Treat thresholds from articles as example magnitudes until calibrated locally.
 - Keep active AI Agent layer changes behind separate preflight and approval.

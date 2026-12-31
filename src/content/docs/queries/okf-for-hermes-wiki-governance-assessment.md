@@ -1,7 +1,7 @@
 ---
 title: OKF Concepts for AI Agent Wiki Governance Assessment
 created: 2026-06-18
-updated: 2026-12-03
+updated: 2026-12-26
 type: query
 tags:
   - agent
@@ -10,17 +10,24 @@ tags:
   - context-engineering
 sources:
   - raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md
+  - https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
   - docs:https://github.com/open-knowledge-format/open-knowledge-format
   - docs:https://cloud.google.com/blog/products/data-analytics/introducing-okf-v0-3
   - docs:https://okf.md/spec/
   - docs:https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md
   - docs:https://www.marktechpost.com/2026/06/16/google-cloud-introduces-open-knowledge-format-okf-a-vendor-neutral-markdown-spec-for-giving-ai-agents-curated-context/
   - repository:SCHEMA.md
+  - repository:index.md
+  - repository:log.md
+  - repository:_meta/page-template.md
+  - repository:_meta/scripts/wiki_reverse_lookup.py
+  - raw/articles/laws-of-software-engineering/index.md
+  - raw/papers/arxiv-2210-03629-react.md
   - repository:_meta/scripts/wiki_catalog.py
   - repository:_meta/scripts/wiki_maintain.py
   - concepts/hermes-memory-skills-wiki-boundaries.md
 status: stable
-description: 评估 OKF/LLM-wiki 思路如何作为 AI Agent wiki 的机器可读治理增强，而不是替代现有 wiki 架构。
+description: 对照 OKF v0.3 原文说明本地 Wiki 的来源、核验、检索与整包交换边界，区分 Google Cloud 的 v0.2 实现案例。
 aliases:
   - okf
   - open-knowledge-format
@@ -35,7 +42,7 @@ volatility: low
 # OKF Concepts for AI Agent Wiki Governance Assessment
 
 ## Summary
-OKF 对 AI Agent wiki 有用，但只应作为机器可读治理增强参考，不应替代由部署者配置的 `$WIKI_ROOT` 三层结构。优先采用可选 `description`、保守 `aliases`、可读 `## Relations` 和只读 validator；示例不表示已迁移、已启用图数据库或已修改 active skill/runtime/memory。
+本库借鉴 [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) 的做法，让读者从目录找到知识页，再核对来源、适用时间和替代关系。接入本库请走 [Agent 检索入口](/operations/agent-shared-wiki-index)，字段差异见 [SCHEMA 对照表](/schema#local-fields-vs-okf-v02--v03)。本地检查通过只说明检查所覆盖的结构，不能据此把仓库根目录当作原生 OKF 包交付。
 
 ## Decision
 采纳“知识对象增强”而不是“迁移到 OKF”：
@@ -77,30 +84,24 @@ OKF 对 AI Agent wiki 有用，但只应作为机器可读治理增强参考，�
 
 ### Field mapping instead of look-alike fields
 
-本地字段与 OKF（v0.2 / v0.3）的对照只在 [SCHEMA.md](/schema) 的 "Local fields vs OKF (v0.2 / v0.3)" 表中唯一维护。此前 SCHEMA 定义过一个自称参考 OKF 的 `attestation{generated_by, verified_by}`，但其形状与 OKF 原生 `generated{by, at}` / `verified[]{by, at}` 不同，且没有页面或脚本使用，已于 2026-10-17 删除。需要区分生成与核验职责时直接采用 OKF 原生字段；字段本身不证明事实正确，也不能用结构门禁通过代替事实核验。
+字段语义统一查 [SCHEMA 对照表](/schema#local-fields-vs-okf-v02--v03)。[规范 §5 与 §10](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) 区分文档核验与单次运行证明。例如，核过公式定义，仍须另有执行回执和确定性检查才能证明某个数字由约定计算得出。本地结构门禁不提供这类证明。
 
-### OKF v0.3 演进与本地治理吸收（2026-11）
+### 直接读取仓库会遇到什么
 
-2026-11-18 定版迁仓（参见 [OKF 注释规范](https://okf.md/spec/)，独立跨组织仓库为 [open-knowledge-format/open-knowledge-format](https://github.com/open-knowledge-format/open-knowledge-format)）、2026-11-19 由 Google Cloud 官方博客发文的 [OKF v0.3](https://cloud.google.com/blog/products/data-analytics/introducing-okf-v0-3) 保持“`type` 为概念唯一必填字段”的极简互操作面，同时明确了若干对本知识库有直接参考价值的治理边界：
+按 [SPEC v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) 读同一份文件，有三处差异会直接改变检索结果或交换范围。
 
-- **YAML 1.2 严格可解析与非概念文件共存**：v0.3 要求所有 frontmatter 块符合 YAML 1.2 映射规则，无 `type` 的文档（如 `SCHEMA.md`、`README.md`）由消费者自动跳过共存。本地约定适用于正式页，不追溯历史 `raw/` 快照。正式页中含 `?` 查询参数或 `#` 锚点的 `sources` 采用多行 YAML 块序列、标题避免外层双引号包裹，保证标准 YAML 1.2 解析器与本地脚本输出一致。
-- **当前核验事件（Current-only verification）**：缺省 `generated` 时，所有有效核验事件均计入当前信任层级；有 `generated` 时，仅计入 `verified[].at >= generated.at` 的事件。实质内容变更推进 `generated.at` 后，早于它的签字仅作历史记录；排版或链接修复不推进该时间。只有当前有效的 `human:` 核验能赋予 `human-reviewed`，`team:` 核验不能。本库不计算这一层级：普通编辑只改 `updated`，局部核验用 `[!volatile]` 或正文说明，不刷新整页 `verified_at`。
-- **根 `index.md` 自描述、退役转发与 `x-` 扩展空间**：v0.3 允许根 `index.md` 携带路由 `description` 等元数据（本库已在根 `index.md` 采用一句话路由 `description`，但不声明 `okf_version` 以免混淆 wikilink 语法），新增 `superseded_by` 正向退役指针（对应本库现行页 `## Relations` 的 `supersedes` 反向入边查询），并将类型化关系（typed relationships）与有效期窗口（validity windows）明确列为延后特性、推荐实验字段使用 `x-<producer>-<name>` 前缀——印证本库以 `## Relations` 与 `review_by` 作为本地增强而非伪装成上游核心字段的合理性。
-- **生成与消费技能职责分离（`okf-generate` vs `okf-consume`）**：上游仓库随 v0.3 提供两个开放 Agent Skills——生成端逐断言引源且仅在本人确认时记录 `human:`，消费端逐概念报告信任层级、新鲜度与状态。在本库中，这两项职责已分别由 [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)（摄取引源与门禁）和 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path)（Freshness Gate 消费门禁）承载，无需额外部署上游 BigQuery 参考代理或同名 Skill。
+- **发现范围（§3–4、§11.1）**。`_meta/` 和 `raw/` 不以点开头。[页面模板](https://github.com/on195594/wiki/blob/main/_meta/page-template.md) 有 `type: concept`，通用扫描会把它当成知识页。历史快照也可能被收录，甚至不能解析，例如 [ReAct 摘录](https://github.com/on195594/wiki/blob/main/raw/papers/arxiv-2210-03629-react.md) 的未加引号标题含冒号加空格。本地按正式目录选页，原始快照保持不变。
+- **保留文件（§3.1、§8–9）**。[根索引](/) 即使有 `type` 也不能算概念。[软件工程法则原始索引](https://github.com/on195594/wiki/blob/main/raw/articles/laws-of-software-engineering/index.md) 带有子目录索引不应有的 frontmatter，[本地日志](https://github.com/on195594/wiki/blob/main/log.md) 也采用每项操作一个标题的历史格式。仅添加版本号无法解决这些差异。
+- **证据与现行页（§5–6、§11.2）**。原生读取会漏掉本地字符串来源和 wikilink 关系，按现行知识过滤还会排除 `status: active` 的 [Agent 入口](/operations/agent-shared-wiki-index)。本地查来源依赖与查旧页承接须分开，分别使用[反查工具](https://github.com/on195594/wiki/blob/main/_meta/scripts/wiki_reverse_lookup.py)的 `--source` 和 `--page`。页面更新时间不能证明后来增写的断言已获核验。
+
+本库由 [wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow) 指导写入，由 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 判断能否复用。具体产品、Agent Skill 或执行环境的行为需另查对应版本，不能从格式规范推出。
 
 ### Read-only validation first
-先扩展只读健康检查，再决定是否把新约定变成强规则。
-
-首批检查重点：
-- `Relations` 中的受控关系键与 wikilinks 是否可解析；
-- `description` 是否短且具体；
-- `aliases` 是否与 tags 或文件命名冲突；
-- `_meta/catalog.json` 是否与正式页 metadata 及 `Relations` 保持同步；
-- `sources` 是否可复验。
+先用[维护脚本](https://github.com/on195594/wiki/blob/main/_meta/scripts/wiki_maintain.py)的 `--check` 模式核对关系目标、别名冲突和清单同步，再抽查检索结果。看 `description` 能否把问题引到恰当的段落，沿该段落的来源回查原始记录，核对版本、时间、样本与结论。路径可解析和来源能反查，都不能证明材料支持该断言。新增约定先做只读评估，再决定是否纳入强制检查。
 
 ## 企业规模化实现证据：Google Cloud Knowledge Catalog
 
-Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-26](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 表明，OKF bundle 可以在不改变其 Markdown/YAML 交付形态的前提下映射到企业 Catalog，但这是供应商特定的规模化方案，不改变 AI Agent 当前的本地架构裁决。
+[Google Cloud 2026-08-26 文章](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/google-cloud-okf-knowledge-catalog-2026-08-26.md) 中的 `okf` Aspect 明确按 **OKF v0.2** 设计。以下内容限于该示例和当时的服务说明。例如，示例也把导航和日志发布为 Catalog Entry，这不改变 v0.3 对保留文件的判定。实际接入须另查目标版本的接口、限制和权限。
 
 ### 来源中的实现事实
 
@@ -143,7 +144,7 @@ Google Cloud 的官方实现说明 [google-cloud-okf-knowledge-catalog-2026-08-2
 
 ## Pilot scope and current rollout status
 
-知识对象增强最早在首批 5 个治理核心页完成试点（[Human and AI Agent Shared Knowledge Architecture](/concepts/hermes-knowledge-architecture)、[Wiki Ingestion Workflow](/concepts/wiki-ingestion-workflow)、[Wiki Page Writing Standards](/concepts/hermes-wiki-page-writing-standards)、[Wiki Lint and Health Check Standards](/concepts/hermes-wiki-lint-and-health-check-standards)、[AI Agent Memory Skills Wiki Boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）。经日常任务触达下的渐进维护，截至 2026-12-03，`_meta/catalog.json` 与[主题目录](/topics)收录的全部 **141 篇正式页**（实时总数以主题目录头部 `Indexed pages` 为唯一事实源）已覆盖一句话 `description`、受控 `aliases`、`volatility` 与仅指向正式页的 `## Relations`。
+知识对象增强最早在 [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture)、[wiki-ingestion-workflow](/concepts/wiki-ingestion-workflow)、[hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards)、[hermes-wiki-lint-and-health-check-standards](/concepts/hermes-wiki-lint-and-health-check-standards) 和 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 试点。当前清单与页数见[主题目录](/topics)，机器检索以[本地 catalog](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/_meta/catalog.json) 为入口。历史复核中的篇数只对应当时的快照。
 
 后续维护继续遵循按需最小补丁原则：新建或触达页面时保持 YAML 1.2 兼容写法、简洁路由 `description` 与正式页关系边界，不为追求原生 OKF 字段外观而启动破坏性格式迁移。每次修改后同步 catalog、运行门禁并更新 [log.md](https://github.com/on195594/wiki/blob/main/log.md)；结构元数据齐备不代表页面事实已获全面核验。
 

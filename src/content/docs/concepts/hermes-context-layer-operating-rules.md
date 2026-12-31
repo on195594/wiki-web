@@ -1,7 +1,7 @@
 ---
 title: AI Agent Context Layer Operating Rules
 created: 2026-04-29
-updated: 2026-12-01
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -20,7 +20,7 @@ sources:
   - concepts/hermes-layer-routing-decision-checklist.md
   - concepts/hermes-memory-skills-wiki-boundaries.md
   - docs:https://hermes-agent.nousresearch.com/docs
-  - raw/articles/anthropic-components-of-agent-memory-2026-11-07.md
+  - https://www.anthropic.com/research/components-of-agent-memory
   - https://arxiv.org/abs/2310.08560
   - https://arxiv.org/html/2505.06120v1
   - https://arxiv.org/html/2607.19257v1
@@ -42,7 +42,7 @@ verified_at: 2026-11-02
 # AI Agent Context Layer Operating Rules
 
 ## Summary
-这页将 [machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md) 与 [agent-context-engineering](/concepts/agent-context-engineering)（静态面见 [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples)，动态面见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)）收敛为一套执行前上下文装配规则：在资产归属已经确定后，决定本轮加载什么、裁剪什么、如何维护长程任务状态与何时干净重开会话。内容应进入 memory、skill、wiki 还是 session 由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护；跨职责组合路由由 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist) 主维护。
+这页将 [machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md) 与 [agent-context-engineering](/concepts/agent-context-engineering)（静态面见 [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples)，动态面见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)）收敛为一套执行前上下文装配规则：在资产归属已经确定后，决定本轮加载什么、裁剪什么、如何维护长程任务状态与何时干净重开会话。内容应进入 memory、skill、wiki 还是 session 由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护；跨职责组合路由由 [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist) 主维护。
 
 核心前提是：上下文窗口不是资料档案馆，而是每轮推理的高速工作内存；wiki、文件、日志与外部项目状态承担长期持久化角色，当前 session 只承载本步决策所需的最小高信噪比工作集。
 
@@ -69,7 +69,7 @@ verified_at: 2026-11-02
 不能只看单轮回复是否流畅。压缩、服务端 Compaction 和状态更新后，必须用确定性探针检查目标、硬禁令、输出格式、附加工具、已改对象和下一步是否完整保留。
 
 ### 6. Long-horizon execution state is a validated projection, not a rolling recap
-[arxiv-2608-26263-skill-state](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/papers/arxiv-2608-26263-skill-state.md) 为长程程序性任务确立了强约束：下一步默认只消费不可变契约、经校验当前状态和最新观察；模型只提议增量状态 patch，确定性宿主拥有 Schema、merge、删除、版本与回滚语义，完整历史留作外部审计与恢复证据。在动态未知 Schema、延迟相关线索、审计溯源型任务、并发写状态或低可靠结构化输出模型上，跳过纯状态替换并采用混合检索模式。
+[arxiv-2608-26263-skill-state](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/papers/arxiv-2608-26263-skill-state.md) 为长程程序性任务确立了强约束：下一步默认只消费不可变契约、经校验当前状态和最新观察；模型只提议增量状态 patch，确定性宿主拥有 Schema、merge、删除、版本与回滚语义，完整历史留作外部审计与恢复证据。在动态未知 Schema、延迟相关线索、审计溯源型任务、并发写状态或低可靠结构化输出模型上，跳过纯状态替换并采用混合检索模式。
 
 ## Context assembly by source
 
@@ -98,7 +98,7 @@ verified_at: 2026-11-02
 
 ## Retrieval and history budget
 
-基于 [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 的装配约束（长期归属见 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）：session 是即时工作内存而非档案；历史事件仅在当前步骤相关时按预算检索入窗；稳定事实只暴露当前有效版本（除非显式查询演进史）；程序性资产仅在任务匹配时按需挂载。
+基于 [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 的装配约束（长期归属见 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)）：session 是即时工作内存而非档案；历史事件仅在当前步骤相关时按预算检索入窗；稳定事实只暴露当前有效版本（除非显式查询演进史）；程序性资产仅在任务匹配时按需挂载。
 
 ## One-screen assembly checklist
 
@@ -115,7 +115,7 @@ verified_at: 2026-11-02
 - **静态规则遵从（`C_static`）**：在目标任务上检查关键规则能否同时满足；若频繁漏项，将可确定判定的不变量下沉至 Schema 或 Hook，将仅特定任务需要的说明移入按需 Skill（见 [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples)）。
 - **追加优先与观察掩码（`M_mask`）**：工具观察占比高的循环优先做入窗前裁剪与批量观察掩码（[The Complexity Trap, arXiv:2508.21433v3](https://arxiv.org/html/2508.21433v3)），避免逐轮改写击穿前缀缓存或高频摘要拉长轨迹（见 [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)）。
 - **高水位压缩与配置重挂载（`H_compact`）**：自主折叠如出现早压，按目标模型标定提示水位（[NOOA](https://arxiv.org/html/2611.34147v1)）；服务端压缩遵循所用端点契约。续接前检查硬约束、输出格式与所需工具，只恢复未结转的配置。
-- **规格收敛重开（`R_reset`）**：多轮非可分解任务遭遇需求摇摆与早期错误锚定时（[Lost in Conversation, arXiv:2505.06120v1](https://arxiv.org/html/2505.06120v1)），提炼已确认规格与已验证事实投入干净新会话，不用外部记忆修补污染轨迹。
+- **[推论] 规格收敛重开（`R_reset`）**：若助手反复沿用已被否定的假设，先按 [agent-context-engineering](/concepts/agent-context-engineering) 核对已确认规格、授权、已执行动作和未决问题，再考虑重开。[Lost in Conversation §6.1](https://arxiv.org/html/2505.06120v1)比较不同的需求呈现方式，没有测量失败后重开会话的恢复率。
 
 ## Promotion is separate from assembly
 
@@ -123,7 +123,7 @@ verified_at: 2026-11-02
 
 ### Keep the injected layer small
 
-Anthropic 的 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 补强了注入预算原则：持久保存不等于每轮默认加载，错误笔记一旦默认常驻将污染后续所有会话。`[推论]` 顶层应保持小型索引并将细节下沉至按需检索链接（文中产品截断额度仅作实例，离线巩固闭环见 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)）。
+Anthropic 的 [智能体记忆研究](https://www.anthropic.com/research/components-of-agent-memory) 补强了注入预算原则：持久保存不等于每轮默认加载，错误笔记一旦默认常驻将污染后续所有会话。`[推论]` 顶层应保持小型索引并将细节下沉至按需检索链接（文中产品截断额度仅作实例，离线巩固闭环见 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)）。
 
 ## Drift signals
 出现这些信号时，说明上下文治理需要介入：
@@ -136,8 +136,8 @@ Anthropic 的 [anthropic-components-of-agent-memory-2026-11-07](https://github.c
 - 过期工具输出或同键旧值 → 入窗前瘦身、观察掩码或移出当前窗口
 - 检索切片过多 → 按 `U_blk` 边际价值密度与预算配额去重裁剪
 - 长任务依赖聊天回放 → 重建并校验外部 project state
-- 多轮需求变更引发早期错误自我锚定 → 合并已确认规格后重开干净会话（`R_reset`）
-- 常驻提示词突破约 40 条规则且频繁漏守约束 → 下沉至 Schema/Hook 并拆分按需 skill（`C_static`）
+- 助手反复沿用已否定的假设 → 先核对状态，必要时再按 `R_reset` 交接，避免重复执行。
+- 关键约束在代表性任务中反复遗漏 → 按 `C_static` 拆分按需规则并验证改动，不用固定条数作为触发条件。
 - 独立复杂子任务串味 → 用有界 handoff 隔离 subagent
 
 ## Reference deployment policy

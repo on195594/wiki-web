@@ -1,7 +1,7 @@
 ---
 title: AI Agent Memory Skills Wiki Boundaries
 created: 2026-04-16
-updated: 2026-12-01
+updated: 2026-12-24
 type: concept
 tags:
   - agent
@@ -10,13 +10,14 @@ tags:
   - configuration
 sources:
   - raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md
-  - raw/articles/anthropic-components-of-agent-memory-2026-11-07.md
+  - https://www.anthropic.com/research/components-of-agent-memory
   - docs:https://pubmed.ncbi.nlm.nih.gov/11752477/
   - docs:https://pubmed.ncbi.nlm.nih.gov/1594723/
   - https://andymatuschak.org/prompts/Bjork1992.pdf
+  - https://www.langchain.com/blog/patterns-for-building-persistent-agents
 status: stable
-description: 结合认知神经科学记忆分类学（Tulving 情景/语义记忆、Squire 陈述/程序记忆与 Bjork 存储/检索强度双维解耦）定义
-  AI Agent memory、skills、wiki 和 sessions 的归类与晋升边界。
+description: 结合 Tulving、Squire 的记忆分类与 Bjork 的存储和检索强度区分，界定 Agent
+  memory、skills、wiki 和 sessions 的职责与晋升条件，说明如何安全合并临时笔记。
 aliases:
   - layer-boundaries
   - memory-skill-wiki-boundaries
@@ -42,7 +43,7 @@ verified_at: 2026-11-02
 - `skills`：可复用的操作流程与方法手册
 - `wiki`：结构化、可检索、可链接、可持续维护的正式知识资产
 
-Anthropic 在 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md)（“Memory notes”）中将 agent memory 定义为从经验获得、跨会话保存且可再次读取的知识；该文把笔记、Wiki 等都纳入记忆层级。这是认知架构总称，不等于本页狭义的默认 `memory` 载体，也不包含权重更新、单会话 in-context learning 或 compaction。不能据此把所有长期知识装进默认 memory；本次仅核对该术语范围，不刷新本页其他来源的核验日期。
+Anthropic 在 [智能体记忆研究](https://www.anthropic.com/research/components-of-agent-memory)（“Memory notes”）中将 agent memory 定义为从经验获得、跨会话保存且可再次读取的知识；该文把笔记、Wiki 等都纳入记忆层级。这是认知架构总称，不等于本页狭义的默认 `memory` 载体，也不包含权重更新、单会话 in-context learning 或 compaction。不能据此把所有长期知识装进默认 memory；本次仅核对该术语范围，不刷新本页其他来源的核验日期。
 
 ## Boundary rule
 可以用一句话判断：
@@ -146,7 +147,7 @@ Anthropic 在 [anthropic-components-of-agent-memory-2026-11-07](https://github.c
 
 ## Cognitive memory labels mapped to AI Agent layers
 
-Machine Learning Mastery 的 [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 用 working、semantic、episodic、procedural memory 描述 Agent 信息生命周期。这组工程标签可参考以下经典理论边界，但不是由它们完整推导出的统一四分法；工作记忆另有理论脉络，以下存储路由也只是工程类比：
+Machine Learning Mastery 的 [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 用 working、semantic、episodic、procedural memory 描述 Agent 信息生命周期。这组工程标签可参考以下经典理论边界，但不是由它们完整推导出的统一四分法；工作记忆另有理论脉络，以下存储路由也只是工程类比：
 - **情景记忆（Episodic Memory）vs. 语义记忆（Semantic Memory）**：由 Endel Tulving（1972，*Organization of Memory*；1983，*Elements of Episodic Memory*；2002，*Annual Review of Psychology* 53: 1–25，[*Episodic Memory: From Mind to Brain*，PubMed 11752477](https://pubmed.ncbi.nlm.nih.gov/11752477/)，按公开摘要核对）提出。情景记忆锚定于特定时间、地点与主体经历的事件记录（回答“当时发生了什么”），具有高情境依赖性与易变性；语义记忆则是脱离具体发生时空、经多次经历抽取整合后的去情境化（De-contextualized）概念、事实与世界知识（回答“它是什么、遵循什么规律”）。
 - **陈述性记忆（Declarative Memory）vs. 非陈述性记忆（Nondeclarative Memory）**：Larry R. Squire（1987，*Memory and Brain*；1992，*Psychological Review* 99(2): 195–231，[*Memory and the Hippocampus: A Synthesis*，PubMed 1594723](https://pubmed.ncbi.nlm.nih.gov/1594723/)，按公开摘要核对）总结了这一系统区分。陈述性记忆包含语义与情景记忆，处理显式事实与事件（*knowing that*）；程序性技能与习惯（*knowing how*）只是非陈述性记忆的一部分，后者还包括启动效应、条件作用等，不能将两者等同，也不能据此证明文本 Skill 等同于人类技能学习。
 - **存储强度（Storage Strength）vs. 检索强度（Retrieval Strength）**：Robert A. Bjork 与 Elizabeth L. Bjork（1992，[*A New Theory of Disuse*](https://andymatuschak.org/prompts/Bjork1992.pdf)）进一步区分了知识的持久整合度（$S_{\text{store}}$）与当前上下文下的即时激活易得性（$S_{\text{retr}}$）。`[推论]` 借鉴这一区分并独立检查证据质量，可说明为何同属长期资产的 `memory`、`wiki` 与 `skills` 不能混用同一套保留策略：常驻 `memory` 需要可靠、稳定且跨任务默认适用；`wiki` 与按需加载 `skills` 也适合承载仅在特定任务下需要的结构化知识与低频关键规程。这些是工程路由条件，不是认知强度的测量结果（详见 [hermes-memory-governance-notes](/concepts/hermes-memory-governance-notes)）。
@@ -186,6 +187,18 @@ Machine Learning Mastery 的 [machinelearningmastery-ai-agent-memory-strategy-de
 - 正式知识，优先沉淀为 `wiki`
 - 临时进度、一次性排障过程、短期状态，不进入这三者
 - 私有偏好、环境记录和历史不得直接搬进公共 Wiki；先去标识化并判断公开可复用性
+
+### 临时笔记与延迟记忆整合
+
+[Nathan Drezner（LangChain，2026-12-19）](https://www.langchain.com/blog/patterns-for-building-persistent-agents) 的 Dreaming 示例把采集和长期保留分开。日常在用户私有缓冲区记下候选事实、日期和来源，区分用户明说与模型推断。整理时读取缓冲区、用户记忆索引和相关主题文件，保留任务目标和自动化设置原样。
+
+1. 按来源和日期核对重复项与明确更正。无法解释的冲突留待确认，不把推断写成用户偏好。
+2. 将仍有长期价值的内容合并到相应主题，确认目标文件已保存。写入失败则保留原笔记。
+3. **只清理本次已成功合并的条目**，保留冲突项和其他会话刚写入的内容。
+
+[推论] 清理时要核对条目版本。例如，A 已保存，B 仍有冲突，另一会话又追加了 C。只有缓冲区中的 A 仍是已合并的版本时，才能单独移除它。若 A 已被更正或无法安全区分版本，先保留，避免覆盖新内容。
+
+整合不改变内容归属或写入权限。候选笔记只能提供信息。可复用流程和公开知识仍分别经过技能与 Wiki 的准入判断，不能因定时整理而自动发布。
 
 ## Anti-patterns
 - 把 memory 当 changelog

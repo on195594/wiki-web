@@ -1,7 +1,7 @@
 ---
 title: AI Agent Workflow Layering and Adoption Order
 created: 2026-04-17
-updated: 2026-12-03
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -11,6 +11,8 @@ tags:
   - configuration
   - decision
 sources:
+  - https://www.langchain.com/blog/patterns-for-building-persistent-agents
+  - https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent
   - raw/articles/openai-codex-best-practices-2026-04-17.md
   - raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md
   - https://arxiv.org/abs/2402.01030
@@ -22,7 +24,8 @@ sources:
 status: stable
 volatility: medium
 review_by: 2027-01-24
-description: 定义 AI Agent 采用 Agent 工作流分层时的优先顺序、CodeAct/Code Mode 程序化工具编排损益判据与落地边界。
+description: 说明 Agent 工作流分层与落地顺序、CodeAct/Code Mode
+  编排取舍，以及持续任务如何选择规则告警、定时判断或有界目标循环，何时共享心跳或停止检查。
 aliases:
   - agent-workflow-layering-and-adoption-order
   - Agent工作流分层与落地顺序
@@ -34,7 +37,9 @@ verified_at: 2026-11-02
 
 ## Summary
 
-本页从 [codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering)（及 [openai-codex-best-practices-2026-04-17](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/openai-codex-best-practices-2026-04-17.md)）等来源提炼可移植的职责分层：指令与任务边界、长期知识、方法、工具、确定性编排、验证和可选调度。它是设计参考，不说明任一 Agent 已具备全部能力；先复用现有组件，有真实缺口才扩展。
+本页从 [codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering)（及 [openai-codex-best-practices-2026-04-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/openai-codex-best-practices-2026-04-17.md)）等来源提炼可移植的职责分层：指令与任务边界、长期知识、方法、工具、确定性编排、验证和可选调度。它是设计参考，不说明任一 Agent 已具备全部能力；先复用现有组件，有真实缺口才扩展。持续任务先看「8. Scheduling layer: cron」：需要按时触发，不代表每轮都要调用模型。
+
+章节路由：`Capability-based layer mapping` · `What this means for AI Agent today` · `Adoption order for AI Agent` · `Concrete decision rules` · `Anti-patterns for AI Agent` · `Practical interpretation of the Codex article` · `Relations`
 
 ## Capability-based layer mapping
 ### 1. Instruction layer
@@ -90,7 +95,7 @@ AI Agent 的外部实时能力由两部分组成：
 
 ### 6. Programmatic execution layer: Code Mode
 
-[x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md) 补充了 live capability 与 verification 之间缺失的一层：工具负责提供能力和权限边界，代码负责把这些能力组合成一次可重跑、可检查的执行。
+[x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md) 补充了 live capability 与 verification 之间缺失的一层：工具负责提供能力和权限边界，代码负责把这些能力组合成一次可重跑、可检查的执行。
 
 职责分工：
 
@@ -99,24 +104,19 @@ AI Agent 的外部实时能力由两部分组成：
 - MCP / API / CLI 继续负责连接、文档、鉴权和外部动作；Code Mode 改变消费方式，不取消协议与权限边界。
 - 只把压缩后的结果、异常和验证证据交回模型，而不是让完整中间 JSON 反复穿过上下文。
 
-路由依据是数据流，不是调用次数：即使只有少量工具调用，只要中间载荷很大且处理是确定性的，也应程序化；反之，即使调用很多，只要每一步都需要新的语义判断，就仍应由模型逐步控制。单次调用已经能直接返回答案时，不增加脚本包装。
+路由依据是数据流，不是调用次数：即使只有少量工具调用，只要中间载荷很大且处理是确定性的，也值得对比程序化方案；反之，即使调用很多，只要每一步都需要新的语义判断，就仍应由模型逐步控制。单次调用已经能直接返回答案时，不增加脚本包装。
 
 确定性编排交给目标项目已有脚本、代码执行工具或工作流 owner，不依赖特定名称的私有 Skill。这一层与 [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary) 的原则一致，但覆盖范围从数据分析扩展到通用工具编排。
 
-### 6.1 形式化与实证基础：CodeAct 可执行动作空间与多步中间载荷压缩判据
+### 6.1 CodeAct 与多步工具调用：何时先处理明细再返回
 
-为什么在存在多步确定性数据流时，“模型写一段沙箱代码编排工具（Code Mode）”优于“逐轮输出 JSON `tool_call` 让模型充当数据搬运工”？这一分层原则可由学术界与工业界的三项关键研究锚定：
+当下一步只依赖固定字段和转换规则时，先比较逐轮调用与程序编排。若每一步都需要理解新材料、确认授权或处理歧义，保留相应的判断点。
 
-1. **可执行代码动作空间（CodeAct）的控制流与数据流机制**：Xingyao Wang 等（2024，ICML 2024，[*Executable Code Actions Elicit Better LLM Agents*，arXiv:2402.01030](https://arxiv.org/abs/2402.01030)）证明，将动作空间从单步预定义 JSON 收敛为可执行 Python 代码，可原生利用编程语言的变量绑定（Data Flow）与 `for / if / try` 控制结构（Control Flow）在单次动作中串联多工具并就地消化异常。
-2. **协议鉴权与确定性执行分离（Cloudflare Code Mode 与 Anthropic PTC）**：[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/)（及 [MCP 续篇](https://blog.cloudflare.com/code-mode-mcp/)、[x-lanlance-code-mode-json-plumbing-2026-08-24](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/x-lanlance-code-mode-json-plumbing-2026-08-24.md)）与 [Anthropic Advanced Tool Use](https://www.anthropic.com/research/advanced-tool-use) / [PTC 官方文档](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling) 将大工具池收敛为 `search() + execute()` 两步原语，使远程鉴权与权限边界留在宿主，而分页、连接与大体积明细过滤留在受控沙箱内执行（跨范式 Token 降幅、前缀缓存折算拐点及 `1–2` 步简单调用反增开销的实证对账统一由 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms) 主维护；发现漏斗与上下文预算联动分别见 [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture) 与 [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)）。
-3. **[推论] 逐轮 JSON 调工具 vs. 沙箱程序化编排（Code Mode）的损益判据**：
-   设某子任务需顺序或批量调用 $M$ 次工具，第 $m$ 步工具返回的原始中间载荷 Token 数为 $|O_m|_{\text{tok}}$，单次模型前向推理的固定历史上下文基荷为 $B_{\text{hist}}$。
-   - **传统逐轮 JSON `tool_call` 累积前向 Token 成本**：每次工具输出都必须追加进消息历史并完整穿过后续每一轮神经网络前向传播，其跨 $M$ 轮的累积输入 Token 复杂度呈二次方叠加：
-     $$C_{\text{json}}(M) = \sum_{m=1}^{M} \left(B_{\text{hist}} + C_{\text{schema}} + \sum_{j=1}^{m-1} |O_j|_{\text{tok}}\right) = M(B_{\text{hist}} + C_{\text{schema}}) + \sum_{m=1}^{M-1} (M - m)|O_m|_{\text{tok}}$$
-   - **Code Mode / PTC 沙箱编排成本**：模型仅生成一段长度为 $|P_{\text{code}}|_{\text{tok}}$ 的编排脚本，中间载荷 $\sum_{m=1}^{M-1} |O_m|$ 留在沙箱内存中由确定性代码完成分页、过滤与连接，最终仅将压缩后的摘要结果 $|O_{\text{final}}|_{\text{tok}} \ll \sum |O_m|_{\text{tok}}$ 读回模型：
-     $$C_{\text{code}}(M) = 2(B_{\text{hist}} + C_{\text{min\_schema}}) + |P_{\text{code}}|_{\text{tok}} + |O_{\text{final}}|_{\text{tok}} + C_{\text{sandbox}}$$
-   - **路由门禁**：当满足（1）中间数据转换规则确定、无需模型在每步之间做开放语义裁决，且（2）中间载荷与轮次节省满足 $\sum_{m=1}^{M-1} (M - m)|O_m|_{\text{tok}} > |P_{\text{code}}|_{\text{tok}} + |O_{\text{final}}|_{\text{tok}} + C_{\text{sandbox}}$ 时，应优先路由至程序化执行层（强类型桩与逐次授权契约见 [how-i-should-use-hermes-for-ai-coding-with-typed-boundaries](/queries/how-i-should-use-hermes-for-ai-coding-with-typed-boundaries) 与 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)）。
+1. [CodeAct](https://arxiv.org/abs/2402.01030) 让模型用代码表达动作，用变量、循环和条件分支串联步骤。代码可执行不代表转换正确，仍须检查结果与异常路径。
+2. [Cloudflare 的 MCP 实例](https://blog.cloudflare.com/code-mode-mcp/) 暴露 `search()` 与 `execute()`；[Anthropic PTC](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling) 让代码在执行容器内调用获准的工具。前者的接口不是后者的必要条件。两者都可以先处理明细，再让模型读摘要。
+3. **[推论] 分开算输入量和费用**。若每轮只调一次工具，所有结果原样保留，且最后还有一次回答请求，则第一个结果在后续每次请求中出现，最后一个结果只出现一次。若每次结果等长，累计提交的结果 token 数随调用次数呈二次增长。但裁剪、并行调用或压缩会改变次数；前缀缓存也会改变计费和实际计算量。
 
+用相同任务、完成标准和授权范围对照测试。分别按实际费率计算未缓存输入、缓存读写、输出、工具和沙箱费用，再比较总费用、延迟、失败与重试。不要把 token 数与沙箱费用直接相加。实验数据见 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)，逐次授权见 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 与 [how-i-should-use-hermes-for-ai-coding-with-typed-boundaries](/queries/how-i-should-use-hermes-for-ai-coding-with-typed-boundaries)。
 证据边界：外部基准的节省比例与端点规模均受原始任务分布约束，可迁移的核心原则是“模型做开放语义判断，代码做确定性搬运与编排”。
 
 ### 7. Verification layer
@@ -135,6 +135,30 @@ AI Agent 的外部实时能力由两部分组成：
 - 交付目标明确
 
 如果 workflow 还依赖人工纠偏，就不该直接升到 cron；应先让 skill 成熟。
+
+#### “帮我盯着”需要哪种执行方式？
+
+[LangChain 的持续任务案例（2026-12-14）](https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent)把阈值提醒交给确认后创建的告警规则，把每轮都要判断的问题交给定时检查，遇到开放目标则先向用户追问衡量指标。
+
+[设计推论] 同样是跟踪客服工单，按所需判断选择最简单的方式，三者不是必须逐级升级的阶段：
+
+- **条件已确定 → 规则或脚本。** “转人工率超过约定阈值就提醒”：按固定口径计算和比较，不唤醒模型。数据缺失不能当作未超阈值，异常与业务提醒分开，见 [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology)。
+- **问题固定、答案需要解释 → 定时 Agent。** “每周判断主要转人工原因有没有变化”：程序先汇总数据，模型只解释差异。保留上次成功结果，区分按变化通知与固定交付；失败不能覆盖成功基线。
+- **只给出期望结果 → 先澄清，再决定是否启动有界循环。** “减少不必要的转人工”：先约定基线、目标、不得恶化的指标、预算、验收与停止条件。未获修改授权时只提交建议，不自动改线上系统。自主度和终止条件见 [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows)、[loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow)。
+
+调度器只决定何时触发。发起人授权、任务取消与重试见 [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries)；投递受众与静默条件见 [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing)。
+
+#### 回访、目标和周期任务何时停止？
+
+[Nathan Drezner（LangChain，2026-12-19）](https://www.langchain.com/blog/patterns-for-building-persistent-agents) 的 Goals 与 Heartbeat 示例为每位用户分别设置心跳。每次唤醒后，Agent 用该用户的身份检查活跃目标，只在已有授权和约定的跟进时间内推进。周期任务各有时间表。
+
+[推论] 判断本次执行结束后是否还应唤醒，可以按任务的验收条件区分。
+
+- **一次性回访**到约定时点检查一次，兑现后结束。若仍需跟进，明确下一次检查条件。
+- **长期目标**要记录预期结果、验收条件、状态与进展、下一步和下次检查条件。例如，若约定双方均须接受会议邀请，就要等到双方确认才算完成。暂停时不推进，完成或放弃后从活跃目标中移除。
+- **周期任务**按仍有效的约定执行。每周简报本周已交付，下周仍须按时检查。暂停、取消、到期或授权失效时停止自动交付。
+
+仅在同一用户的授权范围内，为能容忍相似检查延迟的目标共享心跳。若下次唤醒可能错过某个目标的截止时间，可为该目标单独设置定时触发或事件通知。
 
 ## What this means for AI Agent today
 ### Inspect actual capabilities first
@@ -214,5 +238,5 @@ AI Agent 下一阶段更重要的是“层间路由正确”，不是“层数�
 ## Relations
 
 - depends_on: [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries), [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture)
-- related: [codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering), [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary), [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture), [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries), [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management), [how-i-should-use-hermes-for-ai-coding-with-typed-boundaries](/queries/how-i-should-use-hermes-for-ai-coding-with-typed-boundaries), [mcp-stateless-architecture-and-authorization-boundaries](/concepts/mcp-stateless-architecture-and-authorization-boundaries), [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)
+- related: [codex-agent-workflow-layering](/concepts/codex-agent-workflow-layering), [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary), [ai-agent-tool-selection-architecture](/concepts/ai-agent-tool-selection-architecture), [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries), [ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management), [how-i-should-use-hermes-for-ai-coding-with-typed-boundaries](/queries/how-i-should-use-hermes-for-ai-coding-with-typed-boundaries), [mcp-stateless-architecture-and-authorization-boundaries](/concepts/mcp-stateless-architecture-and-authorization-boundaries), [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms), [public-info-monitoring-automation-methodology](/concepts/public-info-monitoring-automation-methodology), [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows), [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing)
 

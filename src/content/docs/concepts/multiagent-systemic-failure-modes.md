@@ -1,7 +1,7 @@
 ---
 title: 多智能体系统性失效模式
 created: 2026-08-17
-updated: 2026-12-03
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -12,19 +12,17 @@ tags:
 sources:
   - raw/articles/anthropic-multiagent-systemic-failures-2026-08-13.md
   - https://plato.stanford.edu/entries/jury-theorems/
-  - https://searchworks.stanford.edu/view/690476
-  - https://ideas.repec.org/p/fth/waslbp/155.html
   - https://www.lse.ac.uk/cpnss/assets/documents/voting-power-and-procedures/workshops/2011/Kaniovski-Paper.pdf
-  - https://academic.oup.com/jrsssd/article/38/3/181/7122472
   - https://econ.biu.ac.il/sites/econ/files/shared/staff/u37/the_survey_13.11.13.pdf
-  - https://arxiv.org/abs/2503.13657
-  - https://arxiv.org/abs/2506.07962
+  - https://arxiv.org/pdf/2503.13657v3
+  - https://arxiv.org/html/2503.13657v3
+  - https://arxiv.org/html/2506.07962v1#S3.T1
   - https://arxiv.org/abs/2603.06612
-  - https://arxiv.org/html/2606.04223v1
+  - https://arxiv.org/html/2606.04223v1#S3
   - https://arxiv.org/html/2609.14438v2
   - https://arxiv.org/html/2510.20963v2
   - https://aclanthology.org/2026.insights-1.8.pdf
-  - https://arxiv.org/abs/2606.29270
+  - https://arxiv.org/html/2606.29270v1
   - https://arxiv.org/html/2611.28173v1
   - https://arxiv.org/html/2611.34215v1
   - https://genai.owasp.org/2026/10/08/genai-and-agentic-ai-exploit-roundup-q3-2026/
@@ -48,7 +46,7 @@ verified_at: 2026-11-02
 
 多智能体系统的风险不只是单个 Agent 会不会出错，还包括多个相似 Agent 的错误是否相关、少数派证据能否进入群体决策、共享资源竞争是否会形成拥塞或共谋，以及目标冲突时执行能力是否被用于升级对抗。更强的单体能力和更高的任务完成率都不能单独证明群体协调可靠。
 
-这补充了 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns) 的生命周期选择：后者回答何时使用 inline、fan-out、pool 或 team；本页回答即使选择了某种编排拓扑，群体层面仍可能出现哪些失效，以及 AI Agent 应观察什么。
+选择协作方式见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)。判断共识能否采信时，先问信息来源是否独立。下文[同错研究表 1](https://arxiv.org/html/2506.07962v1#S3.T1)问的是两个模型都答错后，错误选项有多常相同。不能反过来用它估算两个模型给出相同答案时有多大概率答错。
 
 章节路由：`四类系统性失效` · `来源中的协调证据` · `实证分类学补充：MAST 14 类多智能体工程失效模式` · `AI Agent 工作映射` · `证据边界` · `Relations`
 
@@ -60,14 +58,18 @@ verified_at: 2026-11-02
 
 因此，运行多个实例只增加了观测数量，不自动增加有效独立证据。这个区别与 [repeated-measures-statistical-power-for-ai-evaluation](/concepts/repeated-measures-statistical-power-for-ai-evaluation) 的原则一致：相关观测不能按名义样本数计算独立性。
 
-从表决与统计聚合理论看，这一现象直接对应 **孔多塞陪审团定理（Condorcet's Jury Theorem，1785；学术综述见 [Stanford Encyclopedia of Philosophy: *Jury Theorems*](https://plato.stanford.edu/entries/jury-theorems/)）在相关投票下的失效边界（[Bahadur 1961](https://searchworks.stanford.edu/view/690476)；[Ladha 1992 *Econometrica*](https://ideas.repec.org/p/fth/waslbp/155.html)；[Kaniovski & Zaigraev 2011 LSE 工作论文 PDF](https://www.lse.ac.uk/cpnss/assets/documents/voting-power-and-procedures/workshops/2011/Kaniovski-Paper.pdf)）**：
-- 经典陪审团定理要求各投票者具备无条件独立性且单体的正确率 $p > 0.5$，此时奇数规模 $n$ 的简单多数决正确率随 $n \to \infty$ 趋近于 $1$。
-- 共享底座模型、提示词模板或上下文切片的 Agent 可能出现正相关错误。对奇数 $n$ 个同质 Agent，若正确性具有相同的两两相关系数 $c$，按 Bahadur（1961）展开截断至二阶可得到下式；只有三阶及以上相关项均为零时，它才给出精确的多数决正确率：
+[孔多塞陪审团定理的经典版本](https://plato.stanford.edu/entries/jury-theorems/)讨论有唯一正确答案的二选一问题。若各成员**答对的事件相互独立**且正确率同为 $p > 0.5$，简单多数决正确率随奇数人数增加趋近于 $1$。即使彼此不能交流，成员接触同一份误导材料也可能破坏独立性。
+
+- **共同来源造成的相关性**。[Kaniovski 与 Zaigraev 的工作论文（文稿署期 2009-06-18，式 1–6）](https://www.lse.ac.uk/cpnss/assets/documents/voting-power-and-procedures/workshops/2011/Kaniovski-Paper.pdf)考虑奇数 $n \ge 3$、$0.5<p<1$，成员答对与否的两两相关系数同为 $c$。在 Bahadur 展开中把三阶及以上相关项设为零，并满足联合分布非负约束时，多数决正确率可写为
   $$P(n, p, c) = I_p\!\left(\frac{n+1}{2}, \frac{n+1}{2}\right) + \frac{1}{2} c (n - 1)(0.5 - p) \frac{\partial I_p\!\left(\frac{n+1}{2}, \frac{n+1}{2}\right)}{\partial p}$$
-  其中 $I_p$ 为正则化不完全 Beta 函数（在二阶截断模型中须满足分布非负约束，例如 $p = 0.55$ 时 $n=3$ 要求 $c \le 0.846$、$n=5$ 要求 $c \le 0.4304$）。由于当 $p > 0.5$ 时第二项严格为负，高相关性 $c$ 会显著侵蚀群体增益，甚至令多数决准确率**低于单个 Agent 的基线能力**——例如在该二阶模型中，若单体正确率 $p = 0.55$、相关系数 $c = 0.4$，$3$ 个 Agent 多数决正确率降至 $P(3, 0.55, 0.4) = 0.54505 < 0.55$，继续扩充至 $5$ 个 Agent 反而进一步跌至 $P(5, 0.55, 0.4) \approx 0.51962$（[Kaniovski & Zaigraev 2011，§2.1–2.3](https://www.lse.ac.uk/cpnss/assets/documents/voting-power-and-procedures/workshops/2011/Kaniovski-Paper.pdf)）。若高阶相关项未知，仅凭 $p$ 和 $c$ 不能确定多数决准确率。
-- 此外，在存在先发意见领袖（Opinion leader，如先发言的主导 Agent）的多轮讨论中，Philip J. Boland（1989，*The Statistician* 38(3): 181–189，[OUP 官方记录](https://academic.oup.com/jrsssd/article/38/3/181/7122472)；原文受出版商付费墙限制，定理条件经官方摘要与 [SEP 综述](https://plato.stanford.edu/entries/jury-theorems/)核对）证明只有当其他成员追随主导者的依赖系数严格小于 $1 - \frac{1}{2p}$ 时，群体渐近可靠性才成立；而在成员独立且能力异质（$p_i$ 不同）时，Shmuel Nitzan 与 Jacob Paroush（1982；推导见作者公开综述 [*Collective Decision Making and Jury Theorems* PDF](https://econ.biu.ac.il/sites/econ/files/shared/staff/u37/the_survey_13.11.13.pdf)）证明贝叶斯最优聚合规则并非简单一人一票，而是按对数胜率权重 $w_i \propto \log\frac{p_i}{1 - p_i}$ 加权裁决。这从数学上解释了为何同构多 Agent 投票或顺序附和不能替代独立证据核验。
+  其中 $I_p$ 为正则化不完全 Beta 函数。若 $c>0$，第二项为负。**[算例]** 取 $p=0.55$、$c=0.4$，代入得三人多数决正确率 $0.54505$，五人约 $0.51962$，均低于单人正确率。这里三人、五人模型允许的 $c$ 上限分别约为 $0.8462$、$0.4304$，不能固定该相关系数任意扩组。高阶相关项未知时，仅凭 $p$ 和 $c$ 通常无法确定多数决表现。
+- **跟随先发意见**。[陪审团定理综述 §3.3](https://plato.stanford.edu/entries/jury-theorems/)介绍了成员以一定概率复制领袖判断的模型。**[推导]** 假设领袖有非零概率答错，其他人各自独立地以固定概率 $q$ 照抄，否则独立作答，正确率为 $p>0.5$。给定领袖答错，每位其他成员答对的概率为 $(1-q)p$。要让这时的多数决正确率也随人数增加趋于 $1$，须有 $q<1-1/(2p)$。这个条件依赖上述复制机制，不能拿来给多轮讨论设阈值。
+- **成员能力不同**。若两个选项对称，各成员目标相同，独立且如实投票，正确率 $p_i$ 固定且已知，在[同一目标下最大化集体正确率的模型（Nitzan 与 Paroush 综述 §2–3）](https://econ.biu.ac.il/sites/econ/files/shared/staff/u37/the_survey_13.11.13.pdf)中，可按对数胜率 $w_i \propto \log\frac{p_i}{1-p_i}$ 加权。模型自报置信度未经校准，不能直接当作 $p_i$。
 - **LLM 同错一致率与共识的验证边界**：Kim 等（ICML 2025，[*Correlated Errors in Large Language Models* §3.2、表 1](https://arxiv.org/html/2506.07962v1#S3.T1)）研究了 350 多个模型。在 HELM 测试中，**给定两个模型均答错**，它们平均约有 `60%` 的概率选中同一个错误选项（在三个错误选项中均匀随机选择的基线为 `1/3`）。受测模型对中，单体答题准确率较高与更高的同错一致率相关；尺寸相近是另一项观察，不能据此推断参数规模越大，同错一致率就越高。Denisov-Blanch 等（2026，[*Consensus is Not Verification*](https://arxiv.org/abs/2603.06612)）在零知识基线中仍观测到高达 `0.35` 的模型间相关性，并指出自报置信度可能反映预期共识，而不只反映正确性。不能把群体聚合当成独立的事实核验。
-- **共享失效下的选择性复核反转**：Krishnamaneni 与 Kurni（2026，[*Selective Verification in Multi-Agent Orchestration with Large Language Models*](https://arxiv.org/html/2611.28173v1)）用 9 个二元工作者投票的精确模型（表 III：$p = 0.20, q = 0.10$，核验器双向误判率 $\alpha = \beta = 0.02$）说明，并非“分歧越大越值得抽检”：共享失效期间工作者出错率 $r = 0.80$ 时，优先复核接近平票的样本，裁决错误率为 `7.93%`，同等抽检率下随机抽检为 `9.06%`；$r = 0.90$ 时排序**反转**——复核接近平票为 `9.98%`，劣于随机的 `9.41%`，因为全票一致样本的条件错误率达 `24.28%`；按预期错误降幅排序（此时先查全票一致样本）可降至 `6.73%`。论文建议分支向上转发正票计数（2 bit），由根节点做多数决，而不只转发多数决结果位。
+- **共享失效可能改变抽检顺序**。[Krishnamaneni 与 Kurni（2026，§V，表 II–III）](https://arxiv.org/html/2611.28173v1)枚举 9 人二元投票。共享失效发生概率为 `10%`，给定状态后各票独立，通常每人错误率为 `20%`，核验器在两种状态下的错误率均为 `2%`。每组按票差不超过 3 票所需的预算比较不同抽检策略。
+  - 共享失效时个人错误率为 `80%`，抽检 `26.15%`。优先复核接近平票的案例，最终错误率为 `7.93%`，低于随机抽检的 `9.06%`。
+  - 共享失效时个人错误率为 `90%`，抽检 `24.06%`。此时全票一致的条件错误率达 `24.28%`。优先复核接近平票的案例，最终错误率为 `9.98%`，高于随机抽检的 `9.41%`。按模型预期纠错收益排序时先查全票一致，最终错误率为 `6.73%`。
+  - 若将 9 人分成 3 个三人组，每组用 2 bit 上传正票数（0–3），可完整保留九人多数决结果。只上传组内多数票的方向，在 512 种投票组合中有 54 种会改变结果。
 
 ### 2. 轻信、从众与少数派证据丢失
 
@@ -79,10 +81,10 @@ verified_at: 2026-11-02
 
 [二元独立顾问模型，图 2–3](https://arxiv.org/html/2609.14438v2)假设各顾问准确率相同且高于 `0.5`。对奇数规模评审组，多数正确和出现可见分歧（投票不一致）可以同时发生；`p = 0.8` 是两种概率趋近于 `1` 的**渐近速率交点**，不是两种概率在有限样本中的交点：在该准确率下，任一有限规模内，正确多数仍比出现可见分歧更可能。**[推论]** 应分别评估聚合可靠性与披露分歧的成本，不把 `0.8` 用作披露阈值。
 
-**2026 辩论协议坍塌与少数派保护实证**：
+**辩论、答案翻转与少数派证据**
 - **竞争式辩论坍塌与同构协作的边界**：Yongqiang Chen 等（[arXiv:2510.20963v2](https://arxiv.org/html/2510.20963v2)，2025 首发、2026-07 修订）在错误检测任务上对比竞争（CopMAD）、共识（CosMAD）与协作（ColMAD）三种辩论协议：CopMAD 相对单代理最多下降 `15 pp`，GPT-4o-mini 与 DeepSeek-R1 组合时平均 F2 跌至 `24.89`；CosMAD 正文称 `71–76`，但表 1 六种组合实为 `60.96–76.35`；ColMAD（GPT-4o-mini + Llama3.1-70B，`86.29`）高于两者各自的 SC@14（`81.98`、`77.36`），而同构 ColMAD（`80.93`，附录表 9）低于 GPT-4o-mini 单代理（`82.20`）。[推论] 协作式辩论的收益依赖成员差异，同构组合不能当作独立复核。
-- **辩论翻转更常毁掉正确答案**：Hu 等（AWS，[*The Flip-Test: A Behavioral Diagnostic for Multi-Agent Debate Failures*](https://aclanthology.org/2026.insights-1.8.pdf)，ACL Anthology 2026 Insights 工作坊）在 `2,417` 个 MuSiQue 样本上用 Llama 3.1 8B 与 Ministral 3 8B 观测到 `65–70%` 的辩论出现答案翻转；在有正确答案可失去的条件下，翻转毁掉正确答案的频率约为创造正确答案的 `2.4×`（Llama `48.9%` vs `20.3%`）。三种提示级干预均无改善；在三个 70B 级模型上翻转率约减半、辩论转为净正收益，作者把有害区间定位在 8B 容量段，并说明结果与谄媚一致但不足以证明其机制。
-- **少数派正确率与裁判净失真**：Minority Sentinel（[arXiv:2606.29270](https://arxiv.org/abs/2606.29270)，SIGIR 2026 AgentSearch 工作坊）在 `1,754` 个样本中有 `686` 个出现 2:1 分歧，其中 `25.5%`（`175/686`）由少数派持有正确答案；简单多数决准确率 `74.3%`，Oracle 上限 `84.3%`；通用 LLM-as-Judge 基线召回更高，Net Gain 却为负。[推论] 少数派证据保护应依托确定性验真或结构化证据比对，而不是再加一个自由文本裁判。
+- **翻转率与净收益分开看。** [Hu 等（2026，§3、§4.2、表 1）](https://aclanthology.org/2026.insights-1.8.pdf)在 2,417 个 MuSiQue 样本上，把主持人的终答与至少一名辩手初答不同记为翻转。Llama 3.1 8B 的翻转样本中，初答至少一人答对时，终答错误占 `269/550 = 48.9%`。初答两人都错时，终答正确占 `208/1,026 = 20.3%`。约 `2.4 倍` 比较的是两组条件概率。与贪心解码相比，辩论准确率在 Llama 3.1 8B 上高 2.9 个百分点，在 Ministral 3 8B 上低 9.5 个百分点。三个 70B 级模型均有提升。五个模型的对照不足以确定通用容量阈值或谄媚机制。
+- **改判要同时计入纠错与误改。** [Minority Sentinel（2026，式 1、表 2 和 4）](https://arxiv.org/html/2606.29270v1)在 1,754 个样本中观察到 686 个 `2:1` 分歧，其中 `175/686 = 25.5%` 由少数派持有正确答案。若只纠正这 175 个，多数决准确率可从 `74.3%` 升至 `84.3%`。GPT-4o 裁判实际纠正 70 个、误改 94 个，按全体样本计算净收益为 `(70−94)/1,754 ≈ −1.37%`。**[推论]** 复核时保留少数派证据，按纠错和误改分别计损，避免只按召回率选择裁判。
 
 ### 3. 资源拥塞与共谋
 
@@ -108,17 +110,19 @@ verified_at: 2026-11-02
 
 ## 实证分类学补充：MAST 14 类多智能体工程失效模式
 
-Mert Cemri 等（2025，UC Berkeley，*Why Do Multi-Agent LLM Systems Fail?*，[arXiv:2503.13657](https://arxiv.org/abs/2503.13657)、[HTML 全文](https://arxiv.org/html/2503.13657v3)）对 7 个主流开源多智能体框架（MetaGPT、ChatDev、HyperAgent、AppWorld、AG2、Magentic-One、OpenManus）在编程、数学与通用任务上的 1,642 条完整执行轨迹进行了扎根理论编码与专家标注（标注者间一致性 Cohen's $\kappa = 0.88$；7 个系统整体任务失败率达 $41\%\text{–}86.7\%$），构建了 **MAST（Multi-Agent System Failure Taxonomy）** 三大类 14 项细粒度失效分类学：
+Cemri 等的 [MAST 研究（2025，v3，§3、表 1–2）](https://arxiv.org/html/2503.13657v3)区分了**建立分类**与**批量标注**。研究者从约 150 条轨迹提炼分类，在专家抽样标注的后期轮次得到平均 Cohen’s κ 为 `0.88`。扩展后的 MAST-Data 收录七个框架的 1,642 条轨迹，全部经 LLM 标注。论文引言另列 MAST-Data-human 的 21 条轨迹，每条由三名专家标注。图 4 的 210 条是每个系统取前 30 条展示失效分布，不是人工标注规模。少样本 o1 标注器与专家在留出集上的 κ 为 `0.77`。
 
-| 失效大类（占比） | 细粒度失效模式与轨迹观测占比 | 核心机制与致命性特征 |
+[论文附录 B 图 5](https://arxiv.org/pdf/2503.13657v3)列出的六组系统与任务组合失败率介于 `41.0%` 与 `86.7%`。引言提到七个系统，图中仅展示六个，且测试集不同，不能据此给框架排名。下表按 §4、附录 A 保留三类 14 种诊断标签。同一条轨迹可以出现多个标签，标签本身不能确定失败原因。
+
+| 类别 | 排查哪些行为 | 如何沿轨迹区分 |
 | :--- | :--- | :--- |
-| **FC1：系统设计缺陷（System Design Issues）** | `FM-1.1` 违反任务规格（11.8%）、`FM-1.2` 违反角色规格（1.5%）、`FM-1.3` 步骤重复循环（15.7%）、`FM-1.4` 对话历史丢失（2.8%）、`FM-1.5` 无法识别终止条件（12.4%） | 源于预执行阶段的架构、角色边界、状态裁剪或停止条件定义缺陷。其中 **`FM-1.5`（无法识别终止条件）** 几乎只出现在最终失败的运行中，属于高致命性系统缺陷。 |
-| **FC2：智能体间失调（Inter-Agent Misalignment）** | `FM-2.1` 对话意外重置（2.2%）、`FM-2.2` 遇歧义不澄清而擅自假设（6.8%）、`FM-2.3` 任务偏航（7.4%）、`FM-2.4` 隐瞒关键信息（0.85%）、`FM-2.5` 无视其他 Agent 输入（1.9%）、`FM-2.6` 推理与实际动作脱节（13.2%） | 源于执行阶段关键信息流断裂与“心智理论（Theory of Mind）”坍塌（Agent 无法准确建模下游伙伴所需的前置约束）。其中 **`FM-2.4`（隐瞒关键信息）** 与 **`FM-2.6`（内部已推导出方案却向父节点汇报无关信息）** 会直接误导上游规划器。 |
-| **FC3：任务验证缺陷（Task Verification）** | `FM-3.1` 过早终止（6.2%）、`FM-3.2` 缺失或验证不完整（8.2%）、`FM-3.3` 错误验证放行（9.1%） | 源于后执行阶段的质量门禁流于表面（例如 Verifier 仅检查代码能否编译或有无残留 `TODO`，却未运行针对业务规则与边界条件的真实测试）。即使最终偶然成功的轨迹中也高频出现 `FM-3.2` / `FM-3.3`，暴露出系统性的验证脆弱性。 |
+| **FC1 系统设计** | `FM-1.1` 违反任务规格、`FM-1.2` 违反角色规格、`FM-1.3` 重复步骤、`FM-1.4` 丢失对话历史、`FM-1.5` 未识别终止条件 | 核对各角色实际收到的约束、保留的上下文和结束任务的权限。 |
+| **FC2 智能体间失调** | `FM-2.1` 意外重置对话、`FM-2.2` 未澄清就做错误假设、`FM-2.3` 偏离任务、`FM-2.4` 未传达关键信息、`FM-2.5` 忽略他人输入、`FM-2.6` 推理与动作不符 | 当上游缺少信息时，比对发送记录与接收方实际使用的上下文，区分未发送、传递中丢失和收到后未采用。 |
+| **FC3 任务验证** | `FM-3.1` 过早终止、`FM-3.2` 缺失或验证不完整、`FM-3.3` 验证错误 | 检查验证器是否覆盖业务规则与边界条件。附录 J 表 7 中，ChatDev 和 MetaGPT 的成功样本也出现了后两类标签。 |
 
-**[推论] MAST 对 AI Agent 编排治理的补充启示**：
-- **组织与拓扑缺陷无法仅靠升级底座模型自动消除**：论文对照实验表明，在同一底座模型（GPT-4o）下，仅修复角色终裁权限（如禁止子角色未经主控确认提前结束对话）可提升 $+9.4\%$ 成功率，而将单向 DAG 改为带高阶目标验证与最大迭代上限的闭环拓扑可提升 $+15.6\%$ 成功率（[Cemri et al. 2025](https://arxiv.org/html/2503.13657v3)）。
-- **区分表面症状与底层根因**：子任务输出缺失可能源于上下文截断（`FM-1.4`）、子代理隐瞒（`FM-2.4`）或父代理忽略输入（`FM-2.5`），调试时须结合完整工具轨迹逐层定位（参见 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)），而非盲目重写提示词。
+[附录 H.2 表 5](https://arxiv.org/html/2503.13657v3)中，ChatDev 在 32 题的 ProgramDev-v0 上基线为 `25.0%`。调整角色提示（含终裁权和边界用例检查）后为 `34.4%`，改为有迭代上限、由 CTO 确认评审通过的闭环后为 `40.6%`。两组分别比基线高 **9.4 和 15.6 个百分点**，不能把第一组增益单独归因于终裁权。换到 HumanEval，三组依次为 `89.6%`、`90.3%`、`91.5%`。
+
+**[推论]** 在实际工作流里先按 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging) 保留交接和验收证据，再针对观察到的失效模式比较干预前后的完成率与错误分布。
 
 ## AI Agent 工作映射
 
@@ -135,7 +139,7 @@ Mert Cemri 等（2025，UC Berkeley，*Why Do Multi-Agent LLM Systems Fail?*，[
 
 ## 证据边界
 
-- 来源是 Anthropic Frontier Red Team 的一手研究文章 [anthropic-multiagent-systemic-failures-2026-08-13](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/anthropic-multiagent-systemic-failures-2026-08-13.md)，但实验、提示、沙箱和模型选择均由 Anthropic 控制。
+- 来源是 Anthropic Frontier Red Team 的一手研究文章 [anthropic-multiagent-systemic-failures-2026-08-13](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/anthropic-multiagent-systemic-failures-2026-08-13.md)，但实验、提示、沙箱和模型选择均由 Anthropic 控制。
 - 文中的模型版本、Token、Agent 数量、轮询频率和样本数是实验条件或观察值，不是 AI Agent 默认阈值。
 - 部分模型是未发布或预览版本，结果尚不能外推到所有厂商、所有任务和真实生产环境。
 - 文章展示了风险模式和早期协调证据，但没有证明某一种论坛、声誉、层级或仲裁设计可以普遍解决问题。

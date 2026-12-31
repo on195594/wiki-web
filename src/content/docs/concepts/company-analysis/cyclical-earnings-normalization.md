@@ -1,7 +1,7 @@
 ---
 title: 周期利润正常化与低市盈率陷阱
 created: 2026-11-14
-updated: 2026-11-30
+updated: 2026-12-26
 type: concept
 tags:
   - investment
@@ -11,10 +11,11 @@ sources:
   - https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/commodity.pdf
   - https://www.hbs.edu/ris/Publication%20Files/Waves%20in%20ship%20prices%20and%20investment_471d009a-226e-4123-9348-d2f81380c374.pdf
   - https://www.nber.org/system/files/working_papers/w14290/w14290.pdf
-  - https://econpapers.repec.org/RePEc:ucp:jnlbus:v:73:y:2000:i:2:p:161-75
+  - https://www.jstor.org/stable/10.1086/209638
   - https://www.morganstanley.com/content/dam/im/assets/publication/thought-leadership/consilient-observer/article_theneglectedvaluedriver_ltr.pdf
   - https://www.nber.org/papers/w8221
   - https://www.tandfonline.com/doi/pdf/10.2469/faj.v72.n3.1
+  - https://jacobslevycenter.wharton.upenn.edu/wp-content/uploads/2018/09/Siegel-Slides.pdf
   - https://econpapers.repec.org/bookchap/wsiwschap/9789814566926_5f0004.htm
   - https://roycheng.cn/files/papers/paper_schwartz_1997.pdf
   - https://ideas.repec.org/p/nbr/nberwo/21243.html
@@ -22,6 +23,7 @@ sources:
   - https://snowdenoptiro.com/a-fresh-take-on-all-in-sustaining-costs-aisc/
   - https://www.nber.org/system/files/working_papers/w16210/w16210.pdf
   - https://www.asx.com.au/asxpdf/20181121/pdf/440gz8gyhzcwb0.pdf
+  - https://www.bhp.com/-/media/documents/media/reports-and-presentations/2018/180821_bhpresultsfortheyearended30june2018.pdf
   - https://investors.devonenergy.com/investors/press-releases/press-release-details/2021/Devon-Energy-Announces-Fixed-Plus-Variable-Dividend-for-Common-Stockholders-e05ab6690/default.aspx
 status: stable
 description: 公司分析方法卡：结合跨周期利润与再投资假设、产能交付时滞、期货与现货价格口径、成本曲线分位与可变分红机制，区分价格低估与景气顶点低市盈率及高股息陷阱。
@@ -39,7 +41,7 @@ review_by: 2027-11-14
 
 ## Summary
 
-周期或商品类公司出现极低市盈率（P/E）与高表观股息率时有两种可能：股价相对跨周期可持续盈利低估，或盈利与派息正处资本周期顶点、隐含后续产能释放与均值回归。低市盈率本身分不清两者；须先经偿债压力测试锁定低谷生存底线，再按内部一致口径正常化盈利、资本开支与终值再投资率，并区分预期现货价与期货报价。
+周期或商品类公司的低市盈率（P/E）可能来自盈利暂时处于高位，也可能反映市场对偿债、成本或长期需求的担忧。先检查低谷能否偿债，再按同一情景估算跨周期利润、再投资和派息。比较正常化结果与当期指标时，区分预期现货价、期货报价和已经锁定的实际售价。
 
 关键词：周期股、商品、低PE、市盈率、利润正常化、景气高位、跨周期平均、资本周期、供给时滞、CAPE、利润率、行业平均、商品价格、期货、远期价格、成本曲线、AISC、分红、派息率、股息率、分部、多业务。
 
@@ -66,19 +68,19 @@ review_by: 2027-11-14
 
 ### 1. 低市盈率陷阱的供给侧机制：建造时滞与非线性均值回归
 
-周期顶点往往呈现最低当期 P/E，根源在于**扩产时滞与竞争忽视触发的供给过剩**：
+当期盈利为正时，若价格涨幅小于每股盈利涨幅，市盈率就会下降。即使市场已预期利润回落，峰值盈利仍可能使当期市盈率显得很低。供给扩张是需要核查的一条路径。
 
 - **建造时滞与竞争忽视**：[Greenwood & Hanson（2015, *QJE*）](https://www.hbs.edu/ris/Publication%20Files/Waves%20in%20ship%20prices%20and%20investment_471d009a-226e-4123-9348-d2f81380c374.pdf) 研究的是干散货船资产：新船交付需 `18–36 个月`，模型估计投资者低估其他船东扩产反应。2007 年 11 月按峰值船价回归预测的一年超额回报为 `−36%`，并非低市盈率股票的预期收益。
 - **市场结构分化**：[Hoberg & Phillips（2010, *JF*）](https://www.nber.org/system/files/working_papers/w14290/w14290.pdf) 发现高行业估值、投资和融资与随后较差经营表现和回报之间的关系在竞争性行业更明显，不能据此断言某家公司扩产必然导致利润崩盘（护城河持续性见 [competitive-advantage-period-and-capital-allocation](/concepts/company-analysis/competitive-advantage-period-and-capital-allocation)）。
-- **盈利与超额回报快速回归**：[Fama & French（2000）](https://econpapers.repec.org/RePEc:ucp:jnlbus:v:73:y:2000:i:2:p:161-75) 测算盈利偏离中枢后的年均均值回归率约 `38%` 且在极端偏离处显著加速；[Mauboussin & Callahan（2026-04）](https://www.morganstanley.com/content/dam/im/assets/publication/thought-leadership/consilient-observer/article_theneglectedvaluedriver_ltr.pdf) 统计 1990–2025 年能源（年化衰减率 `f = 0.29`）、材料与工业（`0.21`）是全市场 ROIC 衰减最快的板块（必选消费仅 `0.10`）。
+- **分清盈利能力与 ROIC 的回归速度。** [Fama & French（2000）论文摘要](https://www.jstor.org/stable/10.1086/209638) 报告简单部分调整模型中的盈利能力年均回归率约 `38%`，同时指出统一速度遗漏非线性。[Mauboussin & Callahan（2026）图 10–11](https://www.morganstanley.com/content/dam/im/assets/publication/thought-leadership/consilient-observer/article_theneglectedvaluedriver_ltr.pdf) 改用 1970–2024 年美国非金融上市公司五年 ROIC 相关性推算年衰减率。公用事业和能源在九个板块中衰减最快，材料和工业接近板块平均值。样本门槛与参数见 [competitive-advantage-period-and-capital-allocation](/concepts/company-analysis/competitive-advantage-period-and-capital-allocation)。两种估计均不能直接用作某家公司下一年利润的降幅。
 
 ### 2. 三种正常化办法：如何保持估值假设一致
 
-对照 Damodaran《[Ups and Downs: Valuing Cyclical and Commodity Companies](https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/commodity.pdf)》（2009，经济周期短则 2–3 年、长逾 10 年，**原文未给固定年数**，“五年”仅作举例）：
+Damodaran《[Ups and Downs: Valuing Cyclical and Commodity Companies](https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/commodity.pdf)》第 11、14–15 页提到，估值中常用 5–10 年的盈利均值，但经济周期可能短至 2–3 年，也可能超过 10 年。选取历史窗口时，先核实它能否覆盖完整周期。
 
 | 正常化办法 | 计算逻辑 | 适用场景与主要局限 |
 | :--- | :--- | :--- |
-| **1. 历史绝对利润平均** | 跨完整景气循环取实际利润算术均值 | 仅适合产能规模稳定的成熟公司；收入翻倍的成长型周期股会被严重低估 |
+| **1. 历史绝对利润平均** | 跨完整景气循环取实际利润算术均值 | 适合规模稳定的公司。若规模已扩大、利润率大致不变，直接取历史利润平均可能低估当前规模的正常利润 |
 | **2. 历史相对指标平均** | 取跨周期平均利润率或 $\text{ROC}_{\text{norm}}$，乘当前收入或投入资本 | 减轻规模扩张造成的偏差（衔接 [growth-reinvestment-and-return-on-capital](/concepts/company-analysis/growth-reinvestment-and-return-on-capital)），但要求成本地位未结构恶化 |
 | **3. 行业平均利润率/回报率** | 用行业多期均值替代公司自身短历史 | 适合新上市或刚重组的公司，但行业营业利润率不能反映公司自身的成本优势，也不能替代债务核查 |
 
@@ -86,23 +88,29 @@ review_by: 2027-11-14
 
 1. **禁止选择性正常化**：不得只调整营业利润（EBIT），却保留周期低谷压缩的资本开支、萧条期释放的营运资本或亏损期零有效税率；资本回报和融资成本也要与同一情景相容。
 2. **禁止复苏增速双重计数**：第 1 年若已采用正常化利润，预测期严禁再叠加“谷底反弹至中枢”的高增速；若企业握有大额净经营亏损抵税结转（NOL），可逐年估计恢复期应税利润、可抵扣余额与抵扣限制，再过渡到稳态；没有统一的恢复年数。
-3. **终值再投资率自洽**：永续终值再投资率须满足 $\text{RR}_{\text{norm}} = g / \text{ROC}_{\text{norm}}$，严禁沿用扩张顶峰的极端资本开支率。
+3. **终值再投资率自洽。** 若存量资产效率稳定、增长来自新增投资且其回报率为正，用长期增长率除以稳定期的增量资本回报率估算再投资率。只有新增与存量回报相当时，才用正常化平均回报率代替增量回报率。
 
-同时校准多期滚动均值（如 [Campbell & Shiller NBER w8221](https://www.nber.org/papers/w8221) 十年实际盈利均值 CAPE）的准则偏移：[Siegel（2016, *FAJ*）](https://www.tandfonline.com/doi/pdf/10.2469/faj.v72.n3.1) 证明 1990 年代后资产减值与公允价值准则制造了强烈的左尾非对称冲击——衰退期一次性大额减记砸穿报告净利而景气期不对称上调（1989 年后三次衰退标普报告盈利跌 `-63.4%`，同期 NIPA 税后利润仅跌 `-27.1%`），叠加净回购改变每股基数，未调整的 10 年 GAAP 净利润均值会低估正常盈利中枢。
+**指数 CAPE 的边界。** [Campbell & Shiller](https://www.nber.org/papers/w8221) 的长期估值研究使用市场指数。Siegel 在[讲义第 12–13 页](https://jacobslevycenter.wharton.upenn.edu/wp-content/uploads/2018/09/Siegel-Slides.pdf) 沿用[其 2016 年的研究](https://www.tandfonline.com/doi/pdf/10.2469/faj.v72.n3.1)，比较了报告盈利、经营盈利和美国国民收入与生产账户（NIPA）利润。用十年通胀调整后每股盈利均值作分母时，盈利定义会影响 CAPE。对单家公司，先核对减值对应的经济损失和股本变化，再决定如何调整，不能据指数对照认定报告利润必然偏低。
 
 ### 3. 商品定价双轨制、成本曲线分位与未开发储量期权
 
 对价格外生给定的大宗商品企业，区分两类价格假设与成本核查纪律：
 
 - **正常化均价与期货曲线不是同一情景**：历史实际均价依赖样本周期；可交易期限的期货报价提供市场锚点，但不是未来现货的无偏预测。参见仓储理论（[Fama & French 1987](https://econpapers.repec.org/bookchap/wsiwschap/9789814566926_5f0004.htm)）、双因子随机模型（[Schwartz 1997, *JF*](https://roycheng.cn/files/papers/paper_schwartz_1997.pdf)）与期货风险溢价实证（[Bhardwaj、Gorton & Rouwenhorst，NBER w21243](https://ideas.repec.org/p/nbr/nberwo/21243.html)）。在利率、比例仓储成本及便利收益确定等持有成本假设下，远期价可写为 $F_{t,T}=S_t e^{(r+u-y)(T-t)}$。便利收益不是商品风险溢价。用曲线建模时，分清已锁价数量与未套保敞口；产量、基差、成本和融资风险仍须单独评估，不能因采用期货价就给整家公司换一个折现率。
-- **成本曲线分位与副产品抵扣失真**：核对公司在行业现金成本（C1）与全维持成本（[World Gold Council AISC](https://www.gold.org/about-gold/gold-supply/responsible-gold/all-in-costs)）曲线的分位。本页推论：排查两项陷阱——（1）伴生矿在副产品高景气时靠副产品抵扣造出极低甚至负成本假象，副产品回落时单位成本跳升，且维持性与增长性剥离支出存在分类弹性（[Snowden Optiro 2025](https://snowdenoptiro.com/a-fresh-take-on-all-in-sustaining-costs-aisc/)）；（2）因矿山关停重启费用高、本币贬值或高价套保缓冲，跌破行业 90 分位成本后亏现产能仍可维持数季，低谷偿债能力必须交由 [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk) 独立核验。
-- **未开发储量期权**：高波动商品下未开发储量具备价格越过盈亏线才开采的实物期权价值，但已计入常规 DCF 扩产预测的储量严禁重复计入期权。
+- **金矿成本曲线。** [世界黄金协会 AISC 指引问答 3、9–10、13–14](https://www.gold.org/about-gold/gold-supply/responsible-gold/all-in-costs) 将全维持成本（AISC）作为黄金行业的非 GAAP 指标。比较分位前先查合并或权益口径、剥离支出的维持性分类、副产品和联产品收入抵扣以及与财报的调节表。AISC、单位现金成本（C1）与企业偿债所需的现金各有口径。
+- **本页推论。** 若副产品收入冲减成本，先看抵扣前的成本，再以较低的副产品价格重算单位成本。[Snowden Optiro 的金铜矿算例](https://snowdenoptiro.com/a-fresh-take-on-all-in-sustaining-costs-aisc/) 展示了铜收入超过金矿维持成本、使净 AISC 为负的情形。若主产品价格跌破行业第 90 分位成本，仍要查套保、汇率、关停与重启成本，不能据此断定产能立即退出或价格见底。偿债压力另见 [balance-sheet-solvency-and-distress-risk](/concepts/company-analysis/balance-sheet-solvency-and-distress-risk)。
+- **未开发储量期权。** 按 [Damodaran 表 7](https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/commodity.pdf)，有延期开发选择权时，结合可开发数量、开发成本、时滞和权利期限评估。单独估价的储量不能再用来抬高常规 DCF 的增长率。
 
 ### 4. 分业务传导与“峰值盈利 × 峰值派息”的股息率陷阱
 
-不同于极力避免减派绝对股利的传统平滑分红（[Lambrecht & Myers 的 Lintner 型派息模型](https://www.nber.org/system/files/working_papers/w16210/w16210.pdf)），部分资源公司曾公布按比例或固定加可变分红的政策，例如 [BHP 最低 50% 基础利润派息政策](https://www.asx.com.au/asxpdf/20181121/pdf/440gz8gyhzcwb0.pdf) 与 [Devon Energy 固定加最高 50% 超额自由现金流可变分红](https://investors.devonenergy.com/investors/press-releases/press-release-details/2021/Devon-Energy-Announces-Fixed-Plus-Variable-Dividend-for-Common-Stockholders-e05ab6690/default.aspx)。
+对照 [Lambrecht & Myers 的平滑派息模型](https://www.nber.org/system/files/working_papers/w16210/w16210.pdf)，先看公司披露的派息依据。两份历史公告都提到 50%，分母和约束方向却不同。
 
-本页推论：同一期间、同一股本口径且盈利为正时，表观股息率满足 $\text{DY}_t = \text{Payout}_t / \text{PE}_t$。景气顶点同时叠加“超额可变派息推高分子”与“峰值利润压低分母市盈率”双重光学放大；当商品回归中枢时，基础利润可能回落，可变分红也可能按条款缩减甚至归零；历史股息率不是承诺收益。多业务公司须按“分品种量价本 → 分部利润 → 合并归母利润与刚性资本开支 → 派息条款 → 下行情景每股分红”逐级推演，再接入 [price-implied-expectations-analysis](/concepts/company-analysis/price-implied-expectations-analysis) 检验跨周期定价。
+- [BHP 2018 财年业绩公告第 6 页](https://www.bhp.com/-/media/documents/media/reports-and-presentations/2018/180821_bhpresultsfortheyearended30june2018.pdf) 规定每个报告期按调整后归属利润（Underlying attributable profit）**至少**派发 50%。[同年资本配置简报](https://www.asx.com.au/asxpdf/20181121/pdf/440gz8gyhzcwb0.pdf) 单列额外分红。
+- [Devon Energy 2021 年第二季度派息公告](https://investors.devonenergy.com/investors/press-releases/press-release-details/2021/Devon-Energy-Announces-Fixed-Plus-Variable-Dividend-for-Common-Stockholders-e05ab6690/default.aspx) 先满足固定股息，再按季评估可变股息，**最多**分配剩余超额自由现金流的 50%。上述历史条款不代表当前政策。
+
+**本页推论。** 在期间、股本和盈利口径一致且盈利为正时，$\mathrm{DY}=\mathrm{Payout}/\mathrm{PE}=(DPS/EPS)/(P/EPS)=DPS/P$。若股价与每股股息均不变，每股盈利上升会同时压低派息率和市盈率，股息率保持不变。高位盈利只有传导到每股股息才会在同一价格下抬高股息率。以现金流为分母的派息比例不可直接代入上式。
+
+多业务公司先按品种拆销量、实现价格和成本，再汇总分部利润与必要资本开支，按实际派息条款推演下行情景每股股息，最后用 [price-implied-expectations-analysis](/concepts/company-analysis/price-implied-expectations-analysis) 检验跨周期定价。
 
 ## 常见误判
 

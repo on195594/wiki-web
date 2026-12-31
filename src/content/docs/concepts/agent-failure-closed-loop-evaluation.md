@@ -1,7 +1,7 @@
 ---
 title: Agent 失败闭环评估
 created: 2026-05-20
-updated: 2026-12-01
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -11,21 +11,25 @@ tags:
   - workflow
 sources:
   - docs:https://venturebeat.com/orchestration/langsmith-engine-closes-the-agent-debugging-loop-automatically-but-multi-model-enterprises-still-need-a-neutral-layer
-  - docs:https://arxiv.org/abs/2406.12952
-  - docs:https://arxiv.org/html/2610.12289v1
-  - https://arxiv.org/abs/2503.13657
-  - docs:https://arxiv.org/abs/2505.00212
-  - docs:https://arxiv.org/abs/2607.09996
+  - https://arxiv.org/html/2406.12952v3
+  - https://arxiv.org/html/2610.12289v2
+  - https://arxiv.org/html/2503.13657v3
+  - https://arxiv.org/html/2505.00212v3
+  - https://arxiv.org/html/2607.09996v2
   - concepts/agent-pre-deploy-regression-and-trace-debugging.md
   - concepts/agent-evaluation-rubric-calibration.md
   - concepts/agent-closed-loop-learning-from-corrections-to-rules.md
   - concepts/multiagent-systemic-failure-modes.md
+  - https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent
+  - https://x.com/0xWhitemon/status/2119430401701621865
 status: stable
-description: 说明如何把可复发 Agent 失败转化为成对差分防回归工件，结合 MAST 失效分类边界与 Who&When 自动归因实证限制约束根因定位与闭环门禁。
+description: 从 Harness、Loop、Graph 三层初筛定位取证点，区分执行缺陷、规约缺口与评测器失准，结合 MAST 与 Who&When
+  的归因边界把可复发故障转为成对差分回归用例。
 aliases:
   - failure-loop-evaluation
   - 失败防回归闭环
   - 故障闭环评测
+  - Harness Loop Graph 故障初筛
 volatility: medium
 review_by: 2027-02-14
 verified_at: 2026-11-02
@@ -35,74 +39,97 @@ verified_at: 2026-11-02
 
 ## Summary
 
-本页定义如何把可复发的 Agent 失败从线上/会话故障信号转化为中立审计证据、三路根因分流（执行缺陷 vs. 规约缺口 vs. 评测器失准）、最小修复以及**成对差分防回归评估工件**（`Fail-to-Pass` 复现用例 + `Pass-to-Pass` 邻近反例）。
+遇到可复发的失败，先判断是执行偏离规约、规约缺失，还是评测器误判。修复后同时回放原失败样本和相邻合法样本，核实问题消失且正常行为保留。若工具报告成功但结果不可信，先看「评测器自检」中的占位符与截断写入案例。
+
+如果只知道症状，先用 [Harness、Loop、Graph 三层初筛](#从失败症状定位排查层)确定要调取哪些记录，再验证原因。
+
+章节路由：`定义与成对差分回归编译器（Failure-to-Regression Compiler）` · `背景与三路根因分流` · `AI Agent 适配原则` · `AI Agent 层级映射` · `失败信号类型` · `根因分类与自动归因边界` · `Closeout 模板与参数化闭环裁决矩阵` · `边界` · `Relations` · `Related`
 
 ## 定义与成对差分回归编译器（Failure-to-Regression Compiler）
 
-Agent 失败闭环评估是指：当 AI Agent 工作流出现可复发失败或高严重度事故时，不只修补当前输出，还要将失败模式编译为可机械执行的 regression artifact（evaluator、fixture、smoke check 或 skill 负向约束）。
+[SWT-Bench v3 §3.1、图 1](https://arxiv.org/html/2406.12952v3) 用同一测试在修复前失败、修复后通过（`Fail-to-Pass`）来判定复现。两版都通过（`Pass-to-Pass`）的测试可以检查已有行为，却不能证明复现了这次故障。
 
-结合软件测试生成与验证的一手基准研究，单靠“补丁修好后跑通一个用例”不足以构成可靠回归防线：
-1. **`Fail-to-Pass`（$F \to P$）故障复现前置条件**：Niels Mündler 等（2024/2025，NeurIPS 2024，[*SWT-Bench: Testing and Validating Real-World Bug-Fixes with Code Agents*](https://arxiv.org/abs/2406.12952)）基于真实 Python Issue–PR 构造 SWT-Bench（当前论文 §3.2 报告筛选后 1,983 个实例），将有效复现测试定义为先在修复前代码 $\pi_{\text{old}}$ 上确定性失败（Fail），并在修复后代码 $\pi_{\text{new}}$ 上通过（Pass），论文在其受测配置中报告，以生成测试过滤候选修复可将 SWE-Agent 精确率翻倍，不是对任意修复任务的普遍保证。
-2. **单参考评估盲区与多候选/邻近反例判别（Joint Success Function）**：[*TestPrism: Rethinking Test Evaluation Beyond a Single Reference*](https://arxiv.org/html/2610.12289v1)（2026）对 6 个模型家族 286 条失败测试生成轨迹的实证归因表明，仅用单个参考修复检验测试（Single-Reference Evaluation）的成功率，是该研究扩大候选实现面板后联合成功率的上界，而非测试质量的普遍上界；测试失灵分布在三类根因：**覆盖缺口（Coverage Gaps，`34.6%`）**、**错误或过弱断言（Faulty Checks，`50.0%`）**与**测试执行逻辑错误（Execution Logic Errors，`15.4%`）**（例如只断言返回条数而漏检结构合法性，导致测试虽满足旧版失败、参考版通过，却放过了丢弃合法分组的错误补丁）。
-3. **成对差分回归工件判据（`[推论]` 工程门禁）**：结合上述研究，可为可复发失败 $e_k$ 约定回归工件 $\mathcal{A}_k = (x_{\text{fail}}, x_{\text{neg}}, \mathcal{V}_k)$，要求同时包含**原失败复现样本** $x_{\text{fail}}$ 与至少一个**不应被误拦截的邻近合法反例** $x_{\text{neg}}$：
-   $$\text{ValidArtifact}(\mathcal{A}_k) \iff \underbrace{\mathcal{V}_k(\pi_{\text{old}}(x_{\text{fail}})) = 0 \;\land\; \mathcal{V}_k(\pi_{\text{new}}(x_{\text{fail}})) = 1}_{F \to P\text{ 真实复现与修复验证}} \;\land\; \underbrace{\mathcal{V}_k(\pi_{\text{old}}(x_{\text{neg}})) = 1 \;\land\; \mathcal{V}_k(\pi_{\text{new}}(x_{\text{neg}})) = 1}_{\text{邻近反例 }P \to P\text{ 防过拟合}} \;\land\; \underbrace{\forall \pi_{\text{inv}} \in \mathcal{P}_{\text{invalid}},\, \mathcal{V}_k(\pi_{\text{inv}}(x_{\text{fail}})) = 0}_{\text{拒绝规约投机与过弱断言}}$$
+[TestPrism v2 §2.6](https://arxiv.org/html/2610.12289v2) 进一步检查**同一测试能否区分不同实现**。联合成功要求在初始程序上失败、接受所选全部合法实现、拒绝所选全部错误实现。只要候选集合保留同一个参考修复，联合成功率就不会高于单参考成功率。这个上界来自判据，和失败样本的构成无关。
 
-其中 $\mathcal{P}_{\text{invalid}}$ 是已构造的有限无效候选集合。该门禁只验证所选样本和候选，不能证明拒绝所有可能的错误实现；没有可运行旧版本时，应明确标记复现证据缺失，而不是声称已满足 $F \to P$ / $P \to P$。
+[同文图 4(b)、附录 D.3.1](https://arxiv.org/html/2610.12289v2) 另做抽样归因。每个模型家族只选联合成功率最高的配置，六个配置各抽 50 条失败轨迹，排除 14 条超时后，286 条中有 143 条归为断言问题，其他属于覆盖缺口或测试执行逻辑错误。这里的分母是筛选后的失败轨迹，不能解释为所有测试中有一半断言错误。
+
+**[推论] 把故障留作回归用例。** 另一个值得检查的维度是**同一修复能否处理不同输入**。下表以截断写入故障为例。
+
+| 检查对象 | 修复前 | 修复后 |
+| --- | --- | --- |
+| 原失败输入，写入内容被截断 | 错误地写入半份文件，测试失败 | 拒绝不完整请求且原文件不变，测试通过 |
+| 相邻合法输入，写入内容完整 | 回读与预期一致，测试通过 | 仍能写入并回读全文，测试通过 |
+
+再用“拒绝所有写入”的错误补丁检验这对测试。它能通过第一项，却会被第二项拦下。用例只覆盖选中的输入与候选，缺少可运行的旧版时明确标注未验证修复前行为。
 
 ## 背景与三路根因分流
 
 源自 [LangSmith Engine 工程闭环讨论](https://venturebeat.com/orchestration/langsmith-engine-closes-the-agent-debugging-loop-automatically-but-multi-model-enterprises-still-need-a-neutral-layer)：失败信号 → 中立证据 → 根因分类 → 候选修复 → 防回归 evaluator → 人类审批。文章里的生产准确率和产品能力主张应保留为厂商发布语境下的未独立验证信息；AI Agent 只迁移方法论，不迁移产品依赖。
 
-多模型/多工具工作流还需要可复验的审计链：证据不能只停留在某一个模型或厂商后台，否则跨模型失败会形成审计断层（单次工具调用六步调试证据链与部署前八类结构回归探针见 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)）。
+复盘时保留能回读的输入、工具返回、实际交付结果和评分依据。工具调用各阶段的取证见 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)。同一个事件可以涉及多类问题。
 
-在进入修复前，必须先按中立证据将失败信号分流至三类可并存的处置轨道（同一事件可能需要同时修复执行逻辑与评测器），避免用同一种动作掩盖不同性质的缺陷：
-- **轨道 A：执行或边界缺陷（Process / Execution Bug）**——规约与验收标准清楚，但 Agent 在解析、工具调用、上下文裁剪或状态传递中违背契约 → 执行最小修复，并按上式沉淀成对差分回归工件 $\mathcal{A}_k = (x_{\text{fail}}, x_{\text{neg}}, \mathcal{V}_k)$。
-- **轨道 B：规约缺口或重复用户纠错（Specification Gap / Recurring Correction）**——模型输出在字面提示词下自洽，但未满足隐含业务标准或反复触发用户手动修改 → 先回写形式化规约，并按 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules) 的记忆固化与影子实验门禁评估是否升级为默认规则。
-- **轨道 C：评测器或 Rubric 失准（Evaluator / Rubric Miscalibration）**——人工复核发现 Agent 实际输出正确，而自动验证器因断言过严、位置/冗长偏差或测试逻辑错误误报失败（或漏报真实失败）→ 路由至 [agent-evaluation-rubric-calibration](/concepts/agent-evaluation-rubric-calibration) 校准评测器灵敏度/特异度（$\hat{q}_1, \hat{q}_0$）并更新 Rubric 锚点案例，严禁为了迎合错误评测器而改坏 Agent 逻辑。
+| 排查方向 | 证据 | 下一步 |
+| --- | --- | --- |
+| A 执行缺陷 | 要求明确，解析、调用、上下文或状态交接违背要求 | 修复出错环节，用原失败输入和相邻合法输入验证 |
+| B 规约缺口 | 实现符合已有文字，关键业务约束却未写明 | 先澄清标准。反复出现的纠错按 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules) 评估是否适合推广 |
+| C 评测器失准 | 自动判定与已核实结果冲突 | 固定输出，按 [agent-evaluation-rubric-calibration](/concepts/agent-evaluation-rubric-calibration) 校准断言或评分标准，防止为迎合误判改坏正常行为 |
 
 ## AI Agent 适配原则
 
-- 使用本地中立证据层，不依赖单一模型厂商后台。
-- 修复必须判断是否需要 regression artifact。
-- active-layer 修改必须经用户批准。
-- 不自动生成并合并 PR。
-- 不把 workflow 规则写入 memory。
+个案修复、纳入回归集、修改默认规则和发布是不同决定。将检查留在能执行它的项目里，按目标系统的权限与审批要求分别处理。
 
 ## AI Agent 层级映射
 
-- session：每次复盘使用 closeout 模板。
-- skill：把 closeout 和 regression artifact 判断制度化。
-- wiki：保存概念、背景和架构原则。
-- memory：不保存 workflow 规则。
-- cron：仅在规则稳定后做低频只读检查。
-- MCP：仅在需要接外部 live trace/source 时考虑。
-- profile：仅在 eval-only runtime 隔离明确时考虑。
-- runtime config：不因该原则直接修改。
+本轮保留诊断证据，项目维护可执行检查，Wiki 记录可迁移的方法与范围。跨工具排查时优先使用能互相核对的输入、轨迹和终态，避免只剩某一厂商的总分。
 
 ## 失败信号类型
 
-- 显式错误
-- evaluator failure
-- trace/log anomaly
-- negative user feedback
-- out-of-scope behavior
-- unverifiable artifact
-- active-layer boundary violation
+显式报错、异常轨迹、评价失败、负面反馈、越权行为或无法核实的交付物都可触发取证。先记录预期与实测差异，再判断责任环节。
+
+### 评测器自检：工具成功，任务却失败了
+
+[LangChain 工程自述（Vishnu Suresh、Tom Nguyen，2026-12-14）](https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent)介绍了 61 个贴近实际使用的评测任务。团队在固定后端快照上对比新旧版本，用轨迹判断核对行为、用代码检查实际改动；运行前先验证每题的检查器能接受正确答案、拒绝看似合理的错误答案。任务数量是该案例的规模，不是通用门槛。
+
+以下故障来自原文；**检查方法为 Wiki 提炼**：
+
+- **搜索成功，模型却没读到结果。** 结果过大，被替换成占位符，模型仍然作答。对同一条轨迹，检查器应接受“结果未进入模型可读上下文”，拒绝“搜索工具报错”。检查实际送入模型的内容，不能只看调用状态。
+- **写入成功，文件却只有半份。** 输出在工具参数中途截断，解析器补齐语法后仍执行了写入。用完整与截断输入做对照：前者应回读到预期全文；后者不应改动原文件。仅验证参数可解析或写入返回成功，会放过内容丢失。
+
+自检检验的是**评分标准能否区分对错**；前述成对回归检验的是**修复能否消除故障并保留合法行为**。前者不能替代后者。
+
+### 从失败症状定位排查层
+
+[Whitemon（2026-11-08），《Harness, Loop, Graph》](https://x.com/0xWhitemon/status/2119430401701621865) 用七种症状提示先查哪里。下表沿用文章的排查顺序，取证问题由本 Wiki 提炼。一次故障可能跨越多个层次，仅凭症状无法认定根因。
+
+| 症状 | 先查哪里 | 需要核对哪些记录？ |
+| --- | --- | --- |
+| 1. 人要在聊天和终端间搬运结果 | Harness：工具 | 在现有授权内，工具能否返回所需数据？返回内容是否真的进入模型可读的上下文？ |
+| 2. 重开会话又走旧路 | Harness：状态 | 上次失败的办法和证据是否写入记录？新会话是否读到了对应版本？ |
+| 3. 声称完成，人却无法确认 | Loop：验收 | 哪个检查能拒绝错误结果？能否回读实际产物，而非只看到调用成功？ |
+| 4. 同一错误反复消耗预算 | Loop：反馈与停止 | 相邻两轮的预期、实测结果和输入有什么变化？没有新证据时，什么条件会停止重试？ |
+| 5. 每步都对，整体却慢 | Graph：依赖 | 时间线上哪一步在等？它究竟需要前一步的哪项产物？ |
+| 6. 一处失败，全部重跑 | Graph：恢复 | 哪些已验收结果仍有效？变更实际影响了哪些下游输入？ |
+| 7. 同类错误隔一段时间又出现 | 跨层：防回归 | 上次修复留下了什么检查？本次是否运行了它，能否检出这次变体？ |
+
+按线索查 [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries) 的状态与权限、[loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow) 的反馈与退出、[subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns) 的并行条件或 [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs) 的局部恢复。
+
+**再按证据决定修什么。** 例如，上一轮失败记录没有传给下一轮，就先查状态交接。若记录可见、输入未变却继续重试，先查停止条件。再按本页的三路分流判断是已有约束没执行、规约没说清，还是评测器误判。修复后用原失败用例和相邻合法用例一起验证。
 
 ## 根因分类与自动归因边界
 
 ### 1. 分层根因分类（衔接 MAST 实证分类学）
 
 将单智能体运行层故障与多智能体协作故障分开标注，避免把架构或验证缺口笼统归罪于底层模型：
-- **多智能体三大实证失效域（MAST）**：Mert Cemri 等（UC Berkeley，2025，[*Why Do Multi-Agent LLM Systems Fail?*](https://arxiv.org/abs/2503.13657)）分析 7 个开源多智能体框架的 1,642 条执行轨迹，将失效归纳为三类共 14 种模式（人工标注者一致率 Cohen's $\kappa = 0.88$，配套 LLM 裁判相对人工准确率 94%、$\kappa = 0.77$）：**(i) 系统设计与规约问题（System Design Issues）**、**(ii) 代理间失调（Inter-Agent Misalignment）**与**(iii) 任务验证缺口（Task Verification）**。14 类模式的完整定义与群体同错分析由 [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes) 单点维护，本页只将其作为闭环复盘的一级分桶。
-- **单步与运行时细分维度**：在定位具体工程层时，继续细标 `extraction`、`routing`、`prompt`、`tool`、`model/provider`、`context compression`、`cache`、`permission`、`delivery` 或 `governance`，并与 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging) 的工具调用六步证据链对齐。
+- [MAST v3 §3.1–3.4、表 2](https://arxiv.org/html/2503.13657v3) 从五个框架的 150 条轨迹提炼分类。扩展后的 MAST-Data 有七个框架的 1,642 条轨迹，由模型标注。表 2 的人机一致性针对留出样本，不能当成整个数据集的归因准确率。复盘可先区分系统设计、代理间失调和任务验证，14 种模式及标注范围见 [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)。
+- **[推论]** 再按轨迹查具体步骤。例如，信息是在提取时缺失，在上下文压缩时丢失，还是在交付时被截断？
 
 ### 2. 自动失败归因的实证边界（Who&When）
 
-长程多步轨迹中，“让 LLM 自动读日志并指出哪个步骤导致失败”目前尚不能当作可靠的自动化根因裁决器：
-- **步骤级归因精度偏低**：Zhang 等（ICML 2025，[*Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems*](https://arxiv.org/abs/2505.00212)）基于 127 个多智能体系统的失败日志构建 `Who&When` 基准。[表 1](https://arxiv.org/html/2505.00212#S4.T1) 使用 GPT-4o 作裁判：对系统类型与有无任务答案真值的四种设置等权平均，全日志法（All-at-Once）识别责任 Agent 的准确率最高，为 **53.5%**；逐步法（Step-by-Step）定位决定性错误步骤的准确率最高，为 **14.2%**。逐步法在人工设计系统、且裁判拿不到任务答案真值的设置下，步骤准确率为 **8.77%**。部分设置下，全日志法的步骤准确率低于随机基线；论文也报告了 OpenAI o1 与 DeepSeek R1 在该任务上的局限。
-- **受控前缀重放验证思路**：后续 [*Who&When Pro*](https://arxiv.org/abs/2607.09996)（2026）通过“精确重放成功前缀后仅在目标节点注入单点故障”的受控流水线构造 12,326 条带真值标签的失败轨迹，进一步说明可靠归因依赖可对照的因果前缀，而非事后自由文本猜测。
-- **证据范围声明**：上述 MAST 与 `Who&When` / `Who&When Pro` 结论依据 2026-11-23 核对的 arXiv 公开摘要、导言及 `Who&When` 表 1 提炼，未在本地复跑原代码；不同生产系统的轨迹长度与工具耦合度不同，具体归因准确率不可直接外推，但“禁止无确定性证据即自动定位根因步骤并改写规则”的工程边界成立。
+[Who&When v3 §3、表 1 与附录 C 表 5](https://arxiv.org/html/2505.00212v3) 覆盖 127 个系统。表 5 的四组任务数相加为 184，和系统数不同。表 1 用 GPT-4o 判定责任 Agent 和决定性错误步骤。按系统生成方式与是否提供任务答案真值组成的四种设置**等权平均**，全日志法的责任 Agent 准确率最高（53.5%），逐步法的步骤准确率最高（14.2%）。这两个数来自不同方法和不同指标，不能合成一个方法的联合命中率。
+
+[Who&When Pro v2 §3.3–3.4、表 2](https://arxiv.org/html/2607.09996v2) 采用另一种取证方式。作者重放成功轨迹的前缀，在选定步骤注入错误并继续执行，只保留最终失败且通过筛选的轨迹，共 12,326 条。构造时知道注入点，和在自然故障中事后寻找根因的条件不同。
+
+**[推论]** 可请模型缩小排查范围。修改上游规则前，仍需用实际输入输出、受控回放或人工复核验证责任步骤。
 
 ## Closeout 模板与参数化闭环裁决矩阵
 
@@ -117,15 +144,15 @@ Agent 失败闭环评估是指：当 AI Agent 工作流出现可复发失败或�
 是否需要用户审批：
 ```
 
-`[推论]` 为统一衔接前置形式化规约、运行时自我验证（[agent-self-validation-loops](/concepts/agent-self-validation-loops)）、失败转回归与用户纠错升级（[agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules)），在工程审查中可按以下四个参数化门禁裁决闭环动作（各参数阈值依具体项目风险设定，不作为未校准的全局硬编码常数）：
+**[推论]** 以下五项按场景选用。前两项用于修复，后三项分别关系到交付、重试和规则推广。
 
-| 参数符号 | 门禁维度 | 形式化判据与定义 | 达标时允许动作 | 未达标时强制降级/阻断动作 |
-| --- | --- | --- | --- | --- |
-| `S_f2p` | **成对差分回归复现度** | 满足上文 $\text{ValidArtifact}(\mathcal{A}_k)$：失败样本旧版失败/新版通过，合法邻近样本旧版/新版均通过，并拒绝有限无效候选集 | 将 $(x_{\text{fail}}, x_{\text{neg}}, \mathcal{V}_k)$ 纳入持续回归集并放行修复 | 拒绝仅靠单点 $P \to P$ 或过弱断言声称“已防回归”；补齐复现与邻近反例 |
-| `F_ext` | **交付验证证据锚定** | 有可回读测试/编译器/解释器/DOM 证据，并评估其覆盖与误判边界，而非只靠内生自评 | 允许在重试预算内执行修复循环（[agent-self-validation-loops](/concepts/agent-self-validation-loops)）；通过对应验收后再声明完成 | 可将自省结果作为待验候选，但不能据此声称完成外部验证；补齐证据或报告限制 |
-| `G_shadow` | **纠错规则影子晋升门禁** | 满足 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules) 的项目级 $\text{Promote}(\pi_{\text{cand}})$ 门禁（配对差值置信下界、受保护回归集与成本预算），不以独立置信区间不重叠替代配对检验 | 允许在获批后将高频纠错蒸馏为默认规则（[agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules)） | 纠错仅保留在当次会话或局部结构化记忆，禁止直接改写全局默认指令 |
-| `B_retry` | **有界重试与停滞熔断** | 下一轮仍在预设重试预算内，验证器可用，且未触发项目定义的停滞/循环判据；不要求随机指标每轮严格下降 | 继续有证据驱动的修复/验证，验收通过即停止 | 预算耗尽、持续同类失败且无新证据、工具不可用或需要权限裁决时停止，上交逐轮诊断包 |
-| `A_attr` | **失败归因证据锚定** | 责任步骤或组件由确定性日志断言（六步工具证据链）、反事实前缀重放或人工复核确认，而非仅凭单次 LLM 事后读长轨迹猜测 | 允许进入对应轨道（A/B/C）执行最小修复与成对工件编译 | 将 LLM 归因结论标为待验证假设，先补齐分步检查点或回放对比，禁止直接据此修改上游 Prompt 或活跃规则 |
+| 检查项 | 证据不足时如何处理 |
+| --- | --- |
+| 归因 `A_attr` | 把模型指认的步骤记为待证假设，补查相邻步骤的输入输出或做受控回放。 |
+| 回归 `S_f2p` | 按上文逐项说明是否复现故障、保留合法行为、拦住已知错误补丁。缺哪项就限定哪项结论。 |
+| 交付 `F_ext` | 只有自评或调用成功时，按 [agent-self-validation-loops](/concepts/agent-self-validation-loops) 补查实际产物，说明验证覆盖范围。 |
+| 重试 `B_retry` | 预算耗尽、验证器不可用、持续同错且无新证据，或下一步需要授权时，停止相关操作并报告差异。 |
+| 推广 `G_shadow` | 个案修好只说明这次修复有效。提升为默认规则前，按 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules) 检查配对结果、受保护用例和成本。 |
 
 ## 边界
 
@@ -134,7 +161,7 @@ Agent 失败闭环评估是指：当 AI Agent 工作流出现可复发失败或�
 ## Relations
 
 - refines: [production-ai-agent-evaluation-framework](/concepts/production-ai-agent-evaluation-framework)
-- related: [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules), [agent-self-validation-loops](/concepts/agent-self-validation-loops), [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops), [agent-evaluation-rubric-calibration](/concepts/agent-evaluation-rubric-calibration), [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes)
+- related: [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules), [agent-self-validation-loops](/concepts/agent-self-validation-loops), [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops), [agent-evaluation-rubric-calibration](/concepts/agent-evaluation-rubric-calibration), [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging), [multiagent-systemic-failure-modes](/concepts/multiagent-systemic-failure-modes), [agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries), [loop-engineering-hermes-agent-workflow](/concepts/loop-engineering-hermes-agent-workflow), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs)
 
 ## Related
 

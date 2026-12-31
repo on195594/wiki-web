@@ -1,7 +1,7 @@
 ---
 title: Claude Code Practical Workflow Tips
 created: 2026-04-17
-updated: 2026-12-01
+updated: 2026-12-26
 type: concept
 tags:
   - claude-code
@@ -19,7 +19,7 @@ sources:
   - raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md
 status: stable
 volatility: high
-description: 沉淀 Claude Code 在侧问、浏览器验证、多目录和任务自动化中的实用工作流技巧。
+description: 从 Claude Code 案例提炼侧问、浏览器验证、多目录和调度方法，按文档快照区分会话任务、常驻任务与所需授权。
 aliases:
   - claude-code-tips
   - Claude-Code实用工作流技巧
@@ -31,23 +31,25 @@ review_by: 2027-02-10
 # Claude Code Practical Workflow Tips
 
 ## Summary
-这页提炼 XDA 对 Boris Cherny 工作方式的总结（[xda-claude-code-practical-tips-2026-04-13](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/xda-claude-code-practical-tips-2026-04-13.md)）：Claude Code 的实际效率不取决于“会不会写更高级的提示词”，而取决于是否把它放进一个完整的 agent workflow 里——能侧边提问、能自己验证结果、能自动重复执行、能跨目录拿到全局上下文、还能跨设备持续操作。
+临时追问尽量保留主任务上下文，验证结果要提供可观察的反馈，自动化前先明确执行位置、生命周期和授权范围。这些方法来自 [XDA 2026-04-13 的工作流报道](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/xda-claude-code-practical-tips-2026-04-13.md)。
+
+**先判断任务能否随会话停止。** 临时轮询与无人值守任务的恢复行为不同。多目录操作还要分别核对访问范围、实际加载的指令和写入授权。
 
 ## Freshness scope
 
-本页为混合知识：通用工作流与上下文预算方法论可独立复用；文中所涉 Claude Code 内置命令、目录加载与任务调度断言已于 2026-11-10 对照官方 Commands、Memory 与 Scheduled Tasks 文档完成核验（各节 `[!volatile]` 块仅作支撑工作流机制的时点取证快照，不在库内充当完整 CLI 命令手册镜像；具体语法与版本变更直接查核官方文档），页面级 `verified_at` 仅表示本页引用的官方文档接口面已全部核对，不代表已完成本机客户端实测或证明特定订阅/企业环境可用。使用前按 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 检查关系及适用范围。
+2026-12-26 对照 [命令表](https://code.claude.com/docs/en/commands)、[调度说明](https://code.claude.com/docs/en/scheduled-tasks)与[项目指令说明](https://code.claude.com/docs/en/memory)核对下列局部行为，未实测具体客户端、订阅或组织策略。
 
 ## Core ideas
 ### 1. Side questions should not break the main task
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://code.claude.com/docs/en/commands
 >
-> 官方 Commands 文档说明 `/btw [question]` 用于围绕当前会话提出侧边问题，且不会将该问答写入主对话历史；不带参数运行 `/btw` 会显示最近一次侧问结果以便回看。此外，单条提示词最多可串联调用 6 个技能（如 `/skill-a /skill-b ...`），而 `/goal [condition|clear]` 可声明跨轮次完成条件，使 Claude 持续推进直至满足目标或执行 `/goal clear`。
+> `/btw [question]` 用当前会话回答侧问，不把问答加入对话历史。`/goal` 为跨轮工作设置目标条件，可用 `/goal clear` 清除。
 
-`/btw` 的价值不是省一次新开会话，而是保留当前任务上下文，让 Claude 在不中断主流程的情况下回答一个短问题。与 `/btw` 保留主任务上下文相辅相成，`/goal [condition]` 通过声明显式终止条件约束跨轮次主任务目标，防止长流程偏航；多技能串联（至多 6 个）则允许单次原子化装载必要技能，避免主任务被零散切换打断。
+侧问的答案若改变任务目标或验收条件，要把决定写回主对话，不能假定后续轮次看得到。
 
 适合：
 - 问 Claude 刚才看过哪个文件
@@ -62,27 +64,18 @@ review_by: 2027-02-10
 文章最重要的点是：不要让人类持续扮演 Claude 的眼睛。
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://code.claude.com/docs/en/commands
 >
-> 官方 Commands 文档提供 `/chrome`（配置 Claude in Chrome 设置）与捆绑技能 `/claude-in-chrome [task]`：在会话启用 Chrome 集成（如 `claude --chrome`）或可安装扩展的环境下，可让 Claude 在浏览器中执行页面测试、表单填写或读取 console 日志。针对指令层与 PR 闭环验证，官方同时提供 `/doctor prompt-audit [path]`（`v2.1.283+`，用只读子代理审计 `CLAUDE.md`、`CLAUDE.local.md`、`AGENTS.md`、rules、skills、commands 与 subagents 中的冲突、失效路径或重复规则）与 `/autofix-pr [prompt]`（启动云端会话监控当前分支 PR 的 CI 失败与审查意见并自动推送修复或回复）。
+> `/chrome` 配置浏览器集成；可用时，`/claude-in-chrome` 能测试页面并读取控制台。`/doctor prompt-audit` 用于检查指令。`/autofix-pr` 会启动云端会话处理 PR，可能直接推送修复，需要 `gh` 和云端会话访问权。
 
-如果 Claude 只能生成代码、再由人类回报“点按钮后发生了什么”，那整个过程会退化成低效的描述循环。浏览器扩展的价值在于把 build-test-verify 闭环交还给 Claude 自己。
+验证交互问题时，给出可复现的起始状态、操作和预期结果。优先在隔离环境复现，不能仅凭生成的代码或截图判断提交成功。
 
-同理，指令层冲突与 PR CI/审查闭环也是真实验证面的一部分。`/doctor prompt-audit` 只识别问题并提出修改建议，不自动修改文件；`/autofix-pr` 可监控 PR 并尝试修复，但不保证消除所有远程失败。审计、修改与验收应分开：先检查发现项，再在明确授权范围内应用修复，最后重新验证；自动推送或回复外部审查者也不能因读取本页而获得授权。
-
-这对以下场景尤其关键：
-- Web 页面开发
-- 浏览器扩展开发
-- 依赖 DOM、console、点击行为的调试
-
-核心原则：
-- 能给 Claude 真实验证环境，就不要只给文字反馈
-- 能让它自己看到错误，就不要靠你转述错误
+只要求审查时，不要启动自动修复。推送代码、回复审查者或提交表单前，另行确认授权。
 
 ### 3. Self-validation needs explicit baselines or feedback tools
-Towards Data Science 的自我验证案例 [towardsdatascience-claude-code-self-validation-2026-05-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/towardsdatascience-claude-code-self-validation-2026-05-05.md) 把“让 Claude 自己看结果”进一步形式化：给 Claude 一个可验证目标，例如旧实现输出、测试命令、设计截图或浏览器反馈面，然后要求它实现、运行、比较、修正，直到通过或报告无法消除的差异。
+Towards Data Science 的自我验证案例 [towardsdatascience-claude-code-self-validation-2026-05-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-claude-code-self-validation-2026-05-05.md) 把“让 Claude 自己看结果”进一步形式化：给 Claude 一个可验证目标，例如旧实现输出、测试命令、设计截图或浏览器反馈面，然后要求它实现、运行、比较、修正，直到通过或报告无法消除的差异。
 
 关键补充：
 - 后端/数据处理任务：用旧流程输出或 golden fixture 作为等价性基准
@@ -93,16 +86,16 @@ Towards Data Science 的自我验证案例 [towardsdatascience-claude-code-self-
 这条原则已经单独沉淀为 [agent-self-validation-loops](/concepts/agent-self-validation-loops)。
 
 ### 4. Repeated prompts should become loops or schedules
-如果一个 prompt 需要反复人工重跑，它就已经接近自动化候选项了。
+先问：关掉终端或机器休眠时，任务是否仍需运行？
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://code.claude.com/docs/en/scheduled-tasks
 >
-> 官方调度文档区分三类调度机制：**Cloud scheduled tasks**（无本地机器依赖，最小间隔 1 小时）、**Desktop scheduled tasks**（可访问本地文件与工具，Claude 设置时最小间隔 1 分钟）以及开放会话内的 **`/loop [interval] [prompt]`**（别名 `/proactive`；注：2026-11-10 核验时 `/schedule` 已不在 CLI 斜杠命令表中）。`/loop` 支持三类模式：（1）固定周期（最小粒度 1 分钟，底层由 `CronCreate` / `CronList` / `CronDelete` 管理，单会话最多 50 个任务、8 位 ID、默认 7 天过期，`v2.1.299+` 显示 `next run` 时间，可通过 `CLAUDE_CODE_DISABLE_CRON=1` 禁用；确定性抖动规则使 `*/5 * * * *` 即 `/loop 5m` 提前 15 秒在 `4m 45s` 触发以保活 5 分钟提示词缓存，其余周期任务延后至多半个周期且封顶 30 分钟，`:00` / `:30` 一次性任务提前至多 90 秒）；（2）省略周期的动态自定步调（model self-paced，每轮结束调用 `ScheduleWakeup` 决定下次唤醒间隔或以 `stop: true` 终止，未调度且未停止时触发 20 分钟回退唤醒，亦可调用 `Monitor` 工具流式监听后台脚本事件；`v2.1.295+` 支持连按两次 `Ctrl+C` 从附着的后台会话分离而不中止循环）；（3）裸 `/loop`（按序读取 `.claude/loop.md`、`~/.claude/loop.md`，上限 `25,000 bytes`，不存在时回退至内置维护提示）。会话恢复（`--resume` / `--continue`）仅还原未过期的固定周期任务和未错过触发时间的一次性任务，不还原动态自定步调 `/loop`；会话退出后不持续执行。这里核验的是文档中的执行位置与生命周期区分，不证明目标账户或客户端已具备这些功能。
+> `/loop` 依赖运行中的会话。自 v2.1.330 起，新建的重复任务在 30 天后到期；此前版本创建的固定周期等重复任务仍沿用 7 天期限。恢复会话时可恢复符合条件的 `CronCreate` 任务，但不补跑错过的周期；自定步调的循环需重新启动。Desktop 调度依赖本机运行，不需要打开会话；云端调度不依赖本机，不能假设能读本地文件。
 
-来源：[官方调度方式对照](https://code.claude.com/docs/en/scheduled-tasks#compare-scheduling-options)。临时轮询先考虑会话任务；需要脱离会话持续运行时，按本地资源需求选择 Desktop 或云端任务，并在目标环境核对可用性。
+临时轮询写清终止条件；不能漏跑的工作要另设补偿或对账。旧报道中的命令名不作为当前操作入口。
 
 判断标准：
 - 任务是否重复
@@ -112,15 +105,13 @@ Towards Data Science 的自我验证案例 [towardsdatascience-claude-code-self-
 ### 5. Claude needs the right filesystem scope upfront
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://code.claude.com/docs/en/memory
 >
-> 当前官方文档说明：（1）`--add-dir` 可扩展访问目录，但默认不加载这些目录的 `CLAUDE.md`，需要同时加载时使用 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` 开关；（2）自 `v2.1.277` 起，默认仅在工作目录及其祖先均无项目级 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md` 时读取 `AGENTS.md`（全局与组织级指令不阻止该读取，且不加载 `--add-dir` 目录中的 `AGENTS.md`）；（3）`CLAUDE.md` 支持 `@path/to/import` 递归导入（最大深度 `4 hops`），`.claude/rules/*.md` 支持 `paths` glob 条件加载（花括号展开上限 `1,000 expanded patterns`、单文件上限 `4 MiB`），大型 monorepo 可通过 `claudeMdExcludes` 跳过无关祖先 `CLAUDE.md` 或 `.claude/rules/**`；（4）自动记忆 `MEMORY.md` 在每次会话启动时仅加载前 `200 lines` 或 `25 KB`（可在 `/memory` 或 `autoMemoryEnabled` 中开关）。此核验仅覆盖目录访问与指令加载说明，不证明具体插件、浏览器或远程操作可用。
+> `--add-dir` 扩大可访问范围，默认不加载附加目录的 `CLAUDE.md`；需要加载时设置 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`。支持读取 `AGENTS.md` 的版本（v2.1.277 起）默认只在工作目录及上级没有项目 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md` 时使用它。可在新会话用 `/context all` 检查加载结果。
 
-_As of: 2026-11-10 · Source: [官方文档：Load from additional directories](https://code.claude.com/docs/en/memory#load-from-additional-directories)_
-
-`--add-dir` 的本质不是少点几次授权，而是让 Claude 在开始时就拿到更完整的问题边界。
+多目录任务要分别确认哪些目录可以访问、哪些指令实际加载、哪些操作已获授权。能读取额外目录不能证明其中的规则已被采用。
 
 适合：
 - 参考旧项目实现
@@ -134,22 +125,16 @@ _As of: 2026-11-10 · Source: [官方文档：Load from additional directories](
 ### 6. Claude Code is a portable agent, not just a terminal tool
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://code.claude.com/docs/en/commands
 >
-> 官方 Commands 文档定义：`/teleport` 将云端会话拉回当前终端；`/remote-control`（别名 `/rc`）使当前本地会话可从 `claude.ai` 远程控制（需登录 `claude.ai` 订阅账户）；`/desktop`（别名 `/app`）将当前会话延续至 Claude Code Desktop 应用（需 macOS 或 x64 Windows 及订阅）；`/mobile`（别名 `/ios`、`/android`）显示移动端应用下载二维码；`/background`（别名 `/bg`）将当前会话转为后台守护代理（可通过 `claude agents` 查看、交互式 `claude` 选择恢复或 `claude --bg` 直接后台启动）；捆绑技能 `/batch <instruction>`（`v2.1.281+`）将大型跨文件迁移拆分为 5 至 30 个独立工作单元，在隔离的 git worktree 中并行派生后台代理并各自提 PR；`/import [codex|gemini|cursor] [--dry-run] [--yes]`（Cursor 支持要求 `v2.1.265+`）用于将外部编程代理配置迁移至当前环境。XDA 文章（2026-04-13）提及的“Dispatch”保留为文章当时的功能报道表述，不在当前 CLI 斜杠命令表中。
+> `/teleport` 把云端会话带到当前终端；`/remote-control` 让另一台设备接入本地会话；`/background` 让当前会话在后台继续。三者不能相互替代。
 
-移动端、`/teleport`、`/remote-control` 和文章提及的 Dispatch 共同说明：Claude Code 更像一个可跨设备延续的工作代理，而不是只能坐在桌前用的 CLI。
-
-这意味着它更适合：
-- 碎片化处理轻任务
-- 远程触发或检查工作流
-- 在不同设备间延续同一个任务状态
-- 借助 `/background`（`/bg`）与 `/batch` 进行后台长程运行或基于 git worktree 的多分支并行重构
+换设备前确认进程在哪台机器运行、文件在哪、原机器断开后任务是否还能继续。远程控制不代表任务已迁到云端。
 
 ### 7. Token saving is context-budget management
-Analytics Vidhya 的 Claude Code token-saving 清单 [analyticsvidhya-claude-code-token-saving-2026-05-08](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md) 把另一个维度补齐：Claude Code 的成本和稳定性不只取决于工作流是否能验证，还取决于上下文预算是否被治理。
+Analytics Vidhya 的 Claude Code token-saving 清单 [analyticsvidhya-claude-code-token-saving-2026-05-08](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/analyticsvidhya-claude-code-token-saving-2026-05-08.md) 把另一个维度补齐：Claude Code 的成本和稳定性不只取决于工作流是否能验证，还取决于上下文预算是否被治理。
 
 关键规则：
 - 切换任务时清理旧上下文
@@ -162,11 +147,11 @@ Analytics Vidhya 的 Claude Code token-saving 清单 [analyticsvidhya-claude-cod
 
 ## Distilled operating rules
 1. 临时追问优先用不会打断主任务的机制（如 `/btw`），多轮任务用显式目标条件（`/goal`）与指令审计防偏航
-2. 任何可视化产物，都优先给 Claude 验证环境
+2. 验证交互优先使用隔离的测试环境，不因验证需要扩大生产权限
 3. 复杂实现任务要同时给 baseline、测试命令或可观察反馈面
-4. 重复 prompt 尽快升级成 loop 或 schedule
-5. 跨项目任务一开始就给足目录访问范围
-6. 把 Claude Code 当 agent workflow 使用，结合后台守护（`/background`）与隔离并行（`/batch`）避免单轮手工等待
+4. 重复任务先核对输入、停止条件和权限，再按是否需要脱离会话选择调度方式
+5. 跨项目只开放任务所需的目录，另查指令加载范围
+6. 后台或并行工作开始前，确认隔离方式、恢复条件和外部写入授权
 7. 把上下文窗口当作预算资源，限制历史、日志、工具输出和无关文件进入模型
 
 ## What this changes in practice

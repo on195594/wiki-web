@@ -1,7 +1,7 @@
 ---
 title: Anthropic Knowledge-Wiki 批处理蒸馏与受治理持久 Wiki 架构对照
 created: 2026-11-30
-updated: 2026-12-11
+updated: 2026-12-24
 type: comparison
 tags:
   - agent
@@ -13,7 +13,7 @@ tags:
   - workflow
   - context-engineering
 sources:
-  - raw/articles/anthropic-components-of-agent-memory-2026-11-07.md
+  - https://www.anthropic.com/research/components-of-agent-memory
   - docs:https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki
   - docs:https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/README.md
   - docs:https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/CLAUDE.md
@@ -62,7 +62,7 @@ review_by: 2027-03-30
 
 ## 1. 来源架构与四阶段动态工作流
 
-该项目是 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md) 与离线睡眠计算（[Sleep-time Compute, arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）的配套参考实现。输入采用公开 SEC EDGAR 并购申报文件（[build_manifest.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/build_manifest.py)、[fetch_data_room.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/fetch_data_room.py)）及植入异口径 EBITDA 冲突的合成简报，在单次运行中将原始语料蒸馏为只读挂载的 Markdown 知识库。
+该项目是 [Anthropic 的智能体记忆研究](https://www.anthropic.com/research/components-of-agent-memory) 与离线睡眠计算（[Sleep-time Compute, arXiv:2504.13171](https://arxiv.org/abs/2504.13171)）的配套参考实现。输入采用公开 SEC EDGAR 并购申报文件（[build_manifest.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/build_manifest.py)、[fetch_data_room.py](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/fetch_data_room.py)）及植入异口径 EBITDA 冲突的合成简报，在单次运行中将原始语料蒸馏为只读挂载的 Markdown 知识库。
 
 > [!volatile]
 > verified_at: 2026-11-30

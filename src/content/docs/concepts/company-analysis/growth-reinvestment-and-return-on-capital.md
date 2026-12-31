@@ -1,7 +1,7 @@
 ---
 title: 增长、再投资与资本回报
 created: 2026-11-14
-updated: 2026-12-02
+updated: 2026-12-26
 type: concept
 tags:
   - investment
@@ -19,6 +19,7 @@ sources:
   - https://www.morganstanley.com/im/publication/insights/articles/article_roicandintangibleassets_us.pdf
   - https://www.morganstanley.com/im/en-us/individual-investor/insights/consilient-observer/to-free-or-not-to-free.html
   - docs:https://zenodo.org/records/20650537
+  - https://zenodo.org/records/20650537/files/Which_Stock_Screens_Actually_Work_v1.0.pdf?download=1
 status: stable
 description: 公司分析方法卡：增长需要多少再投资、资本回报是否高于资本成本，以及 ROIC 的口径、研发与非研发 SG&A
   组织资本调整、后租赁并表时代跨准则校准与“可持续增长悖论”实证边界。

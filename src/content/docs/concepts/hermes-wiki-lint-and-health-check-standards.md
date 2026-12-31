@@ -1,7 +1,7 @@
 ---
 title: Wiki Lint and Health Check Standards
 created: 2026-04-16
-updated: 2026-12-01
+updated: 2026-12-31
 type: concept
 tags:
   - agent
@@ -14,6 +14,8 @@ sources:
   - repository:_meta/wiki-health-check-runbook.md
   - repository:_meta/scripts/wiki_maintain.py
   - repository:_meta/scripts/wiki_health_check.py
+  - repository:_meta/scripts/wiki_markdown.py
+  - repository:_meta/scripts/wiki_raw_hashes.py
   - repository:_meta/scripts/wiki_tag_audit.py
   - repository:_meta/scripts/wiki_alias_audit.py
   - repository:_meta/scripts/wiki_status_projection.py
@@ -24,6 +26,7 @@ sources:
   - docs:https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/utilities.py
   - https://www.cs.utexas.edu/~lorenzo/corsi/cs380d/papers/p172-terry.pdf
 status: stable
+source_policy: normative
 description: 定义 AI Agent wiki
   健康检查的方法与判据：自动门禁与只读顾问投影分工、正式页别名唯一性与逗号切裂校验准则、零构建耦合状态折叠与集中到期洪峰预警，以及严重性原则和通过标准。
 aliases:
@@ -71,6 +74,8 @@ AI Agent wiki 的健康检查不是“看看文件还在不在”，而是持续
 - **P1**：门禁失败，规则与内容已经错配（如未登记标签、raw 快照漂移、非法日期字段）
 - **P2**：维护提醒，不阻断无关修改（如到期复核、近重复候选、只有索引入链的页面）
 
+共享解析规则由 `wiki_markdown.py` 维护。重复元数据键或无法解释的关系行会阻断检查。可合并的重复关系键只提醒维护者整理。原文指纹的日常同步和例外处理共用一个写入入口，操作步骤见 `wiki-health-check-runbook`。
+
 每条检查码属于哪一级以脚本为准；调整级别时同步改脚本、测试和 runbook，而不是只改本页。
 
 ## 路由别名（aliases）唯一性与切裂校验准则
@@ -88,7 +93,7 @@ AI Agent wiki 的健康检查不是“看看文件还在不在”，而是持续
 
 1. **零受跟踪汇总产物与显式时钟注入**：`--status-view` 对工作树和外部注入的 UTC 基准日 `--as-of` 做只读投影（标准输出；完成报告即返回 `0`，参数或读取错误返回 `2`），不在仓库内落盘动态风险台账，确保离线单测可复现。
 2. **冲突边对称性与关闭页承接审计**：将 `## Relations` 中的 `conflicts_with` 折叠为无向对，并将仅单侧声明的冲突边作为提醒列出（`SCHEMA.md` 不强制双向声明，检索端已按出入边双向处理，见 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path)）；同时反查 `status: closed` 页面的入站 `supersedes`，区分“已有现行页承接”与“无替代历史封存快照”。
-3. **双粒度临期扫描与集中到期洪峰预警（Review Cliff）**：同步扫描页面级 `review_by` 与局部 `[!volatile]` 块；当单一 `review_by` 日期绑定的正式页数量达到分诊阈值（例如同批核验导致数十篇页面集中在同一天到期）时，提前在宽窗口（如 90–120 天）输出集中到期洪峰预警，指导维护者在常规复核中按主题簇错峰顺延，避免同日涌入 30 天紧急窗造成审查积压。
+3. **双粒度临期扫描与集中到期洪峰预警（Review Cliff）**：同步扫描页面级 `review_by` 与局部 `[!volatile]` 块；当单一 `review_by` 日期绑定的正式页数量达到分诊阈值（例如同批核验导致数十篇页面集中在同一天到期）时，提前在宽窗口（如 90–120 天）输出集中到期洪峰预警，可按影响和主题提前安排实际复核。排期不改变 `review_by`，无法核实的条目保留原期限和缺口，处理方式见[复核指南](https://github.com/on195594/wiki/blob/main/_meta/wiki-health-check-runbook.md#freshness-ownership-and-disposition)。
 4. **正文跨源缺口与口径分歧分层抽取**：在剥离代码块并排除元规范页规则定义句后，按需区分待执行评测规程（`NOT_RUN`）、页内来源算术或协议口径分歧、待补核一手材料（跨源确认缺失）与付费墙或样本范围限制。`[推论]` 新建或大修页面可按需使用行首 `[缺口: 跨源确认缺失]` 或 `[冲突: 口径分歧]` 前缀提升行级抽取精度，不强制存量页面回填迁移。
 
 **规范与实现边界**：检查码、命令行参数和退出行为以 `_meta/scripts/` 与 `wiki-health-check-runbook` 为准。状态投影的正文命中和冲突边只供分诊，实际缺口或事实冲突须回到来源核实。

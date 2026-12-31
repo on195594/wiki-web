@@ -1,7 +1,7 @@
 ---
 title: Wiki Ingestion Workflow
 created: 2026-04-16
-updated: 2026-12-11
+updated: 2026-12-31
 type: concept
 tags:
   - knowledge-base
@@ -12,7 +12,7 @@ sources:
   - repository:SCHEMA.md
   - concepts/hermes-wiki-page-writing-standards.md
   - docs:https://towardsdatascience.com/designing-a-persistent-knowledge-layer-that-refuses-to-guess/
-  - raw/articles/anthropic-components-of-agent-memory-2026-11-07.md
+  - https://www.anthropic.com/research/components-of-agent-memory
   - comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki.md
   - docs:https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb
   - docs:https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/organizer_system.md
@@ -21,6 +21,7 @@ sources:
   - docs:https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/on-the-logic-of-theory-change-partial-meet-contraction-and-revision-functions/7ED837BAD5FB6D9A7C77906D73527F9C
   - docs:https://www.semanticscholar.org/paper/Propositional-Knowledge-Base-Revision-and-Minimal-Katsuno-Mendelzon/779753587493e4574e29994a0c605bd467ae6732
 status: stable
+source_policy: normative
 description: 定义外部材料入库流程：审查公开边界与再发布依据，按五类变更、缺失定级、非同口径指标隔离及人类决策优先于模型推论规则编译正式页面并验证。
 aliases:
   - wiki-ingestion
@@ -49,7 +50,7 @@ verified_at: 2026-11-02
    - 边界适用于 `raw/`、正式页、附件、`_meta/`、脚本和日志，不允许“先存 raw 再判断”
 2. 按 [Schema 的再发布规则](/schema#conventions) 审查拟留存内容
    - 有明确依据且符合条件时，将来源链接、许可或授权依据、归档范围与所需署名一并记录；网页、论文、会议或音视频分别归入 `raw/articles/`、`raw/papers/`、`raw/transcripts/`。
-   - 依据不明时，不归档全文、长摘录、译文或配图；正式页用 `docs:<URL>` 记录来源，保留书目信息和自行撰写的摘要。
+   - 依据不明时，不归档全文、长摘录、译文或配图；正式页按 [来源规范](/schema#sources) 记录原始 URL，保留书目信息和自行撰写的摘要。
 3. 提炼主题、实体、概念、可复用结论
 4. 搜索现有正式页，区分精确依赖和启发式候选，按下表逐 claim 输出分类与匹配依据
 5. 按 NEW/CONFIRM/UPDATE/CONFLICT/SUPERSEDE 做最小补丁：
@@ -58,12 +59,12 @@ verified_at: 2026-11-02
    - `comparisons/`
    - `queries/`
    - `operations/`（可复用操作指南或维护契约）
-   - 重要结论、数字、当前外部行为和规范性规则尽量在同段或相邻句放具体来源（多来源综合页应在对应段落显式链接具体 `[[raw-...]]` 或 `docs:` 来源，避免只在 frontmatter `sources` 汇总导致取证退化，见 [hermes-knowledge-freshness-and-claim-evidence](/concepts/hermes-knowledge-freshness-and-claim-evidence)）；本地推导使用 `[推论]`
+   - 重要结论、数字、当前外部行为和规范性规则尽量在同段或相邻句放具体来源（多来源综合页应在对应段落显式链接具体 `[[raw-...]]` 或外部来源，避免只在 frontmatter `sources` 汇总导致取证退化，见 [hermes-knowledge-freshness-and-claim-evidence](/concepts/hermes-knowledge-freshness-and-claim-evidence)）；本地推导使用 `[推论]`
    - 外部变化可能导致错误行动的知识按需添加 volatility/review_by，真实核验才填写 verified_at
    - NEW / CONFIRM / UPDATE 中若局部 `[!volatile]` claim 写入 `> source: X`，必须同时满足 `X ∈ page.frontmatter.sources`，否则该次 ingest 不算闭环；已有来源不重复添加，也不因此刷新整页 `verified_at`
-   - 定量指标保留口径与期间（非同口径不折算合并），证据缺口区分单源未披露与跨源确认缺失；若触达后页面超 `15 KB`，按 [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards) 在 `## Summary` 末尾维护二级标题章节路由行
+   - 定量指标保留口径与期间（非同口径不折算合并），证据缺口区分单源未披露与跨源确认缺失；按 [hermes-wiki-page-writing-standards](/concepts/hermes-wiki-page-writing-standards) 组织标题和首屏结论，核对同步生成的章节路由
 6. 为页面补充正文 `[[wikilinks]]`（正式页链接不用反引号包裹）与按需 `## Relations`（同类关系键合并为单行逗号分隔列表、省略空 `[]` 占位、`depends_on` / `refines` 仅指向正式知识页；由 `_meta/scripts/wiki_health_check.py` 校验）
-7. 更新 `_meta/topic-index.md` 的条目与 `Indexed pages` 计数（由 `_meta/scripts/wiki_health_check.py` 核对计数），任务入口变化时再同步 [index.md](/)（使用标准相对 Markdown 链接；`status: draft` 标注草稿，已关闭的历史 plan/audit 不必进入主索引）
+7. 更新 `_meta/topic-index.md` 的分类、摘要与 `updated`，由同步脚本计算实际收录页数，任务入口变化时再同步 [index.md](/)（使用标准相对 Markdown 链接；`status: draft` 标注草稿，已关闭的历史 plan/audit 不必进入主索引）
 8. 在 [log.md](https://github.com/on195594/wiki/blob/main/log.md) 顶部按日期倒序记录公共仓库的 durable delta、证据边界和验证结果
 9. 按 `wiki-health-check-runbook` 的 Safe metadata synchronization 执行同步与检查；先审查 raw 新增/删除，不能用同步清单掩盖误删。
 
@@ -72,8 +73,8 @@ verified_at: 2026-11-02
 摄取新材料时先查现有概念与别名，再核对候选实体的含义和范围。Miodrag Cekikj 在 21 份合成财产险文档上用 gpt-5-mini 抽取概念时，已将既有 Wiki 加入上下文，并按标识符、标题和别名做精确匹配。系统仍产生 149 个概念对象，人工整理得到 19 个。这次演示说明别名匹配会漏掉新表述；原文没有开关别名匹配的对照实验。[案例原文](https://towardsdatascience.com/designing-a-persistent-knowledge-layer-that-refuses-to-guess/)
 
 可借 Ivan P. Fellegi 与 Alan B. Sunter（1969，*Journal of the American Statistical Association* 64(328): 1183–1210，[*A Theory for Record Linkage* PDF](https://www.cs.cornell.edu/~shmat/courses/cs6434/fellegi-sunter.pdf)）提出的**三区段概率记录链接准则（Three-Zone Record Linkage）**理解“匹配 / 待复核 / 非匹配”的区别。其理论使用似然比 $W(\gamma) = \log_2 \frac{P(\gamma \mid \text{Match})}{P(\gamma \mid \text{Unmatched})}$ 与阈值划区；**本仓库没有估计这些概率或校准阈值**，下面只是 `[推论]` 确定性依赖发现与启发式候选复核，不能把名称命中直接宣称为高概率实体匹配：
-1. **精确依赖与名称命中发现**：已被引用来源需重审时，在仓库根运行 `python3 _meta/scripts/wiki_reverse_lookup.py --root "$WIKI_ROOT" --source <精确来源字符串>` 列出全部直接依赖正式页；或新概念精确命中现有页面的 `slug / title / aliases`，先定位为候选 owner，再核对实体身份、claim、范围与时间；同名或别名命中不自动授权合并。只有精确 `sources` 边证明直接来源依赖。`WIKI_ROOT` 是调用者选择的仓库根；raw 快照不可覆盖，新快照保留新路径，旧来源路径只用于反查依赖。
-2. **启发式候选与人工/Agent 语义复核（`heuristic candidate`）**：新来源尚未被引用时，精确反查可以返回 `[]`；继续按产品/实体/aliases/窄主题词搜索正式页 title、aliases、正文，并对受影响页运行 `python3 _meta/scripts/wiki_reverse_lookup.py --root "$WIKI_ROOT" --page <页面相对路径>` 读取关系出入边，结合正文中声明的适用范围（Scope）与生效时间裁决并入现有页还是拆分子页。记录每页命中字段、具体词、对应 claim 和需复查原因；反查失败必须报告，不当成没有依赖。
+1. **精确依赖与名称命中发现**：已被引用来源需重审时，在仓库根运行 `python3 _meta/scripts/wiki_reverse_lookup.py --root "$WIKI_ROOT" --source <来源字符串>` 按 [Schema 的来源等价规则](/schema#sources) 列出直接依赖正式页；或新概念精确命中现有页面的 `slug / title / aliases`，先定位为候选 owner，再核对实体身份、claim、范围与时间；同名或别名命中不自动授权合并。直接依赖须能回到原页的 `sources` 条目。`WIKI_ROOT` 是调用者选择的仓库根；raw 快照不可覆盖，新快照保留新路径，旧来源路径只用于反查依赖。
+2. **启发式候选与人工/Agent 语义复核（`heuristic candidate`）**：新来源尚未被引用时，精确反查可以返回 `[]`；继续按产品/实体/aliases/窄主题词搜索正式页 title、aliases、正文，并对受影响页运行 `python3 _meta/scripts/wiki_reverse_lookup.py --root "$WIKI_ROOT" --page <页面相对路径>` 读取入边，再从候选页的 `## Relations` 读取出边，结合正文中声明的适用范围（Scope）与生效时间裁决并入现有页还是拆分子页。记录每页命中字段、具体词、对应 claim 和需复查原因；反查失败必须报告，不当成没有依赖。
 3. **不相关候选排除**：仅有 `agent`、`AI`、`workflow` 等高频宽泛词重合的干扰页明确排除并解释；候选不是确定性依赖，更不等于失效。
 
 每次输出：`来源 | exact dependent/heuristic candidate | 页面 | 命中字段/词或精确 sources 边 | claim/范围 | 分类 | 修改/不修改理由`。无需新建永久 needs-review 字段或持久化索引。
@@ -96,7 +97,7 @@ verified_at: 2026-11-02
 
 ## 抽取与合并的四项反失真边界（缺失定级、口径隔离与证据层级）
 
-参照 [anthropic-components-of-agent-memory-2026-11-07](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/anthropic-components-of-agent-memory-2026-11-07.md)、[managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki) 与 Anthropic [`knowledge-wiki` 抽取、消解及整理规程](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb)（[`analyzer_system.md`](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/analyzer_system.md)、[`organizer_system.md`](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/organizer_system.md)），编译正式页时须执行以下四条反失真约束：
+参照 [Anthropic 的智能体记忆研究](https://www.anthropic.com/research/components-of-agent-memory)、[managed-agents-knowledge-wiki-vs-governed-markdown-wiki](/comparisons/managed-agents-knowledge-wiki-vs-governed-markdown-wiki) 与 Anthropic [`knowledge-wiki` 抽取、消解及整理规程](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/distill_documents_into_knowledge_wiki.ipynb)（[`analyzer_system.md`](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/analyzer_system.md)、[`organizer_system.md`](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/organizer_system.md)），编译正式页时须执行以下四条反失真约束：
 
 1. **局部未见与跨源确认缺失双态分离（Local Absence vs. Confirmed Gap）**：将“缺失”视为待证假设。单篇材料未提及某事实、条款或风险时，仅可记为**“该来源未披露”**，严禁外推为全局不存在结论；只有交叉核查相关正式页、`raw/` 与当前可用权威源后仍无法闭合关键缺口，才在正文适用边界处标为**跨源确认缺失**，并明确点名闭合该缺口所需补充的一手材料类型（如完整会计附注、协议修订原件或原始评测归档），不在公共工作树铺设按源拆分的临时问题清单文件。
 2. **非同口径定量指标隔离（Non-Comparable Basis Isolation）**：当多个来源给出同名但计算口径、样本分母或统计准则不同的数值（例如财报法定会计口径 vs. 信贷协议/卖方非标调整口径，或不同过滤子集上的评测得分，见 [free-cash-flow-and-valuation-basis](/concepts/company-analysis/free-cash-flow-and-valuation-basis)、[cyclical-earnings-normalization](/concepts/company-analysis/cyclical-earnings-normalization) 与 [deterministic-analytics-llm-reasoning-boundary](/concepts/deterministic-analytics-llm-reasoning-boundary)），必须各自附带 `口径定义/分母 | 期间 | 来源` 并列记录且声明不可直接比较；**口径差异不属于同范围真值冲突，严禁取均值、折算拼接或按 `CONFLICT` 强行择一覆盖**。

@@ -1,7 +1,7 @@
 ---
 title: Agent 生产级 Harness 与云端运行时边界
 created: 2026-11-02
-updated: 2026-12-03
+updated: 2026-12-15
 type: concept
 tags:
   - agent
@@ -13,6 +13,7 @@ tags:
   - verification
   - linux
 sources:
+  - https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent
   - raw/articles/stencil-the-harness-playbook-2026-09-05.md
   - raw/articles/tetral-next-scaling-problem-2026-09-06.md
   - raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md
@@ -56,7 +57,8 @@ volatility: medium
 verified_at: 2026-12-03
 review_by: 2027-04-03
 description: 定义生产级 Agent Harness 的有状态执行边界、事件溯源确定性重放/边缘 Fiber/图超步检查点对照、71–98%
-  推理等待态计费与冷启动经济学、跨版本钉扎与静默语义损坏防御、五窗口预落盘幂等对账恢复，以及 Agent-as-Code 的 PR 控制面。
+  推理等待态计费与冷启动经济学、跨版本钉扎与静默语义损坏防御、五窗口预落盘幂等对账恢复、持续任务的授权复核，以及 Agent-as-Code 的 PR
+  控制面。
 aliases:
   - production-agent-harness
   - cloud-agent-runtime-boundaries
@@ -69,18 +71,18 @@ aliases:
 
 ## Summary
 
-本页作为 [agent-development-lifecycle](/concepts/agent-development-lifecycle) 在 Build / Deploy / Govern 交界处的架构子主题，综合 Stencil [stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/stencil-the-harness-playbook-2026-09-05.md)、Tetral [tetral-next-scaling-problem-2026-09-06](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/tetral-next-scaling-problem-2026-09-06.md)、Microsoft Agent Framework [microsoft-devblogs-agent-harness-production-ready-2026-08-27](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md) 与 ABC Legal [claude-abc-legal-managed-agents-2026-08-17](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/claude-abc-legal-managed-agents-2026-08-17.md) 四个工程案例及持久化执行与崩溃恢复实证，定义 Agent 走向生产必须立住的四条边界：
+本页作为 [agent-development-lifecycle](/concepts/agent-development-lifecycle) 在 Build / Deploy / Govern 交界处的架构子主题，综合 Stencil [stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/stencil-the-harness-playbook-2026-09-05.md)、Tetral [tetral-next-scaling-problem-2026-09-06](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/tetral-next-scaling-problem-2026-09-06.md)、Microsoft Agent Framework [microsoft-devblogs-agent-harness-production-ready-2026-08-27](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md) 与 ABC Legal [claude-abc-legal-managed-agents-2026-08-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/claude-abc-legal-managed-agents-2026-08-17.md) 等工程案例及持久化执行与崩溃恢复实证，定义 Agent 走向生产必须立住的四条边界：
 
 1. **有状态执行边界（`D_replay`）**：单一权威会话状态、控制面与执行面分离、有界工作单元，并在事件溯源确定性重放与图超步状态快照间显式选型。
 2. **共享定义与薄宿主分离**：指令、工具、权限与生命周期收敛于单一 factory，由 CLI、托管服务与评测器作为薄宿主消费。
-3. **长程运行时与沙箱计算分离（`I_idem`）**：逐一核对意图提交、外部副作用、结果确认、重试身份与代际隔离五个故障窗口，以预落盘幂等键与崩溃对账约束跨系统写操作。
+3. **长程运行时与沙箱计算分离（`I_idem`）**：逐一核对意图提交、外部副作用、结果确认、重试身份与代际隔离五个故障窗口，以预落盘幂等键与崩溃对账约束跨系统写操作。恢复任务时按当前权限重新鉴权，不从检查点恢复旧授权。
 4. **Agent-as-Code 与 PR 控制面**：prompt、工具列表与配置变更全量纳入 Git 与人工 PR 审批，禁止模型在线直接改写生产规则。
 
 章节路由：`1. Harness 作为有状态执行边界` · `2. 共享 Agent 定义与薄宿主分层` · `3. 云端长程 Agent：运行时与计算机分离及故障窗口` · `4. Agent-as-Code 与 PR 变更控制面` · `5. 证据边界与适用限制` · `Relations`
 
 ## 1. Harness 作为有状态执行边界
 
-Stencil [stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/stencil-the-harness-playbook-2026-09-05.md) 指出，Agent Harness 是围绕模型与工具循环的有状态执行边界，持有权威会话状态、控制面策略、有界工作单元、子代理/后台生命周期与可观测投影。`[推论]` 核心可迁移契约包括：
+Stencil [stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/stencil-the-harness-playbook-2026-09-05.md) 指出，Agent Harness 是围绕模型与工具循环的有状态执行边界，持有权威会话状态、控制面策略、有界工作单元、子代理/后台生命周期与可观测投影。`[推论]` 核心可迁移契约包括：
 
 - **单一权威状态**：凡影响 rewind、fork、resume、retry、子代理或崩溃恢复的状态须持久化或可从权威 run/session 重建，禁依赖进程局部闭包或内存注册表（本地同步边界见 [local-first-sync-confirmed-mirror-outbox-conflict-policy](/concepts/local-first-sync-confirmed-mirror-outbox-conflict-policy)）。
 - **控制面与执行面分离**：受信任父进程/宿主持有状态、路由、审批、策略与凭据；Worker 与沙箱仅执行带显式超时、取消、资源上限与清理逻辑的有界工作单元。
@@ -115,13 +117,15 @@ Stencil [stencil-the-harness-playbook-2026-09-05](https://github.com/on195594/wi
 
 ## 2. 共享 Agent 定义与薄宿主分层
 
-[microsoft-devblogs-agent-harness-production-ready-2026-08-27](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md) 将 instructions、tools、skills、memory、approvals 与资源生命周期集中于共享 Agent factory，供 console、hosted service 与 eval runner 薄宿主复用同一定义：
+[microsoft-devblogs-agent-harness-production-ready-2026-08-27](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/microsoft-devblogs-agent-harness-production-ready-2026-08-27.md) 将 instructions、tools、skills、memory、approvals 与资源生命周期集中于共享 Agent factory，供 console、hosted service 与 eval runner 薄宿主复用同一定义：
 - **宿主环境策略隔离**：托管宿主默认关闭容器本地文件与 shell，代码执行仅在外部强隔离沙箱成立时启用（子进程 `LocalCodeAct` 非安全沙箱）。
 - **评测回流与按需采用**：先跑确定性本地检查再加模型评分，真实 trace 故障回流下一轮 eval 而非在线改 Agent；`[推论]` 仅在确有多运行载体时引入 factory/thin-host，单入口脚本保持最简形态。
 
+共享 Agent 定义并不意味着每次操作都要调用模型。判断何时只需复用业务函数、何时需要跨端继续同一项研究，见 [agent-centric-vs-capability-centric-architecture](/comparisons/agent-centric-vs-capability-centric-architecture)。
+
 ## 3. 云端长程 Agent：运行时与计算机分离及故障窗口
 
-Tetral [tetral-next-scaling-problem-2026-09-06](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/tetral-next-scaling-problem-2026-09-06.md) 将无状态 Agent 循环与按需沙箱分离（Gateway 持凭据、Bridge 管 PostgreSQL 状态与回执、Queue/Inbox 持久投递、Sandbox 隔离执行；跨 thread 并行不共享上下文，会话路由见 [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing)）。
+Tetral [tetral-next-scaling-problem-2026-09-06](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/tetral-next-scaling-problem-2026-09-06.md) 将无状态 Agent 循环与按需沙箱分离（Gateway 持凭据、Bridge 管 PostgreSQL 状态与回执、Queue/Inbox 持久投递、Sandbox 隔离执行；跨 thread 并行不共享上下文，会话路由见 [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing)）。
 
 ### 2026 云端运行时等待态经济学与延迟边界
 
@@ -170,9 +174,20 @@ Kleppmann（2016，[*How to do distributed locking*](https://martin.kleppmann.co
 
 连接服务隔离保存模型与 MCP 凭据，Tool Gate 在调度前按参数值级策略审批并记录决定（困惑副手边界见 [agent-skill-provider-governance-boundary](/concepts/agent-skill-provider-governance-boundary)，内核与微虚拟机沙箱隔离见 [agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation)，候选产物复核与编排边界见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)）。
 
+### 持续任务：恢复进度，不恢复旧权限
+
+[LangChain 工程案例（2026-12-14）](https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent)：定时检查绑定发起人和原线程，每次触发都核验发起人的访问权。短期令牌临近过期时，工作进程在 Agent 暂停后换取新令牌，再从断点继续；发起人失去访问权时，系统终止调度。长期聊天机器人令牌留在 Agent 外部，避免随输入进入检查点与追踪记录。
+
+[设计推论] 对代用户执行的任务，按以下时点处理：
+
+1. **创建**：记录发起人、业务空间、获准动作、交付目标、截止或停止条件与取消方式。保存授权引用而非长期凭证；会话与受众分离见 [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing)。
+2. **触发或续接**：只在原任务范围与当前权限的交集内执行。凭证过期可重新获取；授权撤销就停止受影响的工作，不换用更高权限的服务身份。若暂时无法鉴权，暂停并记录异常，不据此判定永久撤权。
+3. **执行与交付**：写入、发帖前复核取消状态、权限和受众。若权限已收窄，不把旧检查点中的受限结果重新交给模型或发给用户。
+4. **结束与重试**：达标、到期或取消后阻止新触发；已在途的副作用仍需对账。即使在最后一次执行前移除调度，也不能证明发帖恰好一次，超时后按本节的故障窗口核对结果再决定是否重发。
+
 ## 4. Agent-as-Code 与 PR 变更控制面
 
-ABC Legal [claude-abc-legal-managed-agents-2026-08-17](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/claude-abc-legal-managed-agents-2026-08-17.md) 将每个 Agent 的 prompt、工具、调度、凭据引用与 memory 配置纳入 Git PR 人工审批，新 Agent 先经 human-in-the-loop 积累标注与 eval 达标后再分级放权；持续调优采用 `Initial Agent → Harvester（采集反馈标签） → Tuner（提配置 PR）` 三段分离，**合并权始终归属人类**（衔接 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules)、[agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops) 与 [hermes-model-specific-harness-profiles](/concepts/hermes-model-specific-harness-profiles)）。
+ABC Legal [claude-abc-legal-managed-agents-2026-08-17](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/claude-abc-legal-managed-agents-2026-08-17.md) 将每个 Agent 的 prompt、工具、调度、凭据引用与 memory 配置纳入 Git PR 人工审批，新 Agent 先经 human-in-the-loop 积累标注与 eval 达标后再分级放权；持续调优采用 `Initial Agent → Harvester（采集反馈标签） → Tuner（提配置 PR）` 三段分离，**合并权始终归属人类**（衔接 [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules)、[agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops) 与 [hermes-model-specific-harness-profiles](/concepts/hermes-model-specific-harness-profiles)）。
 
 ## 5. 证据边界与适用限制
 
@@ -182,5 +197,5 @@ Stencil 插件/延迟细节、Tetral 个人 k3s Alpha 拓扑、ABC Legal 报告�
 
 - refines: [agent-development-lifecycle](/concepts/agent-development-lifecycle)
 - depends_on: [stateful-agent-environments-and-grounded-verification](/concepts/stateful-agent-environments-and-grounded-verification), [local-first-sync-confirmed-mirror-outbox-conflict-policy](/concepts/local-first-sync-confirmed-mirror-outbox-conflict-policy)
-- related: [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs), [hermes-model-specific-harness-profiles](/concepts/hermes-model-specific-harness-profiles), [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules), [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing), [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response), [agent-skill-provider-governance-boundary](/concepts/agent-skill-provider-governance-boundary), [agent-security-architecture-and-prompt-injection-defense](/concepts/agent-security-architecture-and-prompt-injection-defense), [agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation), [agentic-programming-system-engineering](/concepts/agentic-programming-system-engineering), [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows)
+- related: [agent-centric-vs-capability-centric-architecture](/comparisons/agent-centric-vs-capability-centric-architecture), [agent-orchestration-production-tradeoffs](/concepts/agent-orchestration-production-tradeoffs), [hermes-model-specific-harness-profiles](/concepts/hermes-model-specific-harness-profiles), [agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules), [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops), [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns), [chat-to-agent-session-routing](/concepts/chat-to-agent-session-routing), [google-sre-gemini-cli-incident-response](/concepts/google-sre-gemini-cli-incident-response), [agent-skill-provider-governance-boundary](/concepts/agent-skill-provider-governance-boundary), [agent-security-architecture-and-prompt-injection-defense](/concepts/agent-security-architecture-and-prompt-injection-defense), [agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation), [agentic-programming-system-engineering](/concepts/agentic-programming-system-engineering), [agent-autonomy-ladder-for-hermes-workflows](/concepts/agent-autonomy-ladder-for-hermes-workflows)
 

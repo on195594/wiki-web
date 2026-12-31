@@ -1,7 +1,7 @@
 ---
 title: LLM Context Engineering Layer
 created: 2026-04-16
-updated: 2026-12-02
+updated: 2026-12-26
 type: concept
 tags:
   - llm
@@ -14,22 +14,16 @@ sources:
   - raw/articles/thenewstack-building-trust-agentic-rag-2026-09-05.md
   - raw/articles/nature-ontology-grounded-rag-semantic-drift-2026-10-16.md
   - https://doi.org/10.1038/s44482-026-00048-0
-  - https://arxiv.org/abs/2307.03172
-  - https://aclanthology.org/2024.tacl-1.9/
-  - https://arxiv.org/abs/physics/0004057
+  - https://aclanthology.org/2024.tacl-1.9.pdf
   - docs:https://www.anthropic.com/research/contextual-retrieval
   - https://arxiv.org/html/2409.04701v3
   - https://arxiv.org/html/2504.19754v1
-  - https://arxiv.org/abs/2112.01488
   - https://arxiv.org/html/2508.16757v1
-  - https://arxiv.org/abs/2505.14432
-  - https://openreview.net/pdf?id=UtS1BwTilq
-  - https://arxiv.org/html/2310.06839v2
+  - https://arxiv.org/pdf/2310.06839v2
   - https://arxiv.org/html/2501.16214v1
   - https://arxiv.org/html/2601.18886v1
 status: stable
-description: 定义检索与 prompt 之间的上下文工程层，结合上下文化分块、两阶段重排与抗腐烂入窗截断、句子级保真裁剪，以及 Agentic
-  RAG 的证据信任与语义漂移边界。
+description: 说明检索结果如何分块、重排、裁剪和分配预算，区分召回与问答质量，并界定 Agentic RAG 的证据信任与语义漂移边界。
 aliases:
   - context-engineering-layer
   - LLM上下文工程层
@@ -42,94 +36,61 @@ verified_at: 2026-11-02
 # LLM Context Engineering Layer
 
 ## Summary
-[tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md) 提出的关键结论是：RAG 只能解决“检索到什么”，但生产级 LLM 系统还必须有一层独立的 context engineering，来决定什么内容真正进入上下文窗口、以什么顺序进入、被压缩成什么形式，以及 token 预算如何分配。
+检索命中后，先检查证据是否完整进入模型窗口，再检查回答是否用对了它。对比不同分块、重排和压缩策略时，分别记录检索召回、最终回答质量和端到端成本。
 
 章节路由：`Core distinction` · `Why plain RAG breaks down` · `Proposed architecture` · `Practical implications` · `When this matters` · `Agentic RAG trust boundary` · `语义漂移与未知候选处理` · `Why it matters for AI Agent` · `Takeaway` · `Relationship to LLM engineering map` · `Relations`
 
 ## Core distinction
-可以把三层职责分开理解：
-- Prompt engineering：定义系统提示词、输出格式、few-shot 等“怎么问”问题
-- RAG：从外部知识库里“找什么”
-- Context engineering：决定“最后塞进模型窗口里的是什么”
-
-文章的中心判断是：很多系统失败，不是因为检索没命中，而是因为上下文治理失控。
+沿用 [tds-rag-isnt-enough-context-engineering-2026-04-14](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/tds-rag-isnt-enough-context-engineering-2026-04-14.md) 的职责划分，检索器找候选，装配过程决定保留哪些片段、如何排序和分配预算，提示词说明任务与输出要求。这些工作可以在同一条 RAG 流程内完成。
 
 ## Why plain RAG breaks down
-在真实系统里，RAG 很快会遇到几个结构性问题：
-- 历史对话一长，相关文档可能被旧上下文挤掉
-- 多篇检索结果重复，白白浪费 token
-- token 不够时只能粗暴截断，导致关键信息丢失
-- 旧错误上下文持续污染后续推理
-- 系统 prompt、历史、检索结果之间没有明确预算边界
-- **检索器召回率与阅读器有效利用率脱节（Reader Saturation & Lost in the Middle）**：Nelson F. Liu 等（2024，*TACL*，[arXiv:2307.03172](https://arxiv.org/abs/2307.03172)、[ACL Anthology 2024.tacl-1.9](https://aclanthology.org/2024.tacl-1.9/)）在开放域多文档问答实证研究中证明，语言模型阅读器的准确率远在检索器 Top-$K$ 召回率饱和之前就已达到平台期；盲目扩大检索注入条数不仅把关键证据推入长上下文中间的低效注意区（U 型序列位置曲线谷底），还会拉低整体回答准确率
+同一批候选可能重复、缺上下文或混有旧版本。即使检索命中，截断可能删掉限定条件，历史对话也可能把有效证据挤出窗口。
 
-这类问题并不是检索器本身能单独解决的。
+[Lost in the Middle，图 11](https://aclanthology.org/2024.tacl-1.9.pdf) 在 NaturalQuestions-Open 的段落长答案子集上分别测检索召回和阅读器准确率。检索从 20 篇增到 50 篇时，GPT-3.5-Turbo 和 Claude-1.3 的回答准确率仍略有提高，但远早于召回率趋于平稳。图 1 固定文档数量、移动答案位置，多个模型在中段表现较差。这两种实验不能推出统一的检索条数上限。
 
 ## Proposed architecture
-作者给出的 context engineering 流水线包括 5 层：
+以下五项职责用于定位失败环节，可按问题选用。
 
 ### 1. Retriever
-负责找候选资料。
-支持 keyword、TF-IDF 和 hybrid。文章偏向 hybrid，因为它能同时覆盖关键词匹配和语义相似度。
+先看漏检的证据是否依赖文档标题、表头、指代或时间范围。单独编码片段丢失这些线索时，可比较两种策略。
 
-**分块脱境失真（Context-Stripped Chunking）与上下文化修复边界**：朴素按长切分会剥离指代主体、时间范围与表头归属，导致单块语义与词法匹配同时失效。工程上存在两条互补修复路线：
-- **显式块级语境前置（Contextual Retrieval）**：[Anthropic（2024-09）](https://www.anthropic.com/research/contextual-retrieval)在索引前结合全文为每块生成 `50–100` Token 的定位说明并前置拼接，同步构建 Contextual Embeddings 与 Contextual BM25，使 Top-20 检索漏检率（`1 - recall@20`，基线 `5.7%`）依次下降 `35%`（仅语义）、`49%`（加词法融合）与 `67%`（叠加 Top-150→20 重排，降至 `1.9%`），配合前缀缓存的一次性离线成本约为 `$1.02 / 百万文档 Token`；当目标语料总量小于 `200,000` Token 时，直接全量缓存入窗通常优于搭建外部检索管线。
-- **长序列编码后延迟池化（Late Chunking）**：Michael Günther 等（[arXiv:2409.04701v3](https://arxiv.org/html/2409.04701v3)）先对完整长文档执行 Transformer 前向编码，再在 Mean Pooling 前按块边界切片池化，以零额外 LLM 调用在 BeIR 四个数据集上取得 `+2.70%` 至 `+3.63%` 的相对 `nDCG@10` 提升。但 [Merola & Singh（2025，arXiv:2504.19754v1）](https://arxiv.org/html/2504.19754v1) 证实该方案**并非无条件即插即用**：它强依赖长上下文 Mean Pooling 编码器，在非纯均值池化模型（如 `BGE-M3`）上会使 NFCorpus `nDCG@10` 从 `0.225` 退化至 `0.067`，在周边充满无关噪声的大海捞针任务上弱于常规分块，且无法增强 BM25 词法索引。涉及跨文档实体关联或主题层下钻时，转入 [agentic-graphrag-pattern-selection](/concepts/agentic-graphrag-pattern-selection) 选型。
+- **给块补充说明。** [Anthropic 的 Contextual Retrieval，Performance improvements](https://www.anthropic.com/research/contextual-retrieval) 先结合原文生成简短说明，再连同块内容建立向量与 BM25 索引。报告采用 Gemini Text 004 跨领域平均，Top-20 漏检率（`1 − recall@20`）从基线 5.7% 降到 2.9%，再从 150 个候选重排取 20 个时为 1.9%。文中的 67% 是最终方案相比同一基线的相对降幅，不能换算成问答准确率增益。回引时应区分生成的说明和原始证据。
+- **编码后分块。** [Late Chunking，表 2、§4.2](https://arxiv.org/html/2409.04701v3) 先让编码器处理长文本，再按块做均值池化。三种编码器、四个数据集的平均检索质量有提升，但周边文本无关时收益受限。[另一项对照，表 3](https://arxiv.org/html/2504.19754v1) 在 NFCorpus 上固定块长 512，BGE-M3 从先分块改为后分块，nDCG@10 从 0.225 降到 0.067，同表 Jina-V2 的变化方向相反。因此要在目标编码器和语料上复测。
+
+涉及跨文档实体关联时见 [agentic-graphrag-pattern-selection](/concepts/agentic-graphrag-pattern-selection)。
 
 ### 2. Re-ranker
-检索命中的候选文档不等于最终放进上下文的顺序。
-Re-ranker 会结合领域标签、相关性与去重后信息增益，再次决定准入优先级与空间位置（例如将最高置信证据锚定在检索块首尾两端，避免落入长上下文中段盲区，参见 [Liu et al. 2024](https://arxiv.org/abs/2307.03172)）。
+将允许访问的候选按查询相关性重排，再检查新增片段是否补足证据、是否重复或与有效版本冲突。重排只能利用已经召回的内容。
 
-**两阶段重排精度—延迟权衡与硬负样本腐烂门禁（Gain–Rot Saturation）**：
-- **延迟交互与重排器分层**：[ColBERTv2（Santhanam et al., NAACL 2022, arXiv:2112.01488）](https://arxiv.org/abs/2112.01488) 通过 Token 级 `MaxSim`（$S_{q,d} = \sum_i \max_j Q_i \cdot D_j^T$）与 1/2-bit 残差量化，在压缩 `6–10×` 索引体积的同时兼顾亚秒级召回与细粒度匹配（MS MARCO Dev `39.7 MRR@10`）。在重排阶段，[Abdallah 等（EMNLP 2025 Findings, arXiv:2508.16757v1）](https://arxiv.org/html/2508.16757v1) 基于防数据污染基准 `FutureQueryEval` 的对比显示：轻量级 Pointwise Cross-Encoder（如 `MiniLM-L-6/12`）兼具最低延迟与稳健增益（`nDCG@10` 从 BM25 的 `46.42` 升至 `55.43–55.51`），蒸馏 Listwise 模型（`RankZephyr-7B`，`62.65`）在新查询上的时间退化（`8%`）低于 Pointwise（`12%`）与 Pairwise（`15%`），而测试时生成推理轨迹的 [Rank-K（arXiv:2505.14432）](https://arxiv.org/abs/2505.14432) 在推理密集型基准 BRIGHT 上相对提升 `42.7%`，但高延迟决定了其仅适合按需路由。
-- **硬负样本反噬与入窗截断（`[推论]` `K_sat`）**：Zhou 等（2026，[*Context Saturation*，OpenReview UtS1BwTilq](https://openreview.net/pdf?id=UtS1BwTilq)）的“信息增益—上下文腐烂（Gain–Rot）”实验证明，准确率随上下文长度呈先升后降的单峰内部最优点（HELMET 峰值在 `4–16K` Token，RepoQA 在 `8–32K` Token）；在 LongBench-v2 中固定 Top-4 正确块并追加无证据干扰块至 `~63K` Token 时，Qwen2.5-3B 准确率从 `100%` 单调跌至 `52%`，且**与问题语义相似的硬负样本（Hard Negatives）造成的腐烂显著强于随机干扰块（$p < 10^{-5}$）**。`[推论]` 两阶段检索必须通过重排器将宽召回池严格截断在任务最优入窗上限 $K \le K^*$ 内（常见如 `5–20` 块），禁止未经重排过滤直接把大批量相似候选塞满长窗口。
+[FutureQueryEval，表 6](https://arxiv.org/html/2508.16757v1) 中，BM25 的 nDCG@10 为 46.42，FlashRank 的 MiniLM-L-12-v2 重排为 55.43。该指标反映候选排名。要决定实际送入生成器的条数，仍需在相同问题上改变入窗数量，比较答案、引用覆盖、延迟与成本。对需要多份互补证据的任务，额外检查截断是否漏掉反例或必要条件。
 
 ### 3. Memory with decay
-系统不应机械保留全部历史，而应保留重要信息，并让旧信息逐步衰减。
-这让多轮对话既有记忆，又不会被历史淹没。
+可按时效降低旧记录的检索优先级。仍有效的长期约束和历史时点查询需要单独处理，不能仅按记录年龄删除证据。
 
 ### 4. Context compression
-当候选上下文超出预算时，不应只做硬截断。
-更好的做法是按信息瓶颈原理（[Tishby, Pereira & Bialek, 1999, arXiv:physics/0004057](https://arxiv.org/abs/physics/0004057)，在压缩输入表示复杂度 $I(X; T)$ 的同时最大化对目标回答的互信息 $I(T; Y)$）先压缩冗余内容，尽量保留关键事实、约束和结构。
+压缩时要同时检查精确字符和上下文是否保真。
 
-**Token 级丢弃失真风险 vs. 句子级统一裁剪（`[推论]` `P_prune` 句法保真边界）**：
-- **Token 级困惑度压缩的精确符号禁区**：Huiqiang Jiang 等（ACL 2024，[*LongLLMLingua*，arXiv:2310.06839v2](https://arxiv.org/html/2310.06839v2)）利用问题条件对比困惑度重排文档并丢弃低信息 Token，在 NaturalQuestions（20 篇文档约 `4×` 压缩）与 LongBench（`6×` 压缩）上优于未压缩长提示；但原文附录 F 明确记录，子词/Token 级丢弃会直接截断年份数字（如 `"to air in 2019"` 变为 `"air in 209"`）、专有名词及代码常量与语法（如 `24 * 60 * 60 * 1000;` 变为 `24 * 00 *0;`），而后处理子序列恢复仅能修补原文直接复述片段，无法修复推理中间步骤的数值损坏，且压缩开销较高、无法跨查询缓存。
-- **零边际延迟的句子级重排+裁剪**：Nadezhda Chirkova 等（ICLR 2025，[*Provence*，arXiv:2501.16214v1](https://arxiv.org/html/2501.16214v1)）与多语言扩展 [XProvence（arXiv:2601.18886v1）](https://arxiv.org/html/2601.18886v1) 在轻量级交叉编码器的单次前向传播中同时输出文档重排得分与句子级保留掩码（句子过半保留圆整），在 7 个问答基准上实现 `49%–82.4%` 上下文压缩而质量基本无损，且在统一重排模式下裁剪边际耗时趋近于零（原生 Provence 受限于英文及 `512` Token 块长，跨语言或更长块需用基于 `bge-reranker-v2-m3` 的 XProvence）。
-- **`[推论]` 工程准入规则**：凡包含精确数值、日期、版本号、财务口径、公式或源码的知识段落，严禁启用 Token 级有损丢弃压缩，仅允许完整句或完整结构块的选择性保留并保留来源行号映射。（注：本页新增 2024–2026 外部文献已于 2026-11-24 在线核对公开论文与工程报告页面，不改变现有默认检索配置，存量页面级 `verified_at` 保持不变。）
+- [LongLLMLingua，附录 F 图 7–8](https://arxiv.org/pdf/2310.06839v2) 展示了逐 Token 丢弃造成的失真。图 7 中模型先答 `209`，子序列恢复后答对 `2019`。图 8 的压缩代码也出现残缺常量。这些个例展示风险及可能的修复，无法估计普遍出错率。
+- [Provence，图 2、表 8–9](https://arxiv.org/html/2501.16214v1) 按 Token 预测，再选取保留比例过半的整句。联合模型与重排共用一次前向计算。以表 8 的 HotPot QA 为例，完整上下文的 LLM-Eval 为 57.0，联合模型两种设置分别为 56.7 和 56.0，压缩率分别为 66.4% 和 82.4%。这是压缩量与评审得分的取舍，无法保证每条事实无损或端到端零延迟。多语言扩展见 [XProvence](https://arxiv.org/html/2601.18886v1)。
+
+**工程建议**　对数值、日期、单位、版本、公式和源码，优先保留可定位的完整结构块。即使整句选择也可能割裂前提和结论。精确复用前回查原文，验证相关表头、否定词与例外条件仍在。
 
 ### 5. Token budget enforcement
-上下文窗口是稀缺资源，需要明确分配给：
-- system prompt
-- conversation history
-- retrieved documents
-- memory / compressed context
-
-没有预算治理，任何单一部分都可能挤爆窗口。
+预留指令、工具描述和输出空间，再给历史、记忆和检索证据分配预算。超限时先去重、去过期版本，再压缩或按需回读。必要证据仍放不下时，可拆分任务并记录缺口。
 
 ## Practical implications
-这篇文章最实用的启发不是“换更强检索算法”，而是：
-- 把上下文当作正式系统资源管理
-- 把 memory、compression、re-ranking、budgeting 从隐式行为变成显式架构
-- 用策略决定保留什么、删除什么、压缩什么，而不是默认把所有东西都塞进去
+用同一批问题做三步排查。
 
-这意味着 LLM 系统从 demo 走向 production，核心工作会从“继续堆检索”转向“治理有限上下文”。
+1. 正确证据未进候选，查权限过滤、查询和分块。
+2. 候选有证据，最终提示缺失或失真，查重排、预算及裁剪。
+3. 提示中证据完整，回答仍错，改变位置或移走冲突片段做对照，并检查模型推理和引用。
 
 ## When this matters
-更适合引入 context engineering 的场景：
-- 多轮聊天机器人
-- 大知识库 RAG
-- 需要长期记忆的 AI copilot / agent
-- 上下文很长、任务需要持续迭代的工作流
-
-不太值得上这层的场景：
-- 单轮查询
-- 小型知识库
-- 极低延迟服务
-- 强确定性、可审计优先的规则型流程
+多轮任务、大型语料库和跨文档问答可以优先测这些环节。若小语料可完整放入预算，先用同一批问题建立直接提供原文的对照，再决定额外检索、重排和压缩是否值得。
 
 ## Agentic RAG trust boundary
 
-Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、组合检索方式、重排、拒绝候选并循环搜索。[thenewstack-building-trust-agentic-rag-2026-09-05](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/thenewstack-building-trust-agentic-rag-2026-09-05.md) 据此主张：可信度需要覆盖这些中间决策，而不能只看最终答案和 Top-k 切片。
+Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、组合检索方式、重排、拒绝候选并循环搜索。[thenewstack-building-trust-agentic-rag-2026-09-05](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/thenewstack-building-trust-agentic-rag-2026-09-05.md) 据此主张：可信度需要覆盖这些中间决策，而不能只看最终答案和 Top-k 切片。
 
 可复用的设计原则（以下为基于来源的 **[推论]**）：
 - **保留可重放的检索证据链**：记录原始请求、查询改写、实际过滤条件、检索方式、候选来源、排名数据、时间戳、接受或拒绝原因、工具分支和未核实项。工程师仅凭请求与 trace 应能回答“为什么选它、当时为何有效、替代项为何被拒绝”。
@@ -147,7 +108,7 @@ Agentic RAG 不只返回检索结果，还会改写查询、选择数据源、�
 
 ## 语义漂移与未知候选处理
 
-Valdez 等在 npj Digital Public Health 的[概念性观点文章](https://doi.org/10.1038/s44482-026-00048-0)中讨论另一类检索边界：词义可能随时间、社群和语境变化，甚至被刻意改写以逃避检测；已有词表和领域知识不一定覆盖当前表达。其贡献不是验证一种新的上下文压缩方法，而是提出以动态领域知识辅助消歧的研究路线。原文证据见 [nature-ontology-grounded-rag-semantic-drift-2026-10-16](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/nature-ontology-grounded-rag-semantic-drift-2026-10-16.md)。
+Valdez 等在 npj Digital Public Health 的[概念性观点文章](https://doi.org/10.1038/s44482-026-00048-0)中讨论另一类检索边界：词义可能随时间、社群和语境变化，甚至被刻意改写以逃避检测；已有词表和领域知识不一定覆盖当前表达。其贡献不是验证一种新的上下文压缩方法，而是提出以动态领域知识辅助消歧的研究路线。原文证据见 [nature-ontology-grounded-rag-semantic-drift-2026-10-16](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/nature-ontology-grounded-rag-semantic-drift-2026-10-16.md)。
 
 作者提出将静态领域目录转为概念与关系的本体，以知识图谱组织三元组，在推理时检索（ontology-grounded RAG，oRAG），并采用三阶段流程：
 
@@ -162,20 +123,14 @@ Valdez 等在 npj Digital Public Health 的[概念性观点文章](https://doi.o
 **证据边界：** 原文明确没有生成或分析数据，也没有底层代码；尚不能证明该方案相对普通 RAG 的准确率、预警时效或人工成本收益。原文对“tea”所指物质前后不一致，不将该例编译成可信词义映射；其他公共卫生背景数字和被引研究亦未在此独立核实。
 
 ## Why it matters for AI Agent
-这个观点和 AI Agent 当前知识架构是对齐的：
-- [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 说明检索顺序只是第一步，不等于最终上下文装配
-- [hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture) 强调长期知识需要分层与可维护结构，而不是把所有材料都停留在对话层
-- 对 agent 来说，真正稀缺的不是“能不能取到资料”，而是“能不能在有限窗口里持续保留正确上下文”
-
-所以这篇文章可以视为对 AI Agent 后续 context compression、memory decay、budget control 等机制的一次外部理论支撑。
+[hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 维护来源优先级与时效判断，[hermes-knowledge-architecture](/concepts/hermes-knowledge-architecture) 维护长期知识分层。实际回答时还需要验证最终提示中的证据与这些判断一致。
 
 ## Takeaway
-一句话概括：
-RAG 解决“找到信息”，context engineering 解决“让模型在有限上下文里持续做对事”。
+检索召回、入窗保真和回答正确是三个不同的验收点。先定位证据在哪一步丢失或被误用，再改对应环节。
 
 ## Relationship to LLM engineering map
 
-[llm-engineering-knowledge-map](/concepts/llm-engineering-knowledge-map) places context engineering inside the broader LLM system stack: after representation, architecture, training, and inference constraints, but before final evaluation and monitoring. This page remains the narrower reference for the context/RAG boundary.
+[llm-engineering-knowledge-map](/concepts/llm-engineering-knowledge-map) 说明这一环节与表示、推理、评估和监控的关系。
 
 ## Relations
 

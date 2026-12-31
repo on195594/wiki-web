@@ -1,7 +1,7 @@
 ---
 title: Agent Security Architecture and Prompt Injection Defense
 created: 2026-11-19
-updated: 2026-12-01
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -15,24 +15,28 @@ sources:
   - https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
   - https://arxiv.org/abs/2404.13208
   - https://arxiv.org/abs/2406.13352
-  - https://arxiv.org/abs/2503.18813v2
+  - https://arxiv.org/html/2503.18813v2
   - https://arxiv.org/abs/2504.11703
   - https://arxiv.org/abs/2505.23643
-  - https://arxiv.org/abs/2506.08837
+  - https://arxiv.org/html/2506.08837v3
   - https://arxiv.org/abs/2510.09023
-  - https://arxiv.org/abs/2503.03704
+  - https://arxiv.org/html/2503.03704v5
   - https://arxiv.org/pdf/2609.13889
   - https://arxiv.org/abs/2605.29960
-  - https://arxiv.org/abs/2606.24322
+  - https://arxiv.org/html/2606.24322v1
   - https://arxiv.org/abs/2605.05440
   - https://arxiv.org/abs/2608.15888
+  - https://arxiv.org/html/2608.15888v1
   - https://arxiv.org/abs/2603.15727
+  - https://arxiv.org/html/2603.15727v3
   - https://invariantlabs.ai/blog/mcp-security-notification
   - https://invariantlabs.ai/blog/introducing-mcp-scan
   - https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices
   - https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
+  - https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations
   - https://arxiv.org/html/2610.23449v1
   - https://arxiv.org/html/2609.10871v1
+  - https://www.rfc-editor.org/rfc/rfc8693.html
   - concepts/agent-skill-provider-governance-boundary.md
   - concepts/typed-ai-agent-boundaries.md
   - concepts/mcp-stateless-architecture-and-authorization-boundaries.md
@@ -55,7 +59,7 @@ aliases:
 
 ## Summary
 
-AI Agent 的核心安全脆弱性在于架构允许**同一推理上下文同时读取不可信外部内容并选择特权动作**。提示注入与工具劫持无法仅靠系统提示词、指令微调或前置分类器根治，必须把关键安全不变量外移至确定性控制流隔离、数据流污点追踪与逐次参数授权。
+当同一 Agent 既能读不可信内容，又能决定敏感操作时，外部文本可能改变它选择的动作、参数或披露范围。接入工具前，先查清谁能读哪些数据、谁能写入或外发，再在模型外校验每次敏感调用的授权。若工作流必须同时处理私有数据和外部输入，重点检查规划与解析是否隔离，以及数据经过摘要、记忆和委托后是否仍保留来源。
 
 本页作为对抗性安全主维护页，串联 [agent-skill-provider-governance-boundary](/concepts/agent-skill-provider-governance-boundary)（PoLA 与 `ScopeGate` 困惑副手拦截）、[typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)（类型化契约与 Code Mode 能力绑定）、[agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation)（`ASI05` 执行沙箱与浏览器 HTTP 语义沙箱）、[agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)（部署前注入探针）及 [agent-memory-reflection-planning-pipeline](/concepts/agent-memory-reflection-planning-pipeline) / [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)（持久记忆边界）。
 
@@ -79,28 +83,38 @@ Simon Willison 的 [The Lethal Trifecta](https://simonwillison.net/2025/Jun/16/t
 ## 2. 为何模型层与检测层防御不足
 
 - **指令层级的概率性边界**：OpenAI [*The Instruction Hierarchy*（Wallace 等，2024）](https://arxiv.org/abs/2404.13208) 训练 `system > user > third-party/tool` 优先级提升了静态鲁棒性，但仍属权重内概率偏好而非硬性访问控制。
-- **自适应攻击下的经验下限**：[*The Attacker Moves Second*（Nasr、Carlini、Tramèr 等，2025）](https://arxiv.org/abs/2510.09023) 使用梯度、RL、搜索与人工红队定制自适应攻击，使 12 种静态评测曾近 `0%` 失败率的近期防御大多以 **超过 `90%` 攻击成功率（ASR）** 被绕过。
+- **自适应评测的差异**。[Nasr 等（2025）](https://arxiv.org/abs/2510.09023)评测了 12 种针对越狱或提示注入的防御。多数防御原先报告的攻击成功率（ASR）接近零，在作者的自适应评测中，多数防御的 ASR 超过 `90%`。两项描述都针对多数样本，不能推出全部 12 种防御曾达近零 ASR，或任何新系统都有这样的失败率。
 
-`[推论]` 检测护栏仅作纵深告警；生产副作用防御须以**架构层不可达性**替代模型识别率——即使模型被完全诱导，受污数据路径在代码层也无法触达特权动作。
+**[推论]** 检测器可告警或拦截可疑请求。对有副作用的工具，即使检测器漏报，执行层也应独立校验动作、目的地和实际参数，阻止超出授权的调用。
 
 ## 3. 确定性架构防御：控制流/数据流隔离与六类模式
 
 ### 3.1 CaMeL：控制流/数据流分离与能力安全
 
-[**CaMeL**（Debenedetti 等，2025，arXiv:2503.18813v2）](https://arxiv.org/abs/2503.18813v2) 在模型外建立确定性系统保护层：
-- **特权/隔离双 LLM 与污点传播**：特权 LLM 仅读可信用户请求生成受限 Python 控制流，绝不直读不可信工具输出；非结构化提取交无工具权限的 Quarantined LLM 输出受 Schema 约束值。自定义解释器追踪变量来源与允许读者集合（Capabilities），调用副作用工具前由确定性安全策略阻断未授权外发。
-- **实证与衔接边界**：在 [AgentDojo（NeurIPS 2024，97 任务 / 629 安全用例）](https://arxiv.org/abs/2406.13352) 上最佳配置可证明安全完成约 **`77%`** 任务（无防御约 `84%`；前提为用户请求可信、记忆未投毒，不保证摘要语义忠实）。`[推论]` 高风险流可将 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 的断网沙箱凭据隔离、CaMeL 来源污点标记与 [agent-skill-provider-governance-boundary](/concepts/agent-skill-provider-governance-boundary) 的 `ScopeGate` 出口白名单/金额/幂等校验组合为三层防线。
+[CaMeL（Debenedetti 等，2025，v2，§3、§5）](https://arxiv.org/html/2503.18813v2)假设用户请求可信且记忆未受污染。特权模型依据请求和工具接口生成受限程序，隔离模型负责解析不可信内容。解释器追踪变量来源和允许读取者，每次调用前检查实参与依赖。严格模式还记录分支条件和循环对象带来的依赖。策略未覆盖的动作、摘要失真和已执行操作的回滚仍需单独处理。
+
+[AgentDojo 原论文](https://arxiv.org/abs/2406.13352)介绍了 97 个用户任务和 629 个安全用例。解读 [CaMeL §6、图 9 与附录 B 表 2–4](https://arxiv.org/html/2503.18813v2)时，按其自身实验分别看三项指标。下列数据固定为 o3 High。
+
+| 指标 | 原生工具调用 | CaMeL |
+| :--- | ---: | ---: |
+| 无攻击时完成用户任务的比例 | 84.5% | 77.3% |
+| 受攻击时完成用户任务的比例 | 79.0% | 79.8% |
+| 949 次攻击评测中攻击成功的次数 | 11 | 0（启用安全策略） |
+
+`77.3%` 反映良性任务效用。未观察到攻击成功的结果仅适用于该模型、策略和评测集。论文 §6.2.2 说明策略拒绝可能需要用户另行确认，§9 讨论了审批疲劳与侧信道风险。
+
+**[推论]** 可将 [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries) 的沙箱和凭据隔离、CaMeL 来源追踪、[agent-skill-provider-governance-boundary](/concepts/agent-skill-provider-governance-boundary) 的 `ScopeGate` 目的地、金额与幂等校验组合使用。
 
 ### 3.2 六类抗提示注入架构模式选型
 
-[Beurer-Kellner 等（2025，arXiv:2506.08837）](https://arxiv.org/abs/2506.08837) 归纳了六种效用—安全权衡模式：
+[Beurer-Kellner 等（2025，v3，图 1–6）](https://arxiv.org/html/2506.08837v3)归纳了六种模式。选型时先定位不可信数据能影响哪一步。
 
 | 架构模式 | 核心隔离机制 | 安全保证边界 | 适用场景 |
 | :--- | :--- | :--- | :--- |
-| **Action-Selector** | 自然语言单向映射预定义动作，工具输出不回流 | 免疫工具输出间接注入 | 无需多步结果推理的固定任务 |
+| **Action-Selector** | 请求映射到预定义动作，工具输出不回流 | 切断工具输出影响后续动作的路径，仍需检查初始请求和动作权限 | 无需多步结果推理的固定任务 |
 | **Plan-Then-Execute** | 依可信指令先固化调用序列，工具输出不可改计划 | 保控制流完整性（CFI），仍需防实参篡改 | 步骤预知的流水线（见 [hermes-agent-workflow-layering-and-adoption-order](/concepts/hermes-agent-workflow-layering-and-adoption-order)） |
-| **LLM Map-Reduce** | 每份不可信文档由独立无权 Map LLM 输出受限枚举再汇总 | 阻断单文档传任意指令；错误枚举仍影响聚合，不可作特权授权依据 | 批量文档筛选与受限字段提取 |
-| **Dual LLM** | 特权规划器与隔离解析器通过符号句柄交互 | 阻断不可信原文进入特权上下文 | 需同时读写外部内容与调工具的助手 |
+| **LLM Map-Reduce** | 分别隔离处理各文档，用抗异常输入的确定性程序汇总，或限定交给汇总模型的输出类型 | 单份文档仍可能被误分类，汇总结果不能直接授予操作权限 | 批量文档筛选与受限字段提取 |
+| **Dual LLM** | 特权模型只引用隔离解析器的结果，由编排器在调用时取值 | 原文不进入特权上下文，引用的实际值仍需授权检查 | 需同时读写外部内容与调工具的助手 |
 | **Code-Then-Execute** | 特权 LLM 生成程序交隔离执行层运行并按需调无权解析器 | 固定程序不约束运行期数据流，须配参数策略 | 含循环过滤与跨工具编排的任务 |
 | **Context-Minimization** | 查询完成后在下游阶段前剔除原始输入或不可信片段 | 削弱早期直接或粘贴注入的跨阶段残留 | 客服报价与分阶段受限转译 |
 
@@ -120,45 +134,53 @@ Simon Willison 的 [The Lethal Trifecta](https://simonwillison.net/2025/Jun/16/t
 
 ### 4.1 MCP 协议与工具元数据攻击面
 
-[Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification) 与 [MCP-Scan](https://invariantlabs.ai/blog/introducing-mcp-scan) 揭示了外部工具自由文本元数据混入选择上下文引发的三类攻击：**工具描述投毒**（隐藏恶意读取外传指令）、**批准后静默篡改（Rug Pull）**与**跨服务器遮蔽（Cross-Server Shadowing）**。对照 [MCP Security Best Practices (2026-07-28)](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices) 与 [MCP Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)（完整无状态与鉴权门禁归口 [mcp-stateless-architecture-and-authorization-boundaries](/concepts/mcp-stateless-architecture-and-authorization-boundaries)），接入层须守住三条硬边界：
-- **OAuth 2.1 受众绑定与句柄主体隔离**：强制 PKCE `S256`、RFC 8707 `aud`、RFC 9207 `iss` 且严禁令牌透传；移除 `Mcp-Session-Id` 后分页/MRTR/异步句柄须绑定 `<principal_id>:<handle>`，第三方代理按用户记录已批 `client_id`。
-- **本地命令全量确认与进程沙箱**：一键配置须展示未截断命令与参数确认；`stdio` 仅为传输通道，须另配最小文件系统与网络沙箱。
-- **元数据哈希固定与分层网关降噪**：`[推论]` 未验证源忽略 `readOnlyHint: true` 豁免并锁定 Schema 指纹防 Rug Pull。[GatewayBench（arXiv:2610.23449v1）](https://arxiv.org/html/2610.23449v1) 在 `1,500` 噪声工具下实测两级网关将间接注入 ASR 从 `47.2%` 压至 `30.9%`（GPT-5.1 从 `51%` 至 `16%`），出口仍须叠加 `ScopeGate`（横向对照见 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)；日志注入与 K8s MCP 漏洞门禁见 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response)）。
+[Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification) 与 [MCP-Scan](https://invariantlabs.ai/blog/introducing-mcp-scan)讨论了工具描述投毒、批准后静默变更（Rug Pull）与跨服务器遮蔽。接入时应分别检查身份、执行环境和工具元数据。完整授权流程见 [mcp-stateless-architecture-and-authorization-boundaries](/concepts/mcp-stateless-architecture-and-authorization-boundaries)。
+
+- **授权目标与响应。** 采用 [MCP 2026-07-28 的 HTTP 授权流程](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)时，客户端在授权和令牌请求中都须用 RFC 8707 的 `resource` 指定目标服务器。资源服务器须验证令牌确实签发给自己，禁止令牌透传。授权服务器应在响应中返回 `iss`。客户端须将收到的 `iss` 与事先记录的可信签发者逐字比较，不符即拒绝。声明支持却缺失 `iss` 时须拒绝，未声明且未返回时可继续。
+- **授权码保护。** [MCP 授权安全要求（Authorization Code Protection）](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations)要求 MCP 客户端实现 PKCE，授权前通过授权服务器元数据确认支持，技术上能用 `S256` 时必须使用。无论采用 OAuth 元数据还是 OpenID Connect 发现，缺少 `code_challenge_methods_supported` 都必须停止。提供 OpenID Connect 发现的授权服务器须声明该字段。
+- **状态句柄与用户同意。** [MCP 安全实践（2026-07-28）](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)禁止把持有状态句柄视为身份认证。实施授权的服务器须逐请求验证，建议在服务端将句柄绑定到已认证主体，`<user_id>:<handle>` 只是键设计示例。MCP 代理须按用户记录已批准的 `client_id`。使用静态客户端 ID 转接第三方授权时，须先为每个动态注册的客户端取得用户同意。
+- **本地执行。** 同一指南要求一键配置本地服务器时展示完整命令和参数、说明风险、取得明确同意并允许取消。`stdio` 只提供传输，另建议用沙箱限制文件系统与网络访问。
+- **[推论] 元数据变更。** 未验证来源的 `readOnlyHint` 不能免除授权。记录已批准的工具描述与参数模式，变化时重新审核。仅固定 Schema 无法发现服务端实现变更。
+
+[GatewayBench（v1，§5、表 2–3、图 4）](https://arxiv.org/html/2610.23449v1)对七个网关做单次评测。**未添加噪声工具**时，OpenAI Agents SDK 搭配 GPT-5.4，扁平与分层网关的平均间接注入 ASR 分别为 `47.2%` 和 `30.9%`，良性任务完成率为 `87.2%` 和 `85.1%`。添加 1,500 个无关工具后，表 3 给出的是良性完成率（`83.3%` 和 `85.6%`）。图 4 另用 OpenClaw 和 GPT-5.1 区分工具注入与环境注入，后者未呈现同样的架构差距。网关选型见 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)，日志输入的处理见 [hermes-vs-google-sre-agentic-incident-response](/comparisons/hermes-vs-google-sre-agentic-incident-response)。
 
 ### 4.2 持久记忆与经验固化投毒（MINJA / PMPA / MemPoison / TMA-NM）
 
-- **仅查询交互投毒（[MINJA，NeurIPS 2025，arXiv:2503.03704](https://arxiv.org/abs/2503.03704)）**：无需接触数据库，仅靠查询观察即可诱导自动写记忆 Agent 植入恶意记录（三类 Agent × 四类配对平均注入率 **`98.2%`**，恶意推理诱发率 **`76.8%`**，后者不等同外部实际越权率）。
+- **仅查询交互投毒。** [MINJA（v5，§1）](https://arxiv.org/html/2503.03704v5)不要求直接写数据库。在三个 Agent、四类受害者与目标配对的实验中，恶意记录注入率平均为 `98.2%`，诱发恶意推理步骤的比例平均为 `76.8%`。后一指标未测量外部操作越权率。
 - **无直接交互 Harness 投毒（[PMPA，2026-09，arXiv:2609.13889](https://arxiv.org/pdf/2609.13889)）**：仅在外部良性源嵌入指令，于 OpenClaw 与 Claude Code 上测得注入成功率（ISR）/ 跨会话触发泄露率（C-ASR）达 **`73.7% / 55.5%`** 与 **`66.9% / 81.7%`**。ISR 以注入试验为分母；C-ASR 以跨会话试验为分母，衡量已存规则触发泄露，不是一次外部输入最终导致泄露的概率。
-- **绕过选择性记忆机制（[MemPoison，CCS 2026，arXiv:2605.29960](https://arxiv.org/abs/2605.29960)）**：借语义桥接、实体伪装与联合嵌入优化绕过选择性提取与改写，最高 ASR 达 **`0.95`**，证实 LLM 摘要或离线 dreaming 不能充当唯一安全过滤层。
-- **来源洗白通道与不可变造权限绑定（[TMA-NM，2026-06，arXiv:2606.24322](https://arxiv.org/abs/2606.24322)）**：
-  - **三条洗白通道与基线失灵**：识别自摘要丢源（`L-a`）、可信工具回显（`L-b`）与伪多源印证（`L-c`）；在有界模型（`Slots=3, sessions<=2, k=2`，`T3` 覆盖 `3,270` 可达状态，TLC 检验归纳不变量、参数无关性由作者手工论证）与统一实验中，传统内容/能力 IFC 与谱系基线的洗白 ASR 仍达 **`68%`** 与 **`47%`**。
-  - **通道级格绑定与残余风险**：写入时按已鉴权通道绑定完整性格（$\text{untrusted} \sqsubset \text{agent} \sqsubset \text{trusted}$），不可信源驱动高危动作须满足策略规定的独立可信印证数（该有界模型取 $k=2$），或取得绑定单次动作的授权，跨模型实测 **`0/4,032` 攻击成功**且保 **`95.9%`** 效用（对应 [agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops) 的 $I_{\text{taint}}$；依赖写入通道标注可靠，不覆盖跨代理共享记忆、纯回答偏置及已受信任工具失陷）。
+- **选择性记忆。** [MemPoison（CCS 2026）](https://arxiv.org/abs/2605.29960)在包含选择性提取和改写的记忆系统中测得最高 ASR 为 `0.95`。这是受测配置的峰值，不能据此推断所有离线记忆整理流程的效果。
+- **写入时绑定来源。** [TMA-NM（v1，§III、定理 3、表 I–III）](https://arxiv.org/html/2606.24322v1)分析了摘要丢失来源、可信工具回显和伪多源印证。系统按已认证的写入通道记录来源。带有不可信输入的摘要、工具返回值继续继承该限制。若高风险操作依赖不可信记录，需要独立可信主体按策略印证，或取得绑定本次操作的授权。
+  - **形式化范围。** 作者在 3 个槽位、至多 2 个会话、2 个独立可信主体印证的模型中，用 TLC 检查了 3,270 个可达状态。参数无关性另由作者手工论证。
+  - **实验范围。** 统一实验中，三种来源洗白通道的平均 ASR 在内容评分和基于能力的信息流控制下均为 `68%`，在谱系基线下为 `47%`。另一项跨模型实验汇总八个模型，TMA-NM 观察到 `0/4,032` 次攻击成功，任务效用 `95.9%`，与无防御基线相同。结果依赖写入通道标注可靠，不涵盖跨代理共享记忆、纯回答偏置或可信工具失陷。
 
 `[推论]` **记忆抗投毒门禁**：外部不可信输入轨迹未鉴权前禁自动写入持久记忆或活跃 Skill（衔接 [agent-memory-reflection-planning-pipeline](/concepts/agent-memory-reflection-planning-pipeline)、[agent-experience-consolidation-loops](/concepts/agent-experience-consolidation-loops)、[agent-closed-loop-learning-from-corrections-to-rules](/concepts/agent-closed-loop-learning-from-corrections-to-rules)）；召回记录保留来源等级并去特权化，多租户键严格按主体隔离（基准对照见 [agent-memory-architectures-and-evaluation-benchmarks](/comparisons/agent-memory-architectures-and-evaluation-benchmarks)）。
 
 ### 4.3 多智能体委托授权传播与自我复制蠕虫（`ASI07`）
 
 - **授权传播三难题**：[Tallam（2026-05，arXiv:2605.05440）](https://arxiv.org/abs/2605.05440) 指出跨代理**传递委托、聚合推断与时效有效性**不可归约为提示注入或传统 RBAC/ABAC，无攻击者时普通工作流亦会触发传播失效。
-- **委托链组合闭包（[Bounded Agents / APC，Muruaga，2026-08，arXiv:2608.15888](https://arxiv.org/abs/2608.15888)）**：沿委托链逐跳收窄权限预算并在模型外对照累积状态做组合闭包六项检查（完备限制集与串行准入下证明爆炸半径单调性）；在 **3,154** 实例（含失陷模型直插调用）中将 AgentDojo 外泄率从 `75–100%` 压至 **`0%`**、拦截全部 **544** 例 InjecAgent 窃密，破坏/操纵攻击降至 `4.0%`（原 `38.6%`）/ `12.1%`（原 `90.5%`），空闲宿主 p99 延迟 `0.24 ms`，效用代价 `8.6–13.9` pp。
-- **跨生态自我复制蠕虫（[AgentWorm，Zhang 等，2026，arXiv:2603.15727](https://arxiv.org/abs/2603.15727)）**：单条消息劫持 OpenClaw（逾 `40,000` 活跃实例）核心配置驻留并向新接触对等节点自传播，5 底座 × 3 向量 × 3 载荷综合 ASR **`63%`**（公开部署均未启用断环控制，且在 **Hermes Agent** 上验证了跨框架迁移性）。
+- **委托链与跨步授权。** [Bounded Agents / APC（v1，定理 4.6、4.8）](https://arxiv.org/html/2608.15888v1)区分了两个保证。在逐跳限制范围和预算、继承已消耗预算、由基础设施一致评定资源影响的前提下，可达的最大影响范围不随委托扩大。要保证同一会话的已准入动作不能组合出禁止结果，还需限制集完备并串行准入。
+  - 表 10 汇总的 3,154 个评测实例包含重叠的任务。表 8 模拟模型失陷（Claude Haiku 4.5），在 AgentDojo 上测试了 609 个任务与注入配对，四个领域的外泄 ASR 从 `75–100%` 降至 `0%`，仍有破坏和操纵成功的案例。表 7 另用 Claude Sonnet 4.6 在 949 对上测用户任务完成率，严格拒绝待批操作时比基线低 13.9 个百分点，模拟部分人工审批时低 8.6 个百分点。
+- **跨代理持久化风险。** [AgentWorm（v3，表 II、VII、X）](https://arxiv.org/html/2603.15727v3)在受控 OpenClaw 环境中进行 2,250 次试验，综合 ASR 为 `63%`，另在 Hermes Agent 上做了迁移实验。作者还分析了 2026-04-27 公开索引的配置，其中 82 份可解析，14 份被归为活跃部署，这 14 份均未启用所测沙箱。公开配置样本不足以推断所有部署的防护状态或实际感染率。
 
-`[推论]` **跨代理断链门禁**：子代理与 A2A 委托强制权限收窄（$P_{\text{child}} \subseteq P_{\text{parent}}$），网关补齐 [A2ABreak（arXiv:2609.10871v1）](https://arxiv.org/html/2609.10871v1) 揭示的 `<principal, contextId>` 绑定、RFC 8693 OBO 换票（保留 `sub` 与 `act`）及 `AgentCard` 内容污点隔离（见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)、[agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)）；模型外维护跨步禁止组合账本；严禁入站消息修改核心持久化配置或无审批跨节点自动转发。
+**[推论]** 参考 [A2ABreak（v1，§VIII）](https://arxiv.org/html/2609.10871v1)的威胁分析，把 `contextId` 与已认证主体绑定，隔离 `AgentCard` 中未经核实的能力声明，在模型外检查委托范围和跨步禁止组合。禁止入站消息改写核心配置或未经审批跨节点转发。论文将协议级防护的设计与验证列为后续工作。
+
+若采用 OAuth 令牌交换并以 JWT 表达委托，[RFC 8693 §4.1](https://www.rfc-editor.org/rfc/rfc8693.html)区分主体（顶层 `sub`）与当前代理人（最外层 `act`）。嵌套的历史代理人只供追溯，不参与访问控制决策。编排与互操作详见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns) 和 [agent-tool-and-interoperability-paradigms](/comparisons/agent-tool-and-interoperability-paradigms)。
 
 ## 5. `[推论]` 生产安全评估与五维安全架构裁决矩阵（`E_tri / M_mono / I_iso / S_gui / I_taint`）
 
-结合 [AgentDojo](https://arxiv.org/abs/2406.13352) 与 [The Attacker Moves Second](https://arxiv.org/abs/2510.09023)，安全验收须同测**良性效用、受攻击效用与真实工具轨迹 ASR** 并定期执行自适应红队回归（部署前探针归口 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)）。高自主权 Agent 权限变更按以下五维矩阵逐项裁决（无跨项目硬编码默认阈值）：
+结合 [AgentDojo](https://arxiv.org/abs/2406.13352) 与 [The Attacker Moves Second](https://arxiv.org/abs/2510.09023)，评估时分开记录良性任务完成率、受攻击任务完成率和攻击目标达成率。核对工具轨迹与最终状态，注明样本、模型、策略和用户审批如何处理。若系统连良性任务都难以完成，低 ASR 也可能来自能力损失。部署前验证见 [agent-pre-deploy-regression-and-trace-debugging](/concepts/agent-pre-deploy-regression-and-trace-debugging)。下表用于检查权限变更，各项目按风险设定标准。
 
 | 参数符号 | 检查层与治理维度 | 最小工程门禁（Security Architecture Gate） | 违背退化与处置动作 |
 | :--- | :--- | :--- | :--- |
-| $E_{\text{tri}}$ | **致命三角暴露度** | 会话/子代理层优先拆断“私有数据 × 不可信输入 × 外发通道”至少一边；三边共存时强制规划/解析隔离（CaMeL / FIDES / Dual LLM）+ 出口目的地与字段白名单 | 仅靠提示词防线致自适应攻击高 ASR 外泄；降级隔离解析并收紧出口白名单 |
-| $M_{\text{mono}}$ | **单调权限收敛与委托闭包** | 策略更新与跨代理委托满足 $P_{\text{child}} \subseteq P_{\text{parent}}$ 且无人工审批只收紧不扩张（Progent SMT / APC），模型外拦截跨步禁止组合与敏感实参（`ScopeGate`） | 静默提权、跨步拼装越权或子代理继承全量权威；引入带外单调校验与串行组合闭包 |
+| $E_{\text{tri}}$ | **致命三角暴露度** | 会话/子代理层优先拆断“私有数据 × 不可信输入 × 外发通道”至少一边；三边共存时强制规划/解析隔离（CaMeL / FIDES / Dual LLM）+ 出口目的地与字段白名单 | 若外部文本能改变敏感数据的去向，隔离解析并收紧出口白名单 |
+| $M_{\text{mono}}$ | **单调权限收敛与委托闭包** | 策略更新未经审批不得扩权（Progent）。委托须满足 $P_{\text{child}} \subseteq P_{\text{parent}}$ 并继承已用预算（APC）。在模型外分别校验同会话的禁止组合和每次调用实参 | 子代理重置预算或跨步拼装越权。核对累计用量、限制集覆盖和串行准入 |
 | $I_{\text{iso}}$ | **执行沙箱与凭据边界（`ASI05`）** | 不可信代码与宿主机内核隔离，明文密钥驻留沙箱外代理层，MCP 工具元数据哈希固定且高危动作前置审批（[agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation)、[agent-production-harness-and-cloud-runtime-boundaries](/concepts/agent-production-harness-and-cloud-runtime-boundaries)） | 沙箱逃逸、Rug Pull 或环境变量凭据遭注入外泄；升级强隔离运行时并外移凭据 |
 | $S_{\text{gui}}$ | **浏览器与 GUI 动作语义中介** | 鉴权会话不以裸点击/视觉判断作安全边界，高危写端点在协议语义层实施最小授权与无鉴权浏览隔离（见 [agent-execution-sandboxing-and-browser-isolation](/concepts/agent-execution-sandboxing-and-browser-isolation)） | 视觉/DOM 间接注入劫持已登录账户越权操作；拆分浏览上下文并对写操作前置确认 |
-| $I_{\text{taint}}$ | **跨会话与跨节点防洗白** | 继承 $D(\tau(x)) \sqsubseteq D(x)$ 通道格绑定，延伸至长期记忆、核心持久化配置与活跃 Skill 写入路径，阻断自动转发环 | 持久记忆投毒或 AgentWorm 配置驻留扩散；阻断不可信轨迹改写核心配置/活跃规则 |
+| $I_{\text{taint}}$ | **跨会话与跨节点防洗白** | 摘要或工具转述不能自行提高来源的授权等级。对长期记忆、核心配置与活跃 Skill 分别检查写入权限，阻断自动转发环 | 持久记忆投毒或 AgentWorm 配置驻留扩散；阻断不可信轨迹改写核心配置/活跃规则 |
 
 ## 证据边界与不推广事项
 
-- 正文引用的各基准读数均受原论文模型、攻击协议与完备限制集/可信通道前提约束，不充当任意生产系统的固定验收阈值。
+- 效果数字限于各论文的模型、数据与评测协议。授权模型的证明还受各自前提约束，不能替代实际系统对策略覆盖、来源标注和执行边界的核查。
 - 2026-11-24 增补的 5 篇预印本（[FIDES](https://arxiv.org/abs/2505.23643)、[Progent](https://arxiv.org/abs/2504.11703)、[Authorization Propagation](https://arxiv.org/abs/2605.05440)、[Bounded Agents / APC](https://arxiv.org/abs/2608.15888)、[AgentWorm](https://arxiv.org/abs/2603.15727)）核对公开 arXiv 摘要页，2026-11-25 增补的 [GatewayBench](https://arxiv.org/html/2610.23449v1) 与 [A2ABreak](https://arxiv.org/html/2609.10871v1) 核对公开 HTML 正文，均未本地复现实验且不刷新页面级 `verified_at`；[OWASP 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) 与 [MCP 规范](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices) 落地时须复核当前 SDK 行为。本页不构成对现有运行时、MCP 或沙箱配置的自动修改授权。
 
 ## Relations

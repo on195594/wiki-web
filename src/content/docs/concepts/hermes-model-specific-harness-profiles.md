@@ -1,7 +1,7 @@
 ---
 title: AI Agent Model-Specific Harness Profiles
 created: 2026-04-30
-updated: 2026-11-29
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -13,7 +13,7 @@ tags:
   - verification
 sources:
   - docs:https://docs.langchain.com/oss/python/deepagents/profiles
-  - docs:https://hermes-agent.nousresearch.com/docs
+  - docs:https://hermesagent.com/docs/user-guide/profiles
   - docs:https://code.claude.com/docs/en/prompt-caching
   - raw/articles/langchain-tuning-deep-agents-different-models-2026-04-29.md
   - raw/articles/google-antigravity-custom-agents-2026-08-12.md
@@ -21,7 +21,7 @@ sources:
   - concepts/hermes-context-layer-operating-rules.md
 status: stable
 volatility: high
-description: 定义 AI Agent 针对不同模型配置 harness profile 的适配原则和验证路径。
+description: 用对照任务判断是否需要模型适配，区分 LangChain 和 Hermes 接口、Claude Code 缓存快照与 tau2-bench 子集结果。
 aliases:
   - model-specific-harness
   - harness-profiles
@@ -36,7 +36,9 @@ review_by: 2027-02-10
 
 ## Freshness scope
 
-本页为混合知识：通用模型适配与验证方法论可独立复用；LangChain `deepagents` 的 `HarnessProfile` 接口面与 Hermes 官方配置边界已于 2026-11-10 对照官方文档核验（见下方 `[!volatile]` 块），页面级 `verified_at` 仅覆盖官方文档接口边界核对，不代表已在本地复现外部评测或执行客户端测试；`tau2-bench` 分数与 Google Antigravity Custom Agents 字段保留为对应发布日期的来源记录。使用前按 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 检查关系及适用范围。
+2026-12-26 仅核对下面三个局部文档块。LangChain 的模型适配、Hermes 的运行环境隔离和 Claude Code 的缓存是不同机制，不应把同名配置或计费行为跨产品套用。
+
+产品接口随版本变化，使用前按 [hermes-retrieval-priority-and-answer-path](/concepts/hermes-retrieval-priority-and-answer-path) 复查。`tau2-bench` 分数和 Google Antigravity 字段只反映原文发布时的报告，文档核对没有覆盖客户端实测或独立复现。
 
 ## Summary
 LangChain 的 Deep Agents 文章给 AI Agent 的核心启发是：Agent 的能力不是裸模型能力，而是 `模型 + harness` 的组合能力。对 AI Agent 来说，harness 不只是 runtime profile；它包括 system/developer 指令、skills、工具暴露方式、subagent 使用、项目上下文、verification 纪律、cron 入口和 wiki/memory 注入策略。
@@ -44,14 +46,14 @@ LangChain 的 Deep Agents 文章给 AI Agent 的核心启发是：Agent 的能�
 默认先保留目标项目已验证的模型与执行配置；只有出现可复现差异时，才以窄范围指令或工具适配层做对照验证。模型名称不直接决定职责或优劣，产品接口也不是通用配置标准。
 
 ## Source article in one paragraph
-[langchain-tuning-deep-agents-different-models-2026-04-29](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/langchain-tuning-deep-agents-different-models-2026-04-29.md)（2026-04-29 发布）介绍 Deep Agents 新增 `HarnessProfile`：按模型或 provider 声明式调整 prompt、tool naming、middleware、subagent 和 skills。文章给出的作者自报证据是，在 `tau2-bench` 挑选的困难子集上，custom profile 让 GPT 5.3 Codex 从 33% 提升到 53%，Claude Opus 4.7 从 43% 提升到 53%。这说明模型切换不能只换 model name，还要换外部执行环境。
+[langchain-tuning-deep-agents-different-models-2026-04-29](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/langchain-tuning-deep-agents-different-models-2026-04-29.md)（2026-04-29 发布）介绍 Deep Agents 新增 `HarnessProfile`：按模型或 provider 声明式调整 prompt、tool naming、middleware、subagent 和 skills。文章给出的作者自报证据是，在 `tau2-bench` 挑选的困难子集上，custom profile 让 GPT 5.3 Codex 从 33% 提升到 53%，Claude Opus 4.7 从 43% 提升到 53%。这组结果只覆盖作者挑选的困难任务。`[推论]` 切换模型时可先用相同任务比较原配置与窄范围适配的表现，再决定是否调整执行环境。
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
 > source: docs:https://docs.langchain.com/oss/python/deepagents/profiles
 >
-> 当前 LangChain Deep Agents 官方 Profiles 文档说明：`HarnessProfile` 与 `register_harness_profile` 支持按 provider 键（如 `"openai"`）或 `provider:model` 键定制 `base_system_prompt`、`system_prompt_suffix`、`tool_description_overrides`、`excluded_tools`、`excluded_middleware`、`extra_middleware` 与 `general_purpose_subagent`（`GeneralPurposeSubagentProfile`），并在解析时将 model 级覆盖合并到 provider 级默认项之上；核心脚手架中间件（`FilesystemMiddleware`、`SubAgentMiddleware` 与内部权限中间件）禁止放入 `excluded_middleware`（否则抛出 `ValueError`，需改用 `excluded_tools` 或 `GeneralPurposeSubagentProfile(enabled=False)`）。YAML/JSON 声明式配置通过 `HarnessProfileConfig`（`from_dict` / `to_dict` / `from_harness_profile`）加载，插件通过 `deepagents.harness_profiles` 与 `deepagents.provider_profiles` entry points 注册；模型初始化参数则由独立的 `ProviderProfile`（`init_kwargs`、`pre_init`、`init_kwargs_factory`）与 `register_provider_profile` 管理。
+> Deep Agents 用 `HarnessProfile` 定制模型行为。模型级配置继承提供商级未覆盖的值，显式设置优先。不能用 `excluded_middleware` 移除 `FilesystemMiddleware`、`SubAgentMiddleware` 或内部权限中间件；隐藏工具与取消权限检查是两件事。
 
 ## AI Agent translation
 ### 1. Harness 是职责集合
@@ -60,7 +62,7 @@ LangChain 的 Deep Agents 文章给 AI Agent 的核心启发是：Agent 的能�
 
 ### 1.1 Agent-level harness profile：角色范围比模型范围更窄
 
-Google Antigravity 的官方博客文章 [google-antigravity-custom-agents-2026-08-12](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/google-antigravity-custom-agents-2026-08-12.md)（2026-08-12 发布）补充了一个更窄的 harness 单元：同一模型和 provider 内，可以用文件化角色配置限定 system instruction、默认工具、Skill/MCP 子集、模型、权限（如 `permissionMode`、`commandExecutionPolicy`）与生命周期 Hook（如 `PreInvocation`、`PreToolUse`），并通过 `mainAgent` / `subagent` 标志选择该角色能作为主 Agent、子 Agent 或两者运行。文章记载的项目级角色路径为 `.agents/agents/`，用户级路径为 `~/.gemini/config/agents/`；这些路径和字段属于 2026-08-12 发布时的外部产品接口记录，实际使用前仍需核对目标版本官方文档。
+Google Antigravity 的官方博客文章 [google-antigravity-custom-agents-2026-08-12](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/google-antigravity-custom-agents-2026-08-12.md)（2026-08-12 发布）补充了一个更窄的 harness 单元：同一模型和 provider 内，可以用文件化角色配置限定 system instruction、默认工具、Skill/MCP 子集、模型、权限（如 `permissionMode`、`commandExecutionPolicy`）与生命周期 Hook（如 `PreInvocation`、`PreToolUse`），并通过 `mainAgent` / `subagent` 标志选择该角色能作为主 Agent、子 Agent 或两者运行。文章记载的项目级角色路径为 `.agents/agents/`，用户级路径为 `~/.gemini/config/agents/`；这些路径和字段属于 2026-08-12 发布时的外部产品接口记录，实际使用前仍需核对目标版本官方文档。
 
 可迁移的原则是：项目特有的测试、依赖和构建约定留在项目；跨项目角色只在真实复用需求下设置。子 Agent 的启动形态或 provider 侧 Hook 不替代父级授权、证据检查和最终验收。此处不假定存在 `coding-agent-delegation` 或任何预装执行通道。
 
@@ -72,20 +74,20 @@ Google Antigravity 的官方博客文章 [google-antigravity-custom-agents-2026-
 - **厂商级 Prompt Caching 语义声明**：记录自动前缀匹配 vs 显式断点标记、默认与可选 TTL 档位（如 5 分钟 vs 1 小时）以及工具延迟加载/网关标记透传行为，避免把某一厂商的缓存假设隐式迁移到另一云平台或网关。
 
 > [!volatile]
-> verified_at: 2026-11-20
+> verified_at: 2026-12-26
 > review_by: 2027-02-20
 > source: docs:https://code.claude.com/docs/en/prompt-caching
 >
-> 当前 Claude Code 官方 Prompt Caching 文档说明：请求按 `System prompt（核心指令 + 工具定义）→ Project context → Conversation` 分层精确匹配前缀；切换模型不能沿用原模型缓存；fast mode 和标准模式使用独立缓存，切换时只重算目标模式中未缓存的部分；大多数模型在会话中途切换 effort 档位同样会失效缓存，但在 API key 或 Claude 订阅直连路径下，Fable 5.1 及以上、Opus 5.5、Sonnet 5.5 与 Haiku 5.5 切换 effort 默认保留缓存（Fable 5.1 需要 Claude Code v2.1.260 或更新版本；Amazon Bedrock、Google Cloud Agent Platform、Claude apps gateway、禁用实验 beta 或 HIPAA 配置不享受上述例外）；TTL 默认在订阅额度内为主会话提供 1 小时（子代理与辅助任务多为 5 分钟），而在 API key/云平台默认均为 5 分钟，可通过 `promptCacheTtl` / `subagentPromptCacheTtl` 显式配置 `5m` 或 `1h`。上述行为属于版本化与计费方式相关的产品接口，迁移至其他宿主前须独立核对。
+> Claude Code 按前缀复用缓存。切换模型不能沿用原模型缓存；快速模式与标准模式各自缓存。改变 effort 在多数模型上也影响复用，但有例外。测试 effort 时要固定模型、接入方式和前缀，分别记录缓存读取与新输入。
 
-### 2. 当前不应马上新建 AI Agent runtime profile
+### 2. 需要隔离什么，才决定是否新建运行环境
 
 > [!volatile]
-> verified_at: 2026-11-10
+> verified_at: 2026-12-26
 > review_by: 2027-02-10
-> source: docs:https://hermes-agent.nousresearch.com/docs
+> source: docs:https://hermesagent.com/docs/user-guide/profiles
 >
-> 当前 Hermes Agent 官方文档说明其配置入口为 `~/.hermes/config.yaml`、`.env`、`SOUL.md` 及 `hermes model`、`hermes setup`（含通过单次 Nous Portal OAuth 同时授权模型推理与网页搜索、图像生成、TTS、浏览器 4 类 Tool Gateway 工具的 `hermes setup --portal`）、`hermes tools` 等 CLI 命令；运行层提供 6 类内置终端后端（`local`、`Docker`、`SSH`、`Daytona`、`Modal`、`Vercel Sandbox` 及 `Singularity` 等插件后端）、按角色隔离模型/记忆/技能/调度的 **Bot Mode**、基于 FTS5 与 LLM 摘要的跨会话记忆及 Honcho 用户建模、基于 `execute_code` 的程序化工具调用（Programmatic Tool Calling），并在文档站点暴露 `/llms.txt`（约 17 KB 索引）与 `/llms-full.txt`（约 1.8 MB 全量文本），但并未内置上述 LangChain `deepagents` 式的按模型自动切换 `HarnessProfile` 注册表。
+> [Hermes 多 Agent 文档](https://hermesagent.com/docs/user-guide/profiles)中的独立 Agent 各有自己的主目录、配置、记忆、会话、技能和网关状态。这里的隔离对象是运行状态，不能据此推断会按模型自动切换 LangChain 的工具或中间件。
 
 AI Agent 的 profile 能力、命令和存储位置属于版本化产品接口；部署前应查当前官方文档并在目标版本运行只读帮助命令。本页不声称 profile 已创建、某个 provider 已配置或 Gateway 健康，也不授权改变这些状态。
 

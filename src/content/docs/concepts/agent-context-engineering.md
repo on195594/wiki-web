@@ -1,7 +1,7 @@
 ---
 title: Agent Context Engineering
 created: 2026-05-20
-updated: 2026-12-02
+updated: 2026-12-26
 type: concept
 tags:
   - agent
@@ -9,6 +9,9 @@ tags:
   - context-engineering
   - workflow
 sources:
+  - raw/articles/minimax-bunny-attention-efficiency-2026-12-26.md
+  - https://x.com/Shijie_MiniMax/status/2135958034560291222
+  - https://arxiv.org/html/2612.13801v1
   - raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md
   - raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md
   - raw/articles/machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03.md
@@ -17,25 +20,20 @@ sources:
   - raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md
   - concepts/llm-context-engineering-layer.md
   - concepts/hermes-context-engineering-design-priorities.md
-  - https://arxiv.org/abs/2307.03172
-  - https://aclanthology.org/2024.tacl-1.9/
+  - https://aclanthology.org/2024.tacl-1.9.pdf
   - https://arxiv.org/abs/physics/0004057
-  - docs:http://papers.neurips.cc/paper/2223-extracting-relevant-structures-with-side-information.pdf
+  - https://papers.neurips.cc/paper/2223-extracting-relevant-structures-with-side-information.pdf
   - https://arxiv.org/pdf/2404.06654
   - https://arxiv.org/html/2410.02694v3
   - https://arxiv.org/html/2502.05167v3
-  - https://www.trychroma.com/research/context-rot
-  - https://arxiv.org/html/2510.05381v1
   - https://arxiv.org/html/2611.04169v1
   - https://arxiv.org/html/2610.22067v1
   - https://arxiv.org/html/2606.29718v2
   - https://arxiv.org/html/2505.06120v1
   - https://arxiv.org/html/2602.07338v1
   - https://arxiv.org/html/2609.05882v1
-  - https://arxiv.org/html/2605.10481v1
 status: stable
-description: 定义 Agent
-  执行过程中的上下文装配总原则：最小可见信息、有效窗口竞争稀释与多轮会话漂移防御、上下文与记忆工程边界及出处债务；静态上下文面与历史状态加工见两个子页。
+description: 说明如何按步骤选择 Agent 可见的指令、证据与状态，区分位置效应、同键冲突和多轮对话漂移，并保留决策与代码的来源。
 aliases:
   - context-engineering-for-agents
   - Agent上下文工程
@@ -49,83 +47,77 @@ verified_at: 2026-11-02
 
 ## Summary
 
-可靠 Agent 的核心是“上下文工程”而非“修辞学”：通过即时装配（Just-in-time）系统指令、明确工具边界、精选 Few-shot 示例并动态裁剪消息历史，严格控制模型每一步的可见信息，从而避免上下文腐败（Context Rot）与多步执行偏航。
-
-这页综合 [machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md)、[machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md) 与 [towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 等来源对 AI Agent 的可迁移原则，并整合 2024–2026 年关于非字面匹配有效窗口、同键语义竞争与多轮会话漂移的一手实证。
-
-它补充 [llm-context-engineering-layer](/concepts/llm-context-engineering-layer) 与 [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities)：前者讲 RAG 与 prompt 之间的上下文层，后者维护预算、排序、压缩优先级与四参数评估模型；本页聚焦 Agent 执行过程中 system prompt、tools、examples、message history/state 的即时选择、裁剪与隔离。
+每一步先确认目标、权限、当前有效的决定和下一步所需的证据。把其余材料留在可回查的来源中。遇到长任务偏航时，先辨别证据缺失、旧版本冲突和模型沿用早期猜测这几种情况，再决定补检索、替换旧状态或重整对话。
 
 章节路由：`Core principle` · `Sub-topics` · `Context rot and JIT defense` · `Context vs. memory engineering boundary` · `Provenance debt in generated code` · `Relationship to existing wiki` · `What not to promote blindly` · `Operating rules` · `Relations`
 
 ## Core principle
 
-Agent prompt engineering 不是把一次性聊天 prompt 写得更漂亮，而是设计一个会反复运行的上下文装配系统。
-
-聊天 prompt 的失败通常会马上暴露，用户下一轮可以纠正；Agent 的失败会在多步任务中延迟显现：早期歧义、过宽工具、错误历史、冗余检索和过期状态会被后续步骤当成事实继续使用，最后表现为工具选择漂移、目标偏航、重复操作或看似合理但不可信的交付物。
-
-因此 Agent 的默认问题应从“我该怎么措辞”改成：
-
-> 模型在当前步骤需要看到哪些最小、最高密度、最可信的信息，才能做对下一步？
+Agent 会把早期回答和工具结果反复用于后续决策。比如先提议 A、后批准 B，检索即使找到了 A 的原文，也可能把提议误作授权。装配前先问 **当前步骤需要哪些信息才能区分有效决定、历史记录和未确认的推测？**
 
 ## Sub-topics
 
-上下文面按“静态装配”与“随执行增长”拆成两个子页；本页保留总原则、防腐因果机制和边界。
+按 [Agent 提示词的四个组成部分](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-prompt-engineering-agentic-ai-2026-05-19.md) 和 [静态与动态上下文的区分](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-effective-context-engineering-ai-agents-2026-04-28.md)，分两页讨论装配方法。
 
-- [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples)：system prompt、tools、examples 三个静态面。结论：prompt 是需要验证多条规则能否同时满足的操作简报，工具面要窄并写明反向边界，示例展示动作边界而非注入长推理轨迹；工具“已安装”不等于模型“会选、会用”。
-- [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing)：消息历史、运行状态、子代理交接与专用模型加工。结论：转储控制输入尖峰、观察掩码裁剪工具冗余日志、摘要与状态折叠处理多轮累积，不可互换；长程任务让“不可变契约 + 经校验状态 + 最新观察”成为最小输入，完整轨迹留在外部证据层；压缩须可恢复且按总成本验收。
+- [agent-context-prompt-tools-and-examples](/concepts/agent-context-prompt-tools-and-examples) 讨论系统指令、工具和示例，重点检查规则能否同时满足、工具能否选对、何时应停止。
+- [agent-context-history-state-and-bounded-processing](/concepts/agent-context-history-state-and-bounded-processing) 讨论运行中增长的消息与状态，按负载选择转储、掩码、摘要或状态补丁，并检查原始证据是否可恢复。
 
 ## Context rot and JIT defense
 
-Context rot 不是单纯 token 不够，而是上下文有效信噪比随位置、语义竞争、推理深度与多轮交互历史非线性劣化。以下分位置、竞争和对话历史三方面讨论实验结果与工程推论：
+上下文变长时，证据位置、干扰内容、问题难度和对话历史都可能变化。以下实验分别控制了其中一部分条件。
 
 ### 1. 序列位置退化与带边信息瓶颈
 
-- **U 型序列位置效应（Lost in the Middle）**：Nelson F. Liu 等（2023/2024，*TACL*，[arXiv:2307.03172](https://arxiv.org/abs/2307.03172)、[ACL Anthology 2024.tacl-1.9](https://aclanthology.org/2024.tacl-1.9/)）证明语言模型对长上下文的利用呈显著 **U 型位置曲线**——证据位于首端（primacy）或末端（recency）时准确率最高，埋入中段则显著劣化；开放域问答中阅读器准确率远在检索器召回饱和前就见顶回落。
-- **信息瓶颈率失真权衡（Information Bottleneck）**：Tishby、Pereira 与 Bialek（1999，[arXiv:physics/0004057](https://arxiv.org/abs/physics/0004057)）及带边信息扩展（Chechik & Tishby，*NeurIPS* 2002，[PDF](http://papers.neurips.cc/paper/2223-extracting-relevant-structures-with-side-information.pdf)）将压缩表示为极小化泛函：
-  $$\min_{p(t\mid x)}\; I(X; T) - \beta^{+} I(T; Y^{+}) + \beta^{-} I(T; Y^{-})$$
-  `[推论]` 上下文装配的目标不是塞入更多原文以增大 $I(X; T)$，而是在压低输入复杂度 $I(X; T)$ 并抑制过期/无关干扰互信息 $I(T; Y^{-})$ 的同时，最大化对下一步动作与验收判断的充分性 $I(T; Y^{+})$。
+[Lost in the Middle，图 1、11](https://aclanthology.org/2024.tacl-1.9.pdf) 做了两种比较。多文档问答中，移动含答案文档的位置，多个受测模型在首尾表现较好、中段较差。开放域问答中，增加检索篇数仍能提高召回，阅读器准确率却较早趋于平稳。从 20 篇增加到 50 篇时，两款阅读器仍略有提升。
+
+[信息瓶颈](https://arxiv.org/abs/physics/0004057) 讨论压缩时如何保留与目标有关的信息，[带边信息的扩展](https://papers.neurips.cc/paper/2223-extracting-relevant-structures-with-side-information.pdf) 还考虑如何抑制与无关变量的联系。这里借用其思路检查删减是否保住了决策依据，不能由此算出提示词的最佳长度或位置。
 
 ### 2. 非字面匹配有效窗口断崖与同键语义竞争
 
-- **去字面重叠后的有效窗口收缩（$W_{\text{eff}} \ll W_{\max}$）**：[RULER（Hsieh et al., COLM 2024, arXiv:2404.06654v3）](https://arxiv.org/pdf/2404.06654) 测得 17 个宣称支持 $\ge 32\text{K}$ 的模型仅半数在 32K 达标；[HELMET（Yen et al., ICLR 2025, arXiv:2410.02694v3）](https://arxiv.org/html/2410.02694v3) 证明传统单针检索（NIAH）近 `100%` 饱和但与真实重排及带引用生成相关性弱。
-- **非字面推理断崖**：[NoLiMa（Modarressi et al., ICML 2025, arXiv:2502.05167v3）](https://arxiv.org/html/2502.05167v3) 移除问题与证据的字面词汇重叠（ROUGE-1 仅 `0.069`）后，13 个宣称 $\ge 128\text{K}$ 的主流模型中有 **11 个在 32K 跌破基线一半**（保持基线 `85%` 的有效窗口：`GPT-4o` 仅 `8K` 且单条字面干扰项即压至 `1K`，`GPT-4.1` 为 `16K`；NoLiMa-Hard 32K 下 `o1` 降至 `31.1%`、`o3-mini` 降至 `18.9%`、`DeepSeek-R1-DL-70B` 降至 `20.7%`）。
-
-- **语义竞争稀释而非单纯可见长度**：[Chroma Context Rot（Hong et al., 2025）](https://www.trychroma.com/research/context-rot) 证实连贯语料比打乱语料更伤表现（Claude 4 倾向保守拒答，GPT 系列倾向高置信幻觉，约 `300` Token 聚焦输入优于全量 `~113K` LongMemEval）。
-- **竞争与推理深度分离检验**：针对 [Du et al.（2025, arXiv:2510.05381v1）](https://arxiv.org/html/2510.05381v1) 的掩码长度实验，[Liu（2026-11, arXiv:2611.04169v1）](https://arxiv.org/html/2611.04169v1) 在小型开放模型的检索实验中发现，Qwen2.5-1.5B 的可见中性填充至 32K 时损耗近零（准确率 `0.97–1.00`），人为注意力掩码制造了位置空洞伪影（误伤 `46` 分），换成与证据同格式的干扰项后，准确率降至 `0.11–0.21`；同键冲突进一步放大损失，跨试验可用**分配给证据的注意力质量**估计稀释程度 $\log(1/a^*)$（解释 `35%–58%` 损失方差 vs. 长度对数 `2%–8%`）；[LURCH（Qin et al., 2026-10, arXiv:2610.22067v1）](https://arxiv.org/html/2610.22067v1) 则证明推理深度翻倍惩罚（`-2.70` pp）大于长度翻倍（`-2.13` pp），长程搜索实验也观察到模型未耗尽窗口便放弃，且控制问题难度后，提前终止率仍与上下文长度正相关（[Wang et al., 2026-08, arXiv:2606.29718v2](https://arxiv.org/html/2606.29718v2)）。
+- **换任务。** [RULER，§1](https://arxiv.org/pdf/2404.06654) 将简单查找扩展到多跳追踪和聚合等任务。[HELMET，附录 E.1、图 8](https://arxiv.org/html/2410.02694v3) 中，合成检索任务与实际下游任务的相关性随测试设计而变。单条原文匹配通过后，还要测改写问题、跨段关联和实际输出。
+- **换基线。** [NoLiMa，§4.3、表 3](https://arxiv.org/html/2502.05167v3) 尽量减少问题与证据的字面重叠。每个模型按题取三种短上下文下的最佳成绩再求平均，作为自身基线。32K 时，13 个模型中有 11 个得分低于各自基线的一半。论文另用超过基线 85% 的最长受测长度定义有效窗口，这个阈值仅供该基准比较。
+- **换干扰项。** [Liu，图 1、表 3](https://arxiv.org/html/2611.04169v1) 固定长度和证据位置，Qwen2.5-1.5B 遇到与证据同格式的竞争陈述时，检索准确率远低于中性填充。另在不超过 2,048 Token 的实验中，五个小模型遇到同一键对应冲突值时损失更高。优先核对版本与有效期，避免把这个观察当成所有任务的长度规律。
+- **区分预测与因果。** [LURCH，附录 G.2、表 7](https://arxiv.org/html/2610.22067v1) 估算长度或推理深度翻倍时的分数变化。两项估算分别覆盖 34% 和 60% 的问题，来自拟合模型，不能据此给二者的因果影响排序。[长程搜索实验，§3、图 4](https://arxiv.org/html/2606.29718v2) 在相同问题内按轨迹长度分组，较长组通常更常提前放弃或给出不确定的错误答案，也只支持相关性判断。
 
 ### 3. 多轮渐进对话漂移与自生成历史污染
 
-- **多轮分片引发不可靠性倍增**：[Laban et al.（*Lost in Conversation*, ICLR 2026, arXiv:2505.06120v1）](https://arxiv.org/html/2505.06120v1) 在 15 个模型、20 万余次会话中发现，将单轮完整需求拆为多轮渐进交互后，6 类非可分解任务平均性能下跌 **`39%`**，不可靠性 $U_{10}^{90}$ 飙升 **`+112%`**；根源是前 `20%` 轮次过早生成方案引发错误锚定与 `20%–300%` 回复膨胀，而将多轮需求合并为单轮重开（`Concat`）可恢复 `95.1%` 基线（逐段翻译等可分解任务无退化）。
-- **外部记忆救不了污染轨迹**：[Liu et al.（2026-02, arXiv:2602.07338v1）](https://arxiv.org/html/2602.07338v1) 证实 `GPT-5.2`（`92.7% → 48.5%`）与 `DeepSeek-v3.2-Thinking`（`94.7% → 60.8%`）同样坍塌，且挂接 Mem0 向量记忆仅微升 `+2.9` pp（本质是高条件熵下的意图失配而非事实遗忘）。
-- **自生成历史的轮次选择性污染**：[Li et al.（2026-09, arXiv:2609.05882v1）](https://arxiv.org/html/2609.05882v1) 证明模型自生成的历史回复具有轮次选择性因果污染（`63.7%` 退化轨迹存在单轮编辑增益、其中二元任务有 `48.4%` 可由失败逆转为成功，但一刀切删光全部助手历史在代码任务上反降 `-0.133`）；在多代理轨迹的离线回放中，状态迁移级校验将 `AgentLeak` 内部隐私暴露率从 `68.8%` 压至 `4.6%`（[Li et al., 2026-05, arXiv:2605.10481v1](https://arxiv.org/html/2605.10481v1)）。
+- **分次披露需求。** [Laban 等，§3.3、§6.1、表 1–2](https://arxiv.org/html/2505.06120v1) 对 15 个模型、六项任务做模拟。需求分轮给出（Sharded）时，平均得分比一次给出完整需求（Full）相对低 39%。把片段从一开始就合并为单轮输入（Concat），平均得分为 Full 的 95.1%。该比例不能用作失败后重开会话的恢复率。另在两个模型、四项任务上，末轮重述（Recap）能减轻退化，整体仍落后于单轮对照。
+- **补充事实。** [Liu 等，表 2](https://arxiv.org/html/2602.07338v1) 中，GPT-4o-mini 四项任务的平均分从 Sharded 的 53.6 升至加入 Mem0 后的 56.5。这个比较只覆盖一种模型与一种记忆配置，不能据此排除记忆缺失或断定意图失配是唯一原因。
+- **替换助手回复。** [Li 等，§3.3–3.5、§4.2–4.3、图 5B](https://arxiv.org/html/2609.05882v1) 固定用户消息，分别替换中间某轮助手回复。分层抽取的 237 条退化轨迹中，151 条至少有一处替换后得分提高。二元任务子集有 76/157 条能由失败转为成功。这是逐处尝试后找到有效位置的比例。另在整体回放中，用短占位符替换全部中间回复，代码任务平均得分反而降低。
 
 ### AI Agent 的五条防腐原则
 
-1. **Just-in-time over pre-loaded**：需要时再按预算读取 wiki、文件、日志或工具输出，不把“可能有用”的材料预先塞进默认上下文。
-2. **State card over raw transcript**：长程任务维护区分“已验证事实、推论、待验证缺口与下一步”的结构化状态卡，并将已失效的同键旧状态移出窗口以避免注意力竞争。
-3. **Role-aware shared context for subagents**：接续型 worker 接收有界任务、契约与已验证前序证据；独立 reviewer / researcher 仅接收冻结对象与验收标准而不继承父级推理结论（与 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns) 一致）。
-4. **Explainable context selection**：能够解释片段入选、淘汰及预算归属（对齐 [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities) 的 budget → ranking → compression 顺序）。
-5. **`[推论]` Specification-converged session reset（`R_reset`）**：当非可分解任务遭遇多轮需求变更与早期错误锚定时，不靠叠加外部 RAG 修补污染会话，而是将已确认规格与已验证事实合并为单份干净契约投入新会话。
+以下是工程建议，适用性应由目标任务验证。
+
+1. **按需读取。** 在当前步骤的预算内加载指令、工具结果和证据。
+2. **维护状态。** 区分已验证事实、推论、缺口与下一步。保留旧决定的出处和失效原因，避免新旧值并列为当前事实。
+3. **按角色交接。** 执行者接收任务和已验证的前序证据。独立审查者接收待审对象与验收标准，避免预设结论（见 [subagent-orchestration-patterns](/concepts/subagent-orchestration-patterns)）。
+4. **解释取舍。** 说明片段入选、淘汰及预算归属，具体顺序见 [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities)。
+5. **按需重整对话（`R_reset`）。** 若助手反复沿用已被否定的假设，可汇总已确认规格、授权范围、已执行动作和未决问题，再尝试用新会话继续。先核实已有副作用，避免重复执行。
 
 ## Context vs. memory engineering boundary
 
-`Context vs. Memory Engineering in Agentic AI Systems`（[machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03.md)）明确了核心分工：**memory 决定可取信息集合，context assembly 决定本轮模型真正看到什么、放在哪里、占多少预算**。`memory`、`skills`、`wiki` 与 `session/project state` 的长期载体归属与晋升门禁由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护，本页只保留装配阶段的三条边界：
+`Context vs. Memory Engineering in Agentic AI Systems`（[machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-context-vs-memory-engineering-agentic-ai-systems-2026-07-03.md)）明确了核心分工：**memory 决定可取信息集合，context assembly 决定本轮模型真正看到什么、放在哪里、占多少预算**。`memory`、`skills`、`wiki` 与 `session/project state` 的长期载体归属与晋升门禁由 [hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries) 唯一主维护，本页只保留装配阶段的三条边界：
 
-1. **预算先于检索**：检索注入规模须先服从当前步骤的上下文预算配额，防止召回扩张越过阅读器有效窗口而触发准确率回落（[Liu et al., 2024](https://arxiv.org/abs/2307.03172)；[NoLiMa, 2025](https://arxiv.org/html/2502.05167v3)）。
-2. **位置与去竞争是质量的一部分**：受 U 型位置曲线（[Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)）与同键竞争定律（[Liu, 2026](https://arxiv.org/html/2611.04169v1)）双重约束，不可违反硬边界置于首部，当前指令与最新观察靠近生成尾部，同键旧版本不再并列驻留。
-3. **检索前先按证据性质分层**：[machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 指出当前状态、稳定事实、历史事件与可复用规程应先分入不同候选池再裁决是否入窗；历史事件不等于当前有效事实，单次成功经验也不自动晋升进常驻提示词或 skill。
-
-低成本、可逆且能立即验证的局部上下文改进可在既有 owner 内窄幅落地；默认门禁、运行时、权限或无人监管自修改仍需更强证据、明确授权与回滚。
+1. 按当前步骤的预算和证据缺口确定检索量，检索召回和最终回答质量分别验收。
+2. 保持指令层级，测试关键证据在不同位置的表现。位置本身不能赋予指令权限。
+3. [machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/machinelearningmastery-ai-agent-memory-strategy-decision-tree-2026-07-11.md) 建议分开处理当前状态、稳定事实、历史事件与可复用规程。历史回查可保留旧版本，判断现状时先核实哪条记录仍有效。
 
 ### Agent-maintained context assets
 
-[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 建议将配置文件、偏好和 JSON / Python / Notebook / HTML 交付物视为可检查、可版本化的外部上下文资产按需读取，而非把模型原生 memory 当唯一长期载体。
+[towardsdatascience-context-engineering-data-scientists-2026-08-30](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/towardsdatascience-context-engineering-data-scientists-2026-08-30.md) 建议将配置文件、偏好和 JSON / Python / Notebook / HTML 交付物视为可检查、可版本化的外部上下文资产按需读取，而非把模型原生 memory 当唯一长期载体。
 
 `[推论]` 用户明确指出低风险、精确且可逆的上下文缺口时，Agent 可生成并应用窄 diff，再用原案例与邻近反例验证；未经授权的宽范围修改、权限/凭据边界与无人监管的运行时自修改仍严格禁止。
 
+### 压缩后能否恢复已经改变的决定？
+
+[MiniMax Bunny 案例](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/minimax-bunny-attention-efficiency-2026-12-26.md) 的[技术报告，表 6、附录 B.4](https://arxiv.org/html/2612.13801v1) 从 BEAM 的 1M 档选取 8 段对话、144 个问题。M3.1-Flash 在 60% 窗口触发压缩的同一回放轨迹上，仅在回放后的问答阶段关闭原文检索，均分由 0.65 降至 0.47。这支持单独测试回查能力，不能确定通用压缩阈值。
+
+[推论] 摘要记录进度，状态记录区分提议、已决定、已否决、有效约束和待答问题，原文保留可回查的依据。可用“先提议 A，随后否决 A，最终批准 B”做回归测试：压缩后不仅要答出 B，还应能定位否决 A 的上下文。若只能找到早期提议，先核实，不把它当作授权。
+
 ## Provenance debt in generated code
 
-The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/e1fffe6d45668cfdf9ccecb028cac8c2f6d2cbb6/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）指出了 **provenance debt（出处债务）**：AI 生成代码经连续手工补丁后，实现与背后的需求、约束、spec 和验收证据脱节；后续 Agent 只能从代码反推意图，易把临时修补误判为设计不变量。
+The New Stack 对 Codeplain 的报道（[thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26](https://github.com/on195594/wiki/blob/86555d79f07d349faca552751d374aa2d17d2770/raw/articles/thenewstack-codeplain-spec-driven-regenerative-code-2026-06-26.md)）指出了 **provenance debt（出处债务）**：AI 生成代码经连续手工补丁后，实现与背后的需求、约束、spec 和验收证据脱节；后续 Agent 只能从代码反推意图，易把临时修补误判为设计不变量。
 
 AI Agent 的对应规则：
 - 优先保留“为什么改”的来源（spec、acceptance criteria、ADR、测试或审查记录）；行为逻辑变更先对齐契约再派生代码 diff。
@@ -134,7 +126,7 @@ AI Agent 的对应规则：
 ## Relationship to existing wiki
 
 - [llm-context-engineering-layer](/concepts/llm-context-engineering-layer)：讲 RAG 与 prompt 之间的检索、重排与句子级保真裁剪层；本页讲 Agent 多步执行中各上下文面的即时装配与漂移防御。
-- [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities)：主维护 budget、ranking、compression、history decay 优先级与四参数评估模型；本页解释支撑该顺序的退化因果链。
+- [hermes-context-engineering-design-priorities](/concepts/hermes-context-engineering-design-priorities) 维护预算、排序、压缩和历史衰减的优先级与评估方法。
 - [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)：把上下文原则落实为单屏装配清单、运行门禁与漂移修复动作。
 - [hermes-layer-routing-decision-checklist](/concepts/hermes-layer-routing-decision-checklist)：定义跨职责组合路由；[hermes-memory-skills-wiki-boundaries](/concepts/hermes-memory-skills-wiki-boundaries)：定义长期内容归属边界。
 - [typed-ai-agent-boundaries](/concepts/typed-ai-agent-boundaries)：主维护类型化工具与输出契约；[ai-coding-assistant-context-budget-management](/concepts/ai-coding-assistant-context-budget-management)：聚焦编码场景工具输出与中间载荷预算。
@@ -150,11 +142,7 @@ AI Agent 的对应规则：
 
 ## Operating rules
 
-- 执行前先定义当前步骤所需的最小上下文再按需读取材料；多模式项目用短模式声明配不可省略的硬边界。
-- 长程状态密集型任务以“不可变契约 + 经校验当前状态 + 最新观察”作为最小输入，完整轨迹留存外部证据层按指针回读。
-- 多轮需求反复变更并出现早期错误锁定时，收敛已确认规格后重开干净会话（`R_reset`），不用追加对话硬修。
-- 优先收窄可见工具面再打磨描述；行为示例聚焦澄清、停止、报错恢复与验证。
-- 子代理按角色最小交接（worker 传有界已验证证据，独立 reviewer / researcher 仅传冻结对象与验收契约）。
+排查一次偏航时，用同一任务依次改变证据位置、替换有冲突的记录、重新整理需求。对照下一步选取的动作、引用的有效版本、最终验收结果与成本。若关键证据本就缺失，先补证据。执行清单见 [hermes-context-layer-operating-rules](/concepts/hermes-context-layer-operating-rules)。
 
 ## Relations
 
